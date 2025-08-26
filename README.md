@@ -32,5 +32,7 @@ Estas requieren el **Bearer Token** obtenido en el login:
 - `POST /api/productos` → crea un producto
 - `PUT /api/productos/{id}` → modifica producto
 - `DELETE /api/productos/{id}` → elimina producto
+
+#### 📂 Catálogos 
 - `GET /api/marcas`, `POST /api/marcas`
 - `GET /api/categorias`, `POST /api/categorias`
