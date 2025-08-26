@@ -8,7 +8,7 @@ Plataforma de **e-commerce** desarrollada en **Java Spring Boot (backend)** y **
 ### 1. Importar colección
 1. Abrir **Postman**.
 2. Click en **Import** → **Upload Files**.
-3. Seleccionar el archivo [`API2025-Ecommerce.postman_collection.json`](./backend/API2025-Ecommerce.postman_collection.json).
+3. Seleccionar el archivo [`API2025-Ecommerce.postman_collection.json`](./backend/Postman/API2025-Ecommerce.postman_collection.json).
 
 ### 2. Variables de la colección
 - `{{baseUrl}}` → por defecto `http://localhost:4002`
