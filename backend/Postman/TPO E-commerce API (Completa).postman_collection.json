@@ -1,9 +1,10 @@
 {
 	"info": {
-		"_postman_id": "a1b2c3d4-e5f6-4a3b-8c2d-1e9f8a7b6c5d",
+		"_postman_id": "125c00ec-6275-4c13-be64-f7aeccefb7ea",
 		"name": "TPO E-commerce API (Completa)",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"description": "Colección completa para testear el backend del TPO, incluyendo todas las funcionalidades."
+		"description": "Colección completa para testear el backend del TPO, incluyendo todas las funcionalidades.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "32621684"
 	},
 	"item": [
 		{
@@ -15,6 +16,9 @@
 						{
 							"name": "Registrar Nuevo Usuario",
 							"request": {
+								"auth": {
+									"type": "noauth"
+								},
 								"method": "POST",
 								"header": [
 									{
@@ -31,16 +35,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/auth/registrar",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"auth",
-										"registrar"
-									]
-								}
+								"url": "{{baseUrl}}/auth/registrar"
 							},
 							"response": []
 						},
@@ -60,11 +55,15 @@
 											"});",
 											"pm.collectionVariables.set(\"token\", json.token);"
 										],
-										"type": "text/javascript"
+										"type": "text/javascript",
+										"packages": {}
 									}
 								}
 							],
 							"request": {
+								"auth": {
+									"type": "noauth"
+								},
 								"method": "POST",
 								"header": [
 									{
@@ -81,16 +80,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/auth/login",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"auth",
-										"login"
-									]
-								}
+								"url": "{{baseUrl}}/auth/login"
 							},
 							"response": []
 						}
@@ -155,16 +145,7 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/productos/{{productoId}}",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"productos",
-										"{{productoId}}"
-									]
-								}
+								"url": "{{baseUrl}}/productos/{{productoId}}"
 							},
 							"response": []
 						},
@@ -173,15 +154,7 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/categorias",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"categorias"
-									]
-								}
+								"url": "{{baseUrl}}/categorias"
 							},
 							"response": []
 						},
@@ -190,15 +163,7 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/marcas",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"marcas"
-									]
-								}
+								"url": "{{baseUrl}}/marcas"
 							},
 							"response": []
 						}
@@ -217,16 +182,7 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/usuarios/perfil",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"usuarios",
-										"perfil"
-									]
-								}
+								"url": "{{baseUrl}}/usuarios/perfil"
 							},
 							"response": []
 						},
@@ -249,16 +205,52 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/usuarios/perfil",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"usuarios",
-										"perfil"
-									]
-								}
+								"url": "{{baseUrl}}/usuarios/perfil"
+							},
+							"response": []
+						},
+						{
+							"name": "Actualizar Contrasena",
+							"request": {
+								"method": "PUT",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"contrasenaActual\": \"Passworda123!\",\r\n  \"contrasenaNueva\": \"nuevaPasswordSegura456\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": "{{baseUrl}}/usuarios/perfil/cambiar-contrasena"
+							},
+							"response": []
+						},
+						{
+							"name": "Registrar Nueva Direccion",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"calle\": \"Avenida Siempreviva\",\r\n  \"numero\": \"752\",\r\n  \"ciudad\": \"Springfield\",\r\n  \"cp\": \"1405\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": "{{baseUrl}}/usuarios/direcciones"
+							},
+							"response": []
+						},
+						{
+							"name": "Ver Mis Direcciones",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": "{{baseUrl}}/usuarios/direcciones"
 							},
 							"response": []
 						}
@@ -272,15 +264,7 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/carrito",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"carrito"
-									]
-								}
+								"url": "{{baseUrl}}/carrito"
 							},
 							"response": []
 						},
@@ -303,16 +287,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/carrito/items",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"carrito",
-										"items"
-									]
-								}
+								"url": "{{baseUrl}}/carrito/items"
 							},
 							"response": []
 						},
@@ -321,17 +296,7 @@
 							"request": {
 								"method": "DELETE",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/carrito/items/{{productoId}}",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"carrito",
-										"items",
-										"{{productoId}}"
-									]
-								}
+								"url": "{{baseUrl}}/carrito/items/{{productoId}}"
 							},
 							"response": []
 						}
@@ -359,15 +324,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/pedidos",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"pedidos"
-									]
-								}
+								"url": "{{baseUrl}}/pedidos"
 							},
 							"response": []
 						},
@@ -376,15 +333,7 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/pedidos",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"pedidos"
-									]
-								}
+								"url": "{{baseUrl}}/pedidos"
 							},
 							"response": []
 						}
@@ -432,16 +381,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/admin/productos",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"admin",
-										"productos"
-									]
-								}
+								"url": "{{baseUrl}}/admin/productos"
 							},
 							"response": []
 						},
@@ -464,17 +404,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/admin/productos/{{productoId}}",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"admin",
-										"productos",
-										"{{productoId}}"
-									]
-								}
+								"url": "{{baseUrl}}/admin/productos/{{productoId}}"
 							},
 							"response": []
 						},
@@ -483,17 +413,7 @@
 							"request": {
 								"method": "DELETE",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/admin/productos/{{productoId}}",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"admin",
-										"productos",
-										"{{productoId}}"
-									]
-								}
+								"url": "{{baseUrl}}/admin/productos/{{productoId}}"
 							},
 							"response": []
 						}
@@ -526,16 +446,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/admin/categorias",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"admin",
-										"categorias"
-									]
-								}
+								"url": "{{baseUrl}}/admin/categorias"
 							},
 							"response": []
 						},
@@ -558,16 +469,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/admin/marcas",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"admin",
-										"marcas"
-									]
-								}
+								"url": "{{baseUrl}}/admin/marcas"
 							},
 							"response": []
 						}
@@ -581,16 +483,7 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": {
-									"raw": "{{baseUrl}}/admin/usuarios",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"admin",
-										"usuarios"
-									]
-								}
+								"url": "{{baseUrl}}/admin/usuarios"
 							},
 							"response": []
 						},
@@ -613,18 +506,7 @@
 										}
 									}
 								},
-								"url": {
-									"raw": "{{baseUrl}}/admin/usuarios/{{usuarioId}}/rol",
-									"host": [
-										"{{baseUrl}}"
-									],
-									"path": [
-										"admin",
-										"usuarios",
-										"{{usuarioId}}",
-										"rol"
-									]
-								}
+								"url": "{{baseUrl}}/admin/usuarios/{{usuarioId}}/rol"
 							},
 							"response": []
 						}
@@ -635,13 +517,9 @@
 	],
 	"auth": {
 		"type": "bearer",
-		"bearer": [
-			{
-				"key": "token",
-				"value": "{{token}}",
-				"type": "string"
-			}
-		]
+		"bearer": {
+			"token": "{{token}}"
+		}
 	},
 	"event": [
 		{
