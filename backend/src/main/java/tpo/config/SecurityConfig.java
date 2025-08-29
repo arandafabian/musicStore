@@ -32,16 +32,17 @@ public class SecurityConfig {
 
                         // 1. Endpoints Públicos (accesibles para todos)
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // ¡IMPORTANTE! Permitir explícitamente el acceso a los endpoints de autenticación.
-                        .requestMatchers("/api/auth/**").permitAll() 
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**", "/api/marcas/**").permitAll()
-                        
+                        // ¡IMPORTANTE! Permitir explícitamente el acceso a los endpoints de
+                        // autenticación.
+                        .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**", "/api/marcas/**")
+                        .permitAll()
+
                         // 2. Endpoints de Administración (requieren rol ADMIN)
                         .requestMatchers("/admin/**").hasRole("ADMIN")
 
                         // 3. Cualquier otra petición requiere que el usuario esté autenticado
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
