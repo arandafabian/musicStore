@@ -8,8 +8,8 @@ import org.springframework.http.MediaType;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import tpo.dto.request.ProductoFiltro;
-import tpo.dto.response.InstrumentoResponse;
-import tpo.services.interfaces.IInstrumentoServicio;
+import tpo.dto.response.ProductoResponse;
+import tpo.services.interfaces.IProductoServicio;
 
 import java.math.BigDecimal;
 
@@ -19,10 +19,10 @@ import java.math.BigDecimal;
 @Validated
 public class ProductoControlador {
 
-    private final IInstrumentoServicio servicio;
+    private final IProductoServicio servicio;
 
     @GetMapping
-    public Page<InstrumentoResponse> obtenerProductos(
+    public Page<ProductoResponse> obtenerProductos(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) Long categoria,
             @RequestParam(required = false) Long marca,
@@ -35,7 +35,7 @@ public class ProductoControlador {
     }
 
     @GetMapping("/{id}")
-    public InstrumentoResponse detalle(@PathVariable Long id) {
+    public ProductoResponse detalle(@PathVariable Long id) {
         return servicio.detalle(id);
     }
 }

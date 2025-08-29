@@ -1,21 +1,28 @@
 package tpo.services;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import tpo.dto.request.LoginRequest;
 import tpo.dto.request.RegistroRequest;
 import tpo.dto.response.AuthResponse;
 import tpo.dto.response.UsuarioResponse;
+import tpo.entity.Carrito;
+import tpo.entity.Rol;
 import tpo.entity.Usuario;
+import tpo.exceptions.DuplicateEmailException;
+import tpo.repositories.interfaces.ICarritoRepositorio;
+import tpo.repositories.interfaces.IRolRepositorio;
 import tpo.repositories.interfaces.IUsuarioRepositorio;
 import tpo.services.interfaces.IAuthServicio;
 import tpo.services.interfaces.IJwtServicio;
 
-import java.util.HashSet;
+import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 
 @Service
 @RequiredArgsConstructor
@@ -25,29 +32,46 @@ public class AuthServicio implements IAuthServicio {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final IJwtServicio jwtServicio;
+    private final IRolRepositorio rolRepo;
+
+    // --- NUEVA INYECCIÓN DEL REPOSITORIO DE CARRITO ---
+    private final ICarritoRepositorio carritoRepo;
 
     @Override
     @Transactional
     public UsuarioResponse registrar(RegistroRequest r) {
+        
         if (usuarioRepo.existsByEmail(r.email())) {
-            throw new IllegalArgumentException("El email ya está registrado.");
+            throw new DuplicateEmailException("El email ya está registrado.");
         }
 
-        Usuario u = new Usuario();
-        u.setEmail(r.email());
-        u.setNombre(r.nombre());
-        u.setApellido(r.apellido());
-        u.setDireccion(r.direccion());
-        u.setContrasena(passwordEncoder.encode(r.contrasena()));
+        // 1. Buscamos el rol por defecto para los nuevos usuarios.
+        Rol rolComprador = rolRepo.findByNombre("COMPRADOR")
+                .orElseThrow(() -> new ResponseStatusException(INTERNAL_SERVER_ERROR,
+                        "Error: El rol 'COMPRADOR' no se encuentra en la base de datos."));
 
-        var guardado = usuarioRepo.save(u);
+        // 2. Creamos el nuevo usuario.
+        Usuario nuevoUsuario = new Usuario();
+        nuevoUsuario.setEmail(r.email());
+        nuevoUsuario.setNombre(r.nombre());
+        nuevoUsuario.setApellido(r.apellido());
+        nuevoUsuario.setContrasena(passwordEncoder.encode(r.contrasena()));
+        nuevoUsuario.setRol(rolComprador);
+
+        // 3. Guardamos el usuario en la base de datos.
+        var guardado = usuarioRepo.save(nuevoUsuario);
+
+        // --- LÓGICA AÑADIDA PARA CREAR EL CARRITO ---
+        // 4. Creamos un carrito de compras vacío y lo asociamos al nuevo usuario.
+        Carrito nuevoCarrito = new Carrito();
+        nuevoCarrito.setUsuario(guardado);
+        carritoRepo.save(nuevoCarrito);
 
         return new UsuarioResponse(
                 guardado.getId(),
                 guardado.getEmail(),
                 guardado.getNombre(),
-                guardado.getApellido()
-        );
+                guardado.getApellido());
     }
 
     @Override

@@ -6,6 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+
 @Entity
 @Table(name = "detalle_pedido")
 @Data
@@ -18,18 +20,22 @@ public class DetallePedido {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "id_pedido")
     private Pedido pedido;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "id_instrumento")
-    private Instrumento instrumento;
+    // --- CAMBIO IMPORTANTE ---
+    // Ahora se relaciona con Producto en lugar de Instrumento
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_producto")
+    private Producto producto;
 
     @Column(nullable = false)
     private Integer cantidad;
 
     @Column(name = "precio_unitario", precision = 10, scale = 2, nullable = false)
-    private java.math.BigDecimal precioUnitario;
-}
+    private BigDecimal precioUnitario;
 
+    @Column(precision = 12, scale = 2, nullable = false)
+    private BigDecimal subtotal;
+}

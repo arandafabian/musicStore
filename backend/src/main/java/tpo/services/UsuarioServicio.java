@@ -1,0 +1,136 @@
+package tpo.services;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import tpo.dto.request.ActualizarPerfilRequest;
+import tpo.dto.request.CambiarContrasenaRequest;
+import tpo.dto.request.DireccionEnvioRequest;
+import tpo.dto.response.DireccionEnvioResponse;
+import tpo.dto.response.UsuarioResponse;
+import tpo.entity.DireccionEnvio;
+import tpo.entity.Usuario;
+import tpo.exceptions.DuplicateEmailException;
+import tpo.repositories.interfaces.IDireccionEnvioRepositorio;
+import tpo.repositories.interfaces.IUsuarioRepositorio;
+import tpo.services.interfaces.IUsuarioServicio;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class UsuarioServicio implements IUsuarioServicio {
+
+    private final IUsuarioRepositorio usuarioRepo;
+    private final IDireccionEnvioRepositorio direccionRepo;
+    private final PasswordEncoder passwordEncoder;
+
+    // --- Método auxiliar para obtener el usuario autenticado ---
+    private Usuario getUsuarioAutenticado() {
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        return usuarioRepo.findByEmail(userEmail)
+                .orElseThrow(
+                        () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario autenticado no encontrado."));
+    }
+
+    // --- Mapeo de Entidad a DTO ---
+    private DireccionEnvioResponse toDireccionResponse(DireccionEnvio direccion) {
+        return new DireccionEnvioResponse(
+                direccion.getId(),
+                direccion.getCalle(),
+                direccion.getNumero(),
+                direccion.getCiudad(),
+                direccion.getCp());
+    }
+
+    @Override
+    public UsuarioResponse obtenerPerfil() {
+        Usuario usuario = getUsuarioAutenticado();
+        return new UsuarioResponse(
+                usuario.getId(),
+                usuario.getEmail(),
+                usuario.getNombre(),
+                usuario.getApellido());
+    }
+
+    @Override
+    @Transactional
+    public UsuarioResponse actualizarPerfil(ActualizarPerfilRequest request) {
+        Usuario usuario = getUsuarioAutenticado();
+
+        // --- LÓGICA CORREGIDA ---
+        // Solo actualizamos los campos si se proporcionan en la petición (no son
+        // nulos).
+
+        if (request.nombre() != null && !request.nombre().isBlank()) {
+            usuario.setNombre(request.nombre());
+        }
+
+        if (request.apellido() != null && !request.apellido().isBlank()) {
+            usuario.setApellido(request.apellido());
+        }
+
+        if (request.email() != null && !request.email().isBlank()) {
+            // Verificamos si el nuevo email ya está en uso por otro usuario.
+            if (usuarioRepo.existsByEmail(request.email()) && !usuario.getEmail().equalsIgnoreCase(request.email())) {
+                throw new DuplicateEmailException("El nuevo email ya está registrado por otro usuario.");
+            }
+            usuario.setEmail(request.email());
+        }
+
+        Usuario usuarioGuardado = usuarioRepo.save(usuario);
+
+        return new UsuarioResponse(
+                usuarioGuardado.getId(),
+                usuarioGuardado.getEmail(),
+                usuarioGuardado.getNombre(),
+                usuarioGuardado.getApellido());
+    }
+
+    @Override
+    @Transactional
+    public void cambiarContrasena(CambiarContrasenaRequest request) {
+        Usuario usuario = getUsuarioAutenticado();
+
+        // 1. Verificar que la contraseña actual es correcta
+        if (!passwordEncoder.matches(request.contrasenaActual(), usuario.getContrasena())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña actual es incorrecta.");
+        }
+
+        // 2. Actualizar a la nueva contraseña
+        usuario.setContrasena(passwordEncoder.encode(request.contrasenaNueva()));
+        usuarioRepo.save(usuario);
+    }
+
+    @Override
+    public List<DireccionEnvioResponse> obtenerDirecciones() {
+        Usuario usuario = getUsuarioAutenticado();
+        return direccionRepo.findByUsuarioId(usuario.getId())
+                .stream()
+                .map(this::toDireccionResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public DireccionEnvioResponse agregarDireccion(DireccionEnvioRequest request) {
+        Usuario usuario = getUsuarioAutenticado();
+
+        DireccionEnvio nuevaDireccion = DireccionEnvio.builder()
+                .calle(request.calle())
+                .numero(request.numero())
+                .ciudad(request.ciudad())
+                .cp(request.cp())
+                .usuario(usuario)
+                .build();
+
+        DireccionEnvio guardada = direccionRepo.save(nuevaDireccion);
+        return toDireccionResponse(guardada);
+    }
+}

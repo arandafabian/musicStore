@@ -6,22 +6,21 @@ import java.math.BigDecimal;
 import java.util.List;
 
 @Entity
-@Table(name = "instrumento")
+@Table(name = "producto")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Instrumento {
+public class Producto {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_instrumento")
     private Long id;
 
     @Column(name = "nombre", nullable = false, length = 150)
     private String nombre;
 
-    @Column(name = "descripcion", length = 500)
+    @Column(name = "descripcion")
     private String descripcion;
 
     @Column(name = "precio", precision = 10, scale = 2, nullable = false)
@@ -30,14 +29,24 @@ public class Instrumento {
     @Column(name = "stock", nullable = false)
     private Integer stock;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "id_marca")
-    private Marca marca;
+    @Column(name = "img_url")
+    private String imgUrl;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario")
+    private Usuario usuario; // El vendedor
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "id_categoria")
     private Categoria categoria;
 
-    @OneToMany(mappedBy = "instrumento")
-    private List<DetallePedido> detalles;
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_marca")
+    private Marca marca;
+
+    @OneToMany(mappedBy = "producto")
+    private List<DetallePedido> detallesPedido;
+
+    @OneToMany(mappedBy = "producto")
+    private List<ItemCarrito> itemsCarrito;
 }

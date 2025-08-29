@@ -1,562 +1,700 @@
 {
-  "info": {
-    "_postman_id": "273d62d5-2424-4018-8763-072e33ad47c9",
-    "name": "API2025 - E-commerce (Spring Boot)",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Colección para testear el backend del TPO (Auth + Productos con filtros + CRUD protegido con JWT)."
-  },
-  "item": [
-    {
-      "name": "01 - Auth",
-      "item": [
-        {
-          "name": "Registro",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/registro",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "register"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{sampleEmail}}\",\n  \"contrasena\": \"{{samplePassword}}\",\n  \"nombre\": \"Ada\",\n  \"apellido\": \"Lovelace\",\n  \"direccion\": \"Calle Falsa 123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 201/200\", function () {",
-                  "  pm.expect(pm.response.code).to.be.oneOf([200,201]);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Login",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/auth/login",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"{{sampleEmail}}\",\n  \"contrasena\": \"{{samplePassword}}\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 200\", function () {",
-                  "  pm.response.to.have.status(200);",
-                  "});",
-                  "let json = pm.response.json();",
-                  "pm.test(\"Tiene token\", function () {",
-                  "  pm.expect(json.token, \"token\").to.exist;",
-                  "});",
-                  "pm.environment.set(\"token\", json.token);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "02 - Productos (público)",
-      "item": [
-        {
-          "name": "Listar productos (todos)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/productos?page=0&size=12&sort=nombre,asc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "productos"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 200\", function () {",
-                  "  pm.response.to.have.status(200);",
-                  "});",
-                  "const json = pm.response.json();",
-                  "pm.test(\"Es una página\", function () {",
-                  "  pm.expect(json).to.have.keys([\"content\",\"pageable\",\"totalPages\",\"totalElements\"]);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Listar productos (q + filtros)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/productos?q=guitarra&min=100000&max=300000&categoria=1&marca=1&page=0&size=12&sort=precio,asc",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "productos"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 200\", function () {",
-                  "  pm.response.to.have.status(200);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Detalle de producto por ID",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/productos/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "productos",
-                "1"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 200 o 404\", function () {",
-                  "  pm.expect([200,404]).to.include(pm.response.code);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "03 - Productos (CRUD protegido)",
-      "item": [
-        {
-          "name": "Crear producto",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/productos",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "productos"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Guitarra Criolla\",\n  \"descripcion\": \"De madera, 6 cuerdas\",\n  \"precio\": 150000.0,\n  \"stock\": 10,\n  \"categoriaId\": 1,\n  \"marcaId\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 201/200\", function () {",
-                  "  pm.expect(pm.response.code).to.be.oneOf([200,201]);",
-                  "});",
-                  "var json = pm.response.json();",
-                  "pm.environment.set(\"productoId\", json.id || json.productoId || json.id_instrumento);"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Actualizar producto (PUT)",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/productos/{{productoId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "productos",
-                "{{productoId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Guitarra Criolla PRO\",\n  \"descripcion\": \"De madera, 6 cuerdas - actualizada\",\n  \"precio\": 175000.0,\n  \"stock\": 8,\n  \"categoriaId\": 1,\n  \"marcaId\": 1\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 200\", function () {",
-                  "  pm.response.to.have.status(200);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Eliminar producto",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/productos/{{productoId}}",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "productos",
-                "{{productoId}}"
-              ]
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status 204/200\", function () {",
-                  "  pm.expect(pm.response.code).to.be.oneOf([200,204]);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "04 - Catálogos (Marcas / Categorías)",
-      "item": [
-        {
-          "name": "Crear Marca",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/marcas",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "marcas"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Fender\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 201/200', ()=> pm.expect(pm.response.code).to.be.oneOf([200,201]));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Listar Marcas",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/marcas",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "marcas"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Crear Categoría",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/categorias",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "categorias"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Guitarras\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{token}}",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 201/200', ()=> pm.expect(pm.response.code).to.be.oneOf([200,201]));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Listar Categorías",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/categorias",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "categorias"
-              ]
-            }
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status 200', ()=> pm.response.to.have.status(200));"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        }
-      ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:4002"
-    },
-    {
-      "key": "token",
-      "value": ""
-    },
-    {
-      "key": "sampleEmail",
-      "value": "user@test.com"
-    },
-    {
-      "key": "samplePassword",
-      "value": "Password123!"
-    }
-  ]
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-4a3b-8c2d-1e9f8a7b6c5d",
+		"name": "TPO E-commerce API (Completa)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"description": "Colección completa para testear el backend del TPO, incluyendo todas las funcionalidades."
+	},
+	"item": [
+		{
+			"name": "01 - Endpoints Públicos",
+			"item": [
+				{
+					"name": "Autenticación",
+					"item": [
+						{
+							"name": "Registrar Nuevo Usuario",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nombre\": \"{{sampleFirstName}}\",\n    \"apellido\": \"{{sampleLastName}}\",\n    \"email\": \"{{sampleEmail}}\",\n    \"contrasena\": \"{{samplePassword}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/auth/registrar",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"auth",
+										"registrar"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Login de Usuario",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 200\", function () {",
+											"    pm.response.to.have.status(200);",
+											"});",
+											"let json = pm.response.json();",
+											"pm.test(\"Tiene token\", function () {",
+											"    pm.expect(json.token, \"token\").to.exist;",
+											"});",
+											"pm.collectionVariables.set(\"token\", json.token);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"email\": \"{{sampleEmail}}\",\n    \"contrasena\": \"{{samplePassword}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/auth/login",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"auth",
+										"login"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Catálogo de Productos",
+					"item": [
+						{
+							"name": "Listar Productos (con filtros)",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/productos?q=guitarra&categoria=1&marca=2&min=300&max=1000&page=0&size=10&sort=precio,asc",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos"
+									],
+									"query": [
+										{
+											"key": "q",
+											"value": "guitarra"
+										},
+										{
+											"key": "categoria",
+											"value": "1"
+										},
+										{
+											"key": "marca",
+											"value": "2"
+										},
+										{
+											"key": "min",
+											"value": "300"
+										},
+										{
+											"key": "max",
+											"value": "1000"
+										},
+										{
+											"key": "page",
+											"value": "0"
+										},
+										{
+											"key": "size",
+											"value": "10"
+										},
+										{
+											"key": "sort",
+											"value": "precio,asc"
+										}
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Ver Detalle de Producto",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/productos/{{productoId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"productos",
+										"{{productoId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Listar Categorías",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/categorias",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"categorias"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Listar Marcas",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/marcas",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"marcas"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 - Usuarios Autenticados",
+			"item": [
+				{
+					"name": "Gestión de Perfil",
+					"item": [
+						{
+							"name": "Ver Mi Perfil",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/usuarios/perfil",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"usuarios",
+										"perfil"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Actualizar Mi Perfil",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nombre\": \"{{sampleFirstName}} Alberto\",\n    \"apellido\": \"{{sampleLastName}}\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/usuarios/perfil",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"usuarios",
+										"perfil"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Carrito de Compras",
+					"item": [
+						{
+							"name": "Ver Mi Carrito",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/carrito",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"carrito"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Añadir Item al Carrito",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"id_producto\": {{productoId}},\n    \"cantidad\": 1\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/carrito/items",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"carrito",
+										"items"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Eliminar Item del Carrito",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/carrito/items/{{productoId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"carrito",
+										"items",
+										"{{productoId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Pedidos y Compras",
+					"item": [
+						{
+							"name": "Realizar Pedido (Checkout)",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"id_direccion_envio\": 1,\n    \"id_metodo_pago\": 1\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/pedidos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"pedidos"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Ver Mis Pedidos",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/pedidos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"pedidos"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 - Administración (VENDEDOR / ADMIN)",
+			"item": [
+				{
+					"name": "Gestión de Productos",
+					"item": [
+						{
+							"name": "Crear Producto",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Status 201 Created\", function () {",
+											"    pm.response.to.have.status(201);",
+											"});",
+											"var json = pm.response.json();",
+											"pm.collectionVariables.set(\"productoId\", json.id);"
+										],
+										"type": "text/javascript"
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nombre\": \"Guitarra Eléctrica Fender Stratocaster\",\n    \"descripcion\": \"Clásico sonido Fender, ideal para rock y blues.\",\n    \"precio\": 1200.50,\n    \"stock\": 15,\n    \"id_categoria\": 1,\n    \"id_marca\": 2\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/admin/productos",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"productos"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Actualizar Producto (PUT)",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nombre\": \"Guitarra Eléctrica Fender Stratocaster Player Series\",\n    \"descripcion\": \"Clásico sonido Fender, ideal para rock y blues. Mástil de arce.\",\n    \"precio\": 1250.00,\n    \"stock\": 12,\n    \"id_categoria\": 1,\n    \"id_marca\": 2\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/admin/productos/{{productoId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"productos",
+										"{{productoId}}"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Eliminar Producto",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/admin/productos/{{productoId}}",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"productos",
+										"{{productoId}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "04 - Super-Administración (ADMIN)",
+			"item": [
+				{
+					"name": "Gestión de Catálogo",
+					"item": [
+						{
+							"name": "Crear Nueva Categoría",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nombre\": \"Teclados y Pianos\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/admin/categorias",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"categorias"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Crear Nueva Marca",
+							"request": {
+								"method": "POST",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nombre\": \"Yamaha\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/admin/marcas",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"marcas"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Gestión de Plataforma",
+					"item": [
+						{
+							"name": "Listar Todos los Usuarios",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": {
+									"raw": "{{baseUrl}}/admin/usuarios",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"usuarios"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "Cambiar Rol de Usuario",
+							"request": {
+								"method": "PUT",
+								"header": [
+									{
+										"key": "Content-Type",
+										"value": "application/json"
+									}
+								],
+								"body": {
+									"mode": "raw",
+									"raw": "{\n    \"nuevo_rol\": \"VENDEDOR\"\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{baseUrl}}/admin/usuarios/{{usuarioId}}/rol",
+									"host": [
+										"{{baseUrl}}"
+									],
+									"path": [
+										"admin",
+										"usuarios",
+										"{{usuarioId}}",
+										"rol"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:4002/api"
+		},
+		{
+			"key": "token",
+			"value": ""
+		},
+		{
+			"key": "sampleEmail",
+			"value": "usuario{{$randomInt}}@test.com"
+		},
+		{
+			"key": "samplePassword",
+			"value": "Password123!"
+		},
+		{
+			"key": "sampleFirstName",
+			"value": "{{$randomFirstName}}"
+		},
+		{
+			"key": "sampleLastName",
+			"value": "{{$randomLastName}}"
+		},
+		{
+			"key": "productoId",
+			"value": "1"
+		},
+		{
+			"key": "usuarioId",
+			"value": "1"
+		}
+	]
 }
