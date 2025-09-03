@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -14,9 +15,11 @@ import tpo.dto.response.ProductoResponse;
 import tpo.entity.Categoria;
 import tpo.entity.Marca;
 import tpo.entity.Producto;
+import tpo.entity.Usuario;
 import tpo.repositories.interfaces.ICategoriaRepositorio;
 import tpo.repositories.interfaces.IMarcaRepositorio;
 import tpo.repositories.interfaces.IProductoRepositorio;
+import tpo.repositories.interfaces.IUsuarioRepositorio;
 import tpo.services.interfaces.IProductoServicio;
 
 import static org.springframework.http.HttpStatus.*;
@@ -30,6 +33,7 @@ public class ProductoServicio implements IProductoServicio {
     private final IProductoRepositorio productoRepo;
     private final ICategoriaRepositorio categoriaRepo;
     private final IMarcaRepositorio marcaRepo;
+    private final IUsuarioRepositorio usuarioRepo;
 
     @Override
     public Page<ProductoResponse> listar(ProductoFiltro f, Pageable pageable) {
@@ -54,8 +58,11 @@ public class ProductoServicio implements IProductoServicio {
     @Override
     @Transactional
     public ProductoResponse crear(CrearProductoRequest r) {
-        // Aquí se podría añadir la lógica para obtener el usuario vendedor autenticado
-        // Por ahora, asumimos que no se requiere.
+        
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        
+        Usuario vendedor = usuarioRepo.findByEmail(userEmail)
+                .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Vendedor no autenticado"));
 
         Categoria categoria = categoriaRepo.findById(r.categoriaId())
                 .orElseThrow(() -> new ResponseStatusException(BAD_REQUEST, "Categoría inexistente"));
@@ -69,7 +76,7 @@ public class ProductoServicio implements IProductoServicio {
                 .stock(r.stock())
                 .categoria(categoria)
                 .marca(marca)
-                // .usuario(vendedor) // Asignar el vendedor
+                .usuario(vendedor) // <-- 3. Asignar el objeto 'vendedor' al producto
                 .build();
 
         var guardado = productoRepo.save(nuevo);
