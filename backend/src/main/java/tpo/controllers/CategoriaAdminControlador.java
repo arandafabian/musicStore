@@ -12,7 +12,7 @@ import tpo.dto.response.CategoriaResponse;
 import tpo.services.interfaces.ICategoriaServicio;
 
 @RestController
-@RequestMapping(path = "/api/categorias", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/api/admin/categorias", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class CategoriaAdminControlador {
 

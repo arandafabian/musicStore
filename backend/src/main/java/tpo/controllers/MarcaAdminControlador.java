@@ -12,7 +12,7 @@ import tpo.dto.response.MarcaResponse;
 import tpo.services.interfaces.IMarcaServicio;
 
 @RestController
-@RequestMapping(path = "/api/marcas", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "/api/admin/marcas", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class MarcaAdminControlador {
 
