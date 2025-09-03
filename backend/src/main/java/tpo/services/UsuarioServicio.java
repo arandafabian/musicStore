@@ -12,13 +12,16 @@ import org.springframework.data.domain.Pageable;
 import tpo.dto.request.ActualizarPerfilRequest;
 import tpo.dto.request.CambiarContrasenaRequest;
 import tpo.dto.request.DireccionEnvioRequest;
+import tpo.dto.request.CambiarRolRequest;
 import tpo.dto.response.DireccionEnvioResponse;
 import tpo.dto.response.UsuarioResponse;
 import tpo.entity.DireccionEnvio;
 import tpo.entity.Usuario;
+import tpo.entity.Rol;
 import tpo.exceptions.DuplicateEmailException;
 import tpo.repositories.interfaces.IDireccionEnvioRepositorio;
 import tpo.repositories.interfaces.IUsuarioRepositorio;
+import tpo.repositories.interfaces.IRolRepositorio;
 import tpo.services.interfaces.IUsuarioServicio;
 
 import java.util.List;
@@ -32,6 +35,7 @@ public class UsuarioServicio implements IUsuarioServicio {
     private final IUsuarioRepositorio usuarioRepo;
     private final IDireccionEnvioRepositorio direccionRepo;
     private final PasswordEncoder passwordEncoder;
+    private final IRolRepositorio rolRepo;
 
     // --- Método auxiliar para obtener el usuario autenticado ---
     private Usuario getUsuarioAutenticado() {
@@ -132,13 +136,6 @@ public class UsuarioServicio implements IUsuarioServicio {
         return toDireccionResponse(guardada);
     }
 
-    @Override
-    public Page<UsuarioResponse> listarUsuarios(Pageable pageable) {
-        // Usamos el repositorio para buscar todos los usuarios con paginación
-        // y mapeamos cada entidad Usuario a un DTO UsuarioResponse.
-        return usuarioRepo.findAll(pageable).map(this::toResponse);
-    }
-
     // Este método convierte una entidad Usuario a un DTO UsuarioResponse.
     private UsuarioResponse toResponse(Usuario usuario) {
         return new UsuarioResponse(
@@ -148,5 +145,24 @@ public class UsuarioServicio implements IUsuarioServicio {
                 usuario.getApellido());
     }
 
-    
+    @Override
+    public Page<UsuarioResponse> listarUsuarios(Pageable pageable) {
+        // Usamos el repositorio para buscar todos los usuarios con paginación
+        // y mapeamos cada entidad Usuario a un DTO UsuarioResponse.
+        return usuarioRepo.findAll(pageable).map(this::toResponse);
+    }
+
+    @Override
+    @Transactional
+    public void cambiarRol(Long usuarioId, CambiarRolRequest request) {
+        
+        Usuario usuario = usuarioRepo.findById(usuarioId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado."));
+
+        Rol nuevoRol = rolRepo.findByNombre(request.nuevoRol())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "El rol especificado no existe."));
+
+        usuario.setRol(nuevoRol);
+        usuarioRepo.save(usuario);
+    }
 }
