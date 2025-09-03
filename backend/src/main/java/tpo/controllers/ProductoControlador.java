@@ -9,9 +9,12 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import tpo.dto.request.ProductoFiltro;
 import tpo.dto.response.ProductoResponse;
+import tpo.dto.response.ResenaResponse;
 import tpo.services.interfaces.IProductoServicio;
+import tpo.services.interfaces.IResenaServicio;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @RestController
 @RequestMapping(path = "/api/productos", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -20,6 +23,7 @@ import java.math.BigDecimal;
 public class ProductoControlador {
 
     private final IProductoServicio servicio;
+    private final IResenaServicio resenaServicio;
 
     @GetMapping
     public Page<ProductoResponse> obtenerProductos(
@@ -37,5 +41,10 @@ public class ProductoControlador {
     @GetMapping("/{id}")
     public ProductoResponse detalle(@PathVariable Long id) {
         return servicio.detalle(id);
+    }
+
+    @GetMapping("/{id}/reviews")
+    public List<ResenaResponse> obtenerResenas(@PathVariable Long id) {
+        return resenaServicio.obtenerResenasPorProducto(id);
     }
 }
