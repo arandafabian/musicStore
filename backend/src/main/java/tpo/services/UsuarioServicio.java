@@ -7,6 +7,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import tpo.dto.request.ActualizarPerfilRequest;
 import tpo.dto.request.CambiarContrasenaRequest;
 import tpo.dto.request.DireccionEnvioRequest;
@@ -52,11 +54,7 @@ public class UsuarioServicio implements IUsuarioServicio {
     @Override
     public UsuarioResponse obtenerPerfil() {
         Usuario usuario = getUsuarioAutenticado();
-        return new UsuarioResponse(
-                usuario.getId(),
-                usuario.getEmail(),
-                usuario.getNombre(),
-                usuario.getApellido());
+        return toResponse(usuario);
     }
 
     @Override
@@ -133,4 +131,22 @@ public class UsuarioServicio implements IUsuarioServicio {
         DireccionEnvio guardada = direccionRepo.save(nuevaDireccion);
         return toDireccionResponse(guardada);
     }
+
+    @Override
+    public Page<UsuarioResponse> listarUsuarios(Pageable pageable) {
+        // Usamos el repositorio para buscar todos los usuarios con paginación
+        // y mapeamos cada entidad Usuario a un DTO UsuarioResponse.
+        return usuarioRepo.findAll(pageable).map(this::toResponse);
+    }
+
+    // Este método convierte una entidad Usuario a un DTO UsuarioResponse.
+    private UsuarioResponse toResponse(Usuario usuario) {
+        return new UsuarioResponse(
+                usuario.getId(),
+                usuario.getEmail(),
+                usuario.getNombre(),
+                usuario.getApellido());
+    }
+
+    
 }

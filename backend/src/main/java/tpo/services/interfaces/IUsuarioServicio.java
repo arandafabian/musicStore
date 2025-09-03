@@ -1,5 +1,7 @@
 package tpo.services.interfaces;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import tpo.dto.request.ActualizarPerfilRequest;
 import tpo.dto.request.CambiarContrasenaRequest;
 import tpo.dto.request.DireccionEnvioRequest;
@@ -10,15 +12,10 @@ import java.util.List;
 
 public interface IUsuarioServicio {
 
-    // --- Métodos existentes ---
     UsuarioResponse obtenerPerfil();
-
-    // --- Nuevos métodos ---
     UsuarioResponse actualizarPerfil(ActualizarPerfilRequest request);
-
     void cambiarContrasena(CambiarContrasenaRequest request);
-
     List<DireccionEnvioResponse> obtenerDirecciones();
-
     DireccionEnvioResponse agregarDireccion(DireccionEnvioRequest request);
+    Page<UsuarioResponse> listarUsuarios(Pageable pageable);
 }
