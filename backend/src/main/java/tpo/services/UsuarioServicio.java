@@ -13,13 +13,17 @@ import tpo.dto.request.ActualizarPerfilRequest;
 import tpo.dto.request.CambiarContrasenaRequest;
 import tpo.dto.request.DireccionEnvioRequest;
 import tpo.dto.request.CambiarRolRequest;
+import tpo.dto.request.MetodoPagoRequest;
 import tpo.dto.response.DireccionEnvioResponse;
+import tpo.dto.response.MetodoPagoResponse;
 import tpo.dto.response.UsuarioResponse;
 import tpo.entity.DireccionEnvio;
+import tpo.entity.MetodoPago;
 import tpo.entity.Usuario;
 import tpo.entity.Rol;
 import tpo.exceptions.DuplicateEmailException;
 import tpo.repositories.interfaces.IDireccionEnvioRepositorio;
+import tpo.repositories.interfaces.IMetodoPagoRepositorio;
 import tpo.repositories.interfaces.IUsuarioRepositorio;
 import tpo.repositories.interfaces.IRolRepositorio;
 import tpo.services.interfaces.IUsuarioServicio;
@@ -34,6 +38,7 @@ public class UsuarioServicio implements IUsuarioServicio {
 
     private final IUsuarioRepositorio usuarioRepo;
     private final IDireccionEnvioRepositorio direccionRepo;
+    private final IMetodoPagoRepositorio metodoPagoRepo;
     private final PasswordEncoder passwordEncoder;
     private final IRolRepositorio rolRepo;
 
@@ -53,6 +58,14 @@ public class UsuarioServicio implements IUsuarioServicio {
                 direccion.getNumero(),
                 direccion.getCiudad(),
                 direccion.getCp());
+    }
+
+    private MetodoPagoResponse toMetodoPagoResponse(MetodoPago metodoPago) {
+        return MetodoPagoResponse.builder()
+                .id(metodoPago.getId())
+                .tipo(metodoPago.getTipo())
+                .proveedor(metodoPago.getProveedor())
+                .build();
     }
 
     @Override
@@ -136,6 +149,30 @@ public class UsuarioServicio implements IUsuarioServicio {
         return toDireccionResponse(guardada);
     }
 
+    @Override
+    public List<MetodoPagoResponse> obtenerMetodosPago() {
+        Usuario usuario = getUsuarioAutenticado();
+        return metodoPagoRepo.findByUsuarioId(usuario.getId())
+                .stream()
+                .map(this::toMetodoPagoResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public MetodoPagoResponse agregarMetodoPago(MetodoPagoRequest request) {
+        Usuario usuario = getUsuarioAutenticado();
+
+        MetodoPago nuevoMetodoPago = MetodoPago.builder()
+                .tipo(request.tipo())
+                .proveedor(request.proveedor())
+                .usuario(usuario)
+                .build();
+
+        MetodoPago guardado = metodoPagoRepo.save(nuevoMetodoPago);
+        return toMetodoPagoResponse(guardado);
+    }
+
     // Este método convierte una entidad Usuario a un DTO UsuarioResponse.
     private UsuarioResponse toResponse(Usuario usuario) {
         return new UsuarioResponse(
@@ -164,5 +201,13 @@ public class UsuarioServicio implements IUsuarioServicio {
 
         usuario.setRol(nuevoRol);
         usuarioRepo.save(usuario);
+    }
+
+    @Override
+    public List<String> obtenerRolesDisponibles() {
+        return rolRepo.findAll()
+                .stream()
+                .map(Rol::getNombre)
+                .toList();
     }
 }

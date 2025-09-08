@@ -95,7 +95,7 @@
 								"method": "GET",
 								"header": [],
 								"url": {
-									"raw": "{{baseUrl}}/productos?q=guitarra&categoria=1&marca=2&min=300&max=1000&page=0&size=10&sort=precio,asc",
+									"raw": "{{baseUrl}}/productos",
 									"host": [
 										"{{baseUrl}}"
 									],
@@ -105,35 +105,43 @@
 									"query": [
 										{
 											"key": "q",
-											"value": "guitarra"
+											"value": "guitarra",
+											"disabled": true
 										},
 										{
 											"key": "categoria",
-											"value": "1"
+											"value": "1",
+											"disabled": true
 										},
 										{
 											"key": "marca",
-											"value": "2"
+											"value": "2",
+											"disabled": true
 										},
 										{
 											"key": "min",
-											"value": "300"
+											"value": "300",
+											"disabled": true
 										},
 										{
 											"key": "max",
-											"value": "1000"
+											"value": "1000",
+											"disabled": true
 										},
 										{
 											"key": "page",
-											"value": "0"
+											"value": "0",
+											"disabled": true
 										},
 										{
 											"key": "size",
-											"value": "10"
+											"value": "10",
+											"disabled": true
 										},
 										{
 											"key": "sort",
-											"value": "precio,asc"
+											"value": "precio,asc",
+											"disabled": true
 										}
 									]
 								}
@@ -154,7 +162,7 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": "{{baseUrl}}/categorias"
+								"url": "{{baseUrl}}/admin/categorias"
 							},
 							"response": []
 						},
@@ -163,7 +171,15 @@
 							"request": {
 								"method": "GET",
 								"header": [],
-								"url": "{{baseUrl}}/marcas"
+								"url": "{{baseUrl}}/admin/marcas"
+							},
+							"response": []
+						},
+						{
+							"name": "reviews",
+							"request": {
+								"method": "GET",
+								"header": []
 							},
 							"response": []
 						}
@@ -234,7 +250,7 @@
 								"header": [],
 								"body": {
 									"mode": "raw",
-									"raw": "{\r\n  \"calle\": \"Avenida Siempreviva\",\r\n  \"numero\": \"752\",\r\n  \"ciudad\": \"Springfield\",\r\n  \"cp\": \"1405\"\r\n}",
+									"raw": "{\r\n  \"calle\": \"Avenida Siempreviva v2\",\r\n  \"numero\": \"752\",\r\n  \"ciudad\": \"Springfield\",\r\n  \"cp\": \"1405\"\r\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -251,6 +267,33 @@
 								"method": "GET",
 								"header": [],
 								"url": "{{baseUrl}}/usuarios/direcciones"
+							},
+							"response": []
+						},
+						{
+							"name": "Agregar Metodo Pago",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"tipo\": \"Tarjeta de Crédito\",\r\n  \"proveedor\": \"Visa\"\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": "{{baseUrl}}/usuarios/metodos-pago"
+							},
+							"response": []
+						},
+						{
+							"name": "Ver mis Metodos Pago",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": "{{baseUrl}}/usuarios/metodos-pago"
 							},
 							"response": []
 						}
@@ -280,7 +323,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"id_producto\": {{productoId}},\n    \"cantidad\": 1\n}",
+									"raw": "{\n    \"id_producto\": {{productoId}},\n    \"cantidad\": 15\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -317,7 +360,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"id_direccion_envio\": 1,\n    \"id_metodo_pago\": 1\n}",
+									"raw": "{\n  \"id_direccion_envio\": 4,\n  \"id_metodo_pago\": 1\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -360,7 +403,8 @@
 											"var json = pm.response.json();",
 											"pm.collectionVariables.set(\"productoId\", json.id);"
 										],
-										"type": "text/javascript"
+										"type": "text/javascript",
+										"packages": {}
 									}
 								}
 							],
@@ -374,7 +418,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"nombre\": \"Guitarra Eléctrica Fender Stratocaster\",\n    \"descripcion\": \"Clásico sonido Fender, ideal para rock y blues.\",\n    \"precio\": 1200.50,\n    \"stock\": 15,\n    \"id_categoria\": 1,\n    \"id_marca\": 2\n}",
+									"raw": "{\n    \"nombre\": \"Guitarra Eléctrica Fender Stratocaster\",\n    \"descripcion\": \"Clásico sonido Fender, ideal para rock y blues.\",\n    \"precio\": 1200.50,\n    \"stock\": 15,\n    \"categoriaId\": 1,\n    \"marcaId\": 1\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -397,7 +441,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"nombre\": \"Guitarra Eléctrica Fender Stratocaster Player Series\",\n    \"descripcion\": \"Clásico sonido Fender, ideal para rock y blues. Mástil de arce.\",\n    \"precio\": 1250.00,\n    \"stock\": 12,\n    \"id_categoria\": 1,\n    \"id_marca\": 2\n}",
+									"raw": "{\n    \"nombre\": \"Guitarra Eléctrica Fender Stratocaster Player Series\",\n    \"descripcion\": \"Clásico sonido Fender, ideal para rock y blues. Mástil de arce.\",\n    \"precio\": 1250.00,\n    \"stock\": 12,\n    \"categoriaId\": 1,\n    \"marcaId\": 2\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -414,6 +458,20 @@
 								"method": "DELETE",
 								"header": [],
 								"url": "{{baseUrl}}/admin/productos/{{productoId}}"
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "Gestion de Pedidos",
+					"item": [
+						{
+							"name": "Ver pedidos",
+							"request": {
+								"method": "GET",
+								"header": [],
+								"url": "{{baseUrl}}/admin/pedidos"
 							},
 							"response": []
 						}
@@ -462,7 +520,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"nombre\": \"Yamaha\"\n}",
+									"raw": "{\n    \"nombre\": \"honda\"\n}",
 									"options": {
 										"raw": {
 											"language": "json"
@@ -499,7 +557,7 @@
 								],
 								"body": {
 									"mode": "raw",
-									"raw": "{\n    \"nuevo_rol\": \"VENDEDOR\"\n}",
+									"raw": "{\n    \"nuevoRol\": \"VENDEDOR\"\n}",
 									"options": {
 										"raw": {
 											"language": "json"

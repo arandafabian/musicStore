@@ -6,7 +6,9 @@ import tpo.dto.request.ActualizarPerfilRequest;
 import tpo.dto.request.CambiarContrasenaRequest;
 import tpo.dto.request.CambiarRolRequest;
 import tpo.dto.request.DireccionEnvioRequest;
+import tpo.dto.request.MetodoPagoRequest;
 import tpo.dto.response.DireccionEnvioResponse;
+import tpo.dto.response.MetodoPagoResponse;
 import tpo.dto.response.UsuarioResponse;
 
 import java.util.List;
@@ -18,6 +20,9 @@ public interface IUsuarioServicio {
     void cambiarContrasena(CambiarContrasenaRequest request);
     List<DireccionEnvioResponse> obtenerDirecciones();
     DireccionEnvioResponse agregarDireccion(DireccionEnvioRequest request);
+    List<MetodoPagoResponse> obtenerMetodosPago();
+    MetodoPagoResponse agregarMetodoPago(MetodoPagoRequest request);
     Page<UsuarioResponse> listarUsuarios(Pageable pageable);
     void cambiarRol(Long usuarioId, CambiarRolRequest request);
+    List<String> obtenerRolesDisponibles();
 }

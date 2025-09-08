@@ -18,6 +18,8 @@ import tpo.dto.request.CambiarRolRequest;
 import tpo.dto.response.UsuarioResponse;
 import tpo.services.interfaces.IUsuarioServicio;
 
+import java.util.List;
+
 @RestController
 @RequestMapping(path = "/api/admin/usuarios", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
@@ -34,5 +36,10 @@ public class UsuarioAdminControlador {
     @ResponseStatus(HttpStatus.NO_CONTENT) // Devuelve 204 No Content si tiene éxito
     public void cambiarRol(@PathVariable("id") Long usuarioId, @RequestBody @Valid CambiarRolRequest request) {
         servicio.cambiarRol(usuarioId, request);
+    }
+
+    @GetMapping("/roles")
+    public List<String> obtenerRolesDisponibles() {
+        return servicio.obtenerRolesDisponibles();
     }
 }
