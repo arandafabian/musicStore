@@ -11,7 +11,7 @@ import tpo.dto.response.ProductoResponse;
 import tpo.services.interfaces.IProductoServicio;
 
 @RestController
-@RequestMapping(path = "/admin/productos", produces = MediaType.APPLICATION_JSON_VALUE)
+@RequestMapping(path = "api/admin/productos", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 public class ProductoAdminControlador {
 

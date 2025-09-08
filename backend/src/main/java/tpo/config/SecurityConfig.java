@@ -39,7 +39,7 @@ public class SecurityConfig {
                         .permitAll()
 
                         // 2. Endpoints de Administración (requieren rol ADMIN)
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
 
                         // 3. Cualquier otra petición requiere que el usuario esté autenticado
                         .anyRequest().authenticated())
