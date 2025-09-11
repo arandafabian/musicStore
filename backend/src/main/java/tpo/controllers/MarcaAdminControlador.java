@@ -18,11 +18,6 @@ public class MarcaAdminControlador {
 
     private final IMarcaServicio servicio;
 
-    @GetMapping
-    public Page<MarcaResponse> listar(Pageable pageable) {
-        return servicio.listar(pageable);
-    }
-
     @GetMapping("/{id}")
     public MarcaResponse detalle(@PathVariable Long id) {
         return servicio.detalle(id);

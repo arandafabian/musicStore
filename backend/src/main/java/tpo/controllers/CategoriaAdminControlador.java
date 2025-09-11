@@ -18,16 +18,6 @@ public class CategoriaAdminControlador {
 
     private final ICategoriaServicio servicio;
 
-    @GetMapping
-    public Page<CategoriaResponse> listar(Pageable pageable) {
-        return servicio.listar(pageable);
-    }
-
-    @GetMapping("/{id}")
-    public CategoriaResponse detalle(@PathVariable Long id) {
-        return servicio.detalle(id);
-    }
-
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     public CategoriaResponse crear(@RequestBody @Valid CategoriaRequest r) {
