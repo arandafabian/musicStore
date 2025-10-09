@@ -39,7 +39,7 @@ public class AuthServicio implements IAuthServicio {
 
     @Override
     @Transactional
-    public UsuarioResponse registrar(RegistroRequest r) {
+    public AuthResponse registrar(RegistroRequest r) {
         
         if (usuarioRepo.existsByEmail(r.email())) {
             throw new DuplicateEmailException("El email ya está registrado.");
@@ -67,11 +67,11 @@ public class AuthServicio implements IAuthServicio {
         nuevoCarrito.setUsuario(guardado);
         carritoRepo.save(nuevoCarrito);
 
-        return new UsuarioResponse(
-                guardado.getId(),
-                guardado.getEmail(),
-                guardado.getNombre(),
-                guardado.getApellido());
+        // 5. Generamos el token JWT para login automático
+        String token = jwtServicio.generarToken(guardado.getEmail());
+
+        // 6. Retornamos AuthResponse con el token para login automático
+        return new AuthResponse(guardado.getId(), guardado.getEmail(), token);
     }
 
     @Override

@@ -25,7 +25,7 @@ public class AuthControlador {
     }
 
     @PostMapping("/registrar")
-    public ResponseEntity<?> registro(@RequestBody RegistroRequest r) {
+    public ResponseEntity<AuthResponse> registro(@RequestBody RegistroRequest r) {
         return ResponseEntity.ok(authServicio.registrar(r));
     }
 }

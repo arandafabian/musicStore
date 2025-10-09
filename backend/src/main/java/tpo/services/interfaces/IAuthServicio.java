@@ -7,6 +7,6 @@ import tpo.dto.response.AuthResponse;
 import tpo.dto.response.UsuarioResponse;
 
 public interface IAuthServicio {
-    UsuarioResponse registrar(RegistroRequest request);
+    AuthResponse registrar(RegistroRequest request);
     AuthResponse login(LoginRequest request);
 }
