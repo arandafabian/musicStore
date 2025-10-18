@@ -43,7 +43,7 @@ CREATE TABLE producto (
     descripcion TEXT,
     precio NUMERIC(10, 2) NOT NULL CHECK (precio >= 0),
     stock INT NOT NULL CHECK (stock >= 0),
-    img_url VARCHAR(255),
+    imagen BYTEA,
     id_usuario BIGINT NOT NULL, -- El vendedor que publicó el producto
     id_categoria BIGINT NOT NULL,
     id_marca BIGINT NOT NULL,

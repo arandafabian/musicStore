@@ -12,5 +12,6 @@ public record ProductoResponse(
         Long categoriaId,
         String categoriaNombre,
         Long marcaId,
-        String marcaNombre
+        String marcaNombre,
+        String imagenBase64
 ) {}

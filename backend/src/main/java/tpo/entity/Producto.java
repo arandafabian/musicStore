@@ -29,8 +29,9 @@ public class Producto {
     @Column(name = "stock", nullable = false)
     private Integer stock;
 
-    @Column(name = "img_url")
-    private String imgUrl;
+    // @Lob
+    @Column(name = "imagen", columnDefinition = "bytea")
+    private byte[] imagen;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "id_usuario")

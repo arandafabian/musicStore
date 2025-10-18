@@ -69,15 +69,16 @@ public class ProductoServicio implements IProductoServicio {
         Marca marca = marcaRepo.findById(r.marcaId())
                 .orElseThrow(() -> new ResponseStatusException(BAD_REQUEST, "Marca inexistente"));
 
-        Producto nuevo = Producto.builder()
-                .nombre(r.nombre())
-                .descripcion(r.descripcion())
-                .precio(r.precio())
-                .stock(r.stock())
-                .categoria(categoria)
-                .marca(marca)
-                .usuario(vendedor) // <-- 3. Asignar el objeto 'vendedor' al producto
-                .build();
+    Producto nuevo = Producto.builder()
+        .nombre(r.nombre())
+        .descripcion(r.descripcion())
+        .precio(r.precio())
+        .stock(r.stock())
+        .categoria(categoria)
+        .marca(marca)
+        .usuario(vendedor)
+        .imagen(r.imagen() != null && r.imagen().length > 0 ? r.imagen() : null)
+        .build();
 
         var guardado = productoRepo.save(nuevo);
         return toResponse(guardado);
@@ -119,14 +120,19 @@ public class ProductoServicio implements IProductoServicio {
     }
 
     private ProductoResponse toResponse(Producto p) {
-        return new ProductoResponse(
-                p.getId(),
-                p.getNombre(),
-                p.getDescripcion(),
-                p.getPrecio(),
-                p.getStock(),
-                p.getCategoria().getId(), p.getCategoria().getNombre(),
-                p.getMarca().getId(), p.getMarca().getNombre()
-        );
+    String imagenBase64 = null;
+    if (p.getImagen() != null) {
+        imagenBase64 = java.util.Base64.getEncoder().encodeToString(p.getImagen());
+    }
+    return new ProductoResponse(
+        p.getId(),
+        p.getNombre(),
+        p.getDescripcion(),
+        p.getPrecio(),
+        p.getStock(),
+        p.getCategoria().getId(), p.getCategoria().getNombre(),
+        p.getMarca().getId(), p.getMarca().getNombre(),
+        imagenBase64
+    );
     }
 }

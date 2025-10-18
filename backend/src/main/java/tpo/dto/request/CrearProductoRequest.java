@@ -9,5 +9,6 @@ public record CrearProductoRequest(
         @NotNull @DecimalMin(value = "0.00") BigDecimal precio,
         @NotNull @Min(0) Integer stock,
         @NotNull Long categoriaId,
-        @NotNull Long marcaId
+        @NotNull Long marcaId,
+        byte[] imagen
 ) {}

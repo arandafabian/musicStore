@@ -9,5 +9,6 @@ public record ActualizarProductoRequest(
         @DecimalMin(value = "0.00") BigDecimal precio,
         @Min(0) Integer stock,
         Long categoriaId,
-        Long marcaId
+        Long marcaId,
+        byte[] imagen
 ) {}
