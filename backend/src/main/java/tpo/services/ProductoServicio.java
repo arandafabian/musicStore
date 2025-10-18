@@ -90,10 +90,11 @@ public class ProductoServicio implements IProductoServicio {
         var producto = productoRepo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Producto no encontrado"));
 
-        if (r.nombre() != null) producto.setNombre(r.nombre());
-        if (r.descripcion() != null) producto.setDescripcion(r.descripcion());
-        if (r.precio() != null) producto.setPrecio(r.precio());
-        if (r.stock() != null) producto.setStock(r.stock());
+    if (r.nombre() != null) producto.setNombre(r.nombre());
+    if (r.descripcion() != null) producto.setDescripcion(r.descripcion());
+    if (r.precio() != null) producto.setPrecio(r.precio());
+    if (r.stock() != null) producto.setStock(r.stock());
+    if (r.imagen() != null && r.imagen().length > 0) producto.setImagen(r.imagen());
         
         if (r.categoriaId() != null) {
             var categoria = categoriaRepo.findById(r.categoriaId())
