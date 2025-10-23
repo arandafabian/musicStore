@@ -15,6 +15,7 @@ export default function ProductsTableAdmin({ items, onEdit, onDelete }) {
             <th>Categoría</th>
             <th>Marca</th>
             <th className="text-right">Precio</th>
+            <th className="text-right">Stock</th>
             <th className="text-center">Acciones</th>
           </tr>
         </thead>
@@ -39,6 +40,9 @@ export default function ProductsTableAdmin({ items, onEdit, onDelete }) {
                     maximumFractionDigits: 0,
                   })}`
                   : '—'}
+              </td>
+              <td className="text-right">
+                {p.stock != null ? p.stock : '—'}
               </td>
               <td className="text-center table-actions">
                 <button
@@ -68,16 +72,14 @@ ProductsTableAdmin.propTypes = {
       id: PropTypes.number,
       nombre: PropTypes.string,
       descripcion: PropTypes.string,
-      categoria: PropTypes.shape({ id: PropTypes.number, nombre: PropTypes.string }),
-      marca: PropTypes.shape({ id: PropTypes.number, nombre: PropTypes.string }),
-      categoriaId: PropTypes.number,
+      categoria: PropTypes.object,
+      marca: PropTypes.object,
       categoriaNombre: PropTypes.string,
-      marcaId: PropTypes.number,
       marcaNombre: PropTypes.string,
       precio: PropTypes.number,
+      stock: PropTypes.number,
     })
   ),
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
 };
-
