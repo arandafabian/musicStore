@@ -27,7 +27,6 @@
     box-shadow: 0 6px 18px rgba(0, 0, 0, .06);
     border: 1px solid rgba(0, 0, 0, .06);
     overflow: hidden;
-
     margin-top: 1rem;
 }
 
@@ -65,7 +64,7 @@
     flex-direction: column;
     gap: 8px;
     max-width: 460px;
-    /* evita inputs a lo ancho */
+    /* evita inputs muy anchos */
 }
 
 .label {
@@ -103,7 +102,6 @@
     justify-content: center;
     gap: 8px;
     height: 38px;
-    /* tamaño consistente */
     padding: 0 14px;
     border-radius: 10px;
     border: 1px solid transparent;
@@ -156,8 +154,6 @@
     .btn {
         min-width: 120px;
     }
-
-    /* ya no ocupa todo el ancho */
 }
 
 /* Tablas */
@@ -248,16 +244,93 @@
 
 /* --- Filtros con ícono alineado --- */
 .label-row {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  font-weight: 600;
-  color: #1f2937;
-  margin-top: 1rem;
-  margin-bottom: .8rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-top: 1rem;
+    margin-bottom: .8rem;
 }
 
 /* --- Separación entre filtros y tabla --- */
 .table-section {
-  margin-top: 1.5rem;
+    margin-top: 1.5rem;
+}
+
+/* =====================================================
+   MODAL: una columna + scroll interno
+===================================================== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .45);
+}
+
+.modal-box {
+    position: relative;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 0, 0, .06);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+    width: 100%;
+    max-width: 720px;
+    max-height: 90vh;
+    margin: 0 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.modal-head {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(0, 0, 0, .06);
+    background: linear-gradient(180deg, #fafbff 0%, #f6f7fb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-body {
+    padding: 16px;
+}
+
+.modal-body-scroll {
+    overflow: auto;
+    flex: 1;
+}
+
+/* Fuerza el formulario del modal en una sola columna */
+.modal-body .form-grid,
+.modal-body .form-grid.two {
+    grid-template-columns: 1fr !important;
+    max-width: none;
+    gap: 14px 18px;
+}
+
+.modal-body .form-row {
+    max-width: none;
+}
+
+.modal-body .input,
+.modal-body .select,
+.modal-body .textarea {
+    width: 100%;
+}
+
+/* Responsive modal */
+@media (max-width: 640px) {
+    .modal-box {
+        max-width: calc(100vw - 16px);
+        margin: 0 8px;
+    }
 }
