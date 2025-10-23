@@ -3,6 +3,13 @@ package tpo.dto.request;
 import jakarta.validation.constraints.NotBlank;
 
 public record MetodoPagoRequest(
-    @NotBlank String tipo,
-    @NotBlank String proveedor
+        @jakarta.validation.constraints.NotNull
+        String tipo,
+
+        String proveedor,
+
+        String titular,
+        String numero,
+        String vencimiento,
+        String cvv
 ) {}

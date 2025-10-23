@@ -21,7 +21,7 @@ public class MetodoPago {
     @Column(nullable = false, length = 100)
     private String tipo;
 
-    @Column(nullable = false, length = 100)
+    @Column(name = "proveedor", nullable = true, length = 100)
     private String proveedor;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)

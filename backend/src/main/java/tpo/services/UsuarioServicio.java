@@ -163,15 +163,23 @@ public class UsuarioServicio implements IUsuarioServicio {
     public MetodoPagoResponse agregarMetodoPago(MetodoPagoRequest request) {
         Usuario usuario = getUsuarioAutenticado();
 
+        String tipo = request.tipo() == null ? "" : request.tipo().trim().toUpperCase();
+
+        String proveedor = request.proveedor();
+        if ("TRANSFERENCIA".equals(tipo) && (proveedor == null || proveedor.isBlank())) {
+            proveedor = "Transferencia bancaria";  // default
+        }
+
         MetodoPago nuevoMetodoPago = MetodoPago.builder()
-                .tipo(request.tipo())
-                .proveedor(request.proveedor())
+                .tipo(tipo)
+                .proveedor(proveedor)
                 .usuario(usuario)
                 .build();
 
         MetodoPago guardado = metodoPagoRepo.save(nuevoMetodoPago);
         return toMetodoPagoResponse(guardado);
     }
+
 
     // Este método convierte una entidad Usuario a un DTO UsuarioResponse.
     private UsuarioResponse toResponse(Usuario usuario) {

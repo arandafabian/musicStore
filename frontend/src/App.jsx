@@ -11,6 +11,7 @@ import AdminProductoNuevo from './pages/AdminProductoNuevo';
 import AdminPedidos from './pages/AdminPedidos';
 import AdminDescuentos from './pages/AdminDescuentos';
 import Checkout from './pages/Checkout';
+import PedidoConfirmacion from './pages/PedidoConfirmacion';
 import { apiService } from './lib/api';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import './styles/main.scss';
@@ -151,6 +152,7 @@ function AppContent() {
       <Route element={<RequireRole roles={['COMPRADOR', 'ADMIN']} />}>
         <Route element={<SmartLayout />}>
           <Route path="/checkout" element={<Checkout />} />
+          <Route path="/pedido/:id" element={<PedidoConfirmacion />} />
         </Route>
       </Route>
 

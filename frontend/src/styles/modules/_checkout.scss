@@ -214,156 +214,215 @@
    MODAL MODERNO CON FLEX
    =========================== */
 .modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(17, 24, 39, 0.55);
-  backdrop-filter: blur(3px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-  z-index: 1200;
-  animation: fadeIn 0.2s ease-out;
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 1200;
+    animation: fadeIn 0.2s ease-out;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 .modal {
-  width: 100%;
-  max-width: 600px;
-  background: #fff;
-  border: 1px solid $gray-200;
-  border-radius: $radius-12;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
-  animation: modalPop 0.25s ease-out forwards;
-  transform: translateY(10px);
-  opacity: 0;
+    width: 100%;
+    max-width: 600px;
+    background: #fff;
+    border: 1px solid $gray-200;
+    border-radius: $radius-12;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+    animation: modalPop 0.25s ease-out forwards;
+    transform: translateY(10px);
+    opacity: 0;
 }
 
 @keyframes modalPop {
-  to { transform: translateY(0); opacity: 1; }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
 }
 
 /* ====== CABECERA ====== */
 .modal-head {
-  padding: 1rem 1.25rem;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0));
-  border-bottom: 1px solid $gray-200;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.03), rgba(0, 0, 0, 0));
+    border-bottom: 1px solid $gray-200;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 
-  h4 {
-    margin: 0;
-    font-weight: 800;
-    font-size: 1.05rem;
-    color: $gray-900;
-  }
-
-  .modal-close {
-    background: transparent;
-    border: none;
-    font-size: 1.4rem;
-    line-height: 1;
-    color: $gray-600;
-    cursor: pointer;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    transition: background 0.15s, transform 0.15s;
-
-    &:hover {
-      background: $gray-100;
-      transform: rotate(90deg);
+    h4 {
+        margin: 0;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: $gray-900;
     }
-  }
+
+    .modal-close {
+        background: transparent;
+        border: none;
+        font-size: 1.4rem;
+        line-height: 1;
+        color: $gray-600;
+        cursor: pointer;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        transition: background 0.15s, transform 0.15s;
+
+        &:hover {
+            background: $gray-100;
+            transform: rotate(90deg);
+        }
+    }
 }
 
 /* ====== CUERPO ====== */
 .modal-body {
-  padding: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.2rem;
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
 }
 
 .form-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
 }
 
 .label {
-  font-weight: 700;
-  font-size: 0.9rem;
-  color: $gray-800;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: $gray-800;
 }
 
 .input {
-  width: 100%;
-  height: 44px;
-  border: 1px solid $gray-300;
-  border-radius: $radius-10;
-  padding: 0.6rem 0.75rem;
-  font-family: $font-stack;
-  font-size: 0.95rem;
-  color: $text;
-  background: #fff;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    width: 100%;
+    height: 44px;
+    border: 1px solid $gray-300;
+    border-radius: $radius-10;
+    padding: 0.6rem 0.75rem;
+    font-family: $font-stack;
+    font-size: 0.95rem;
+    color: $text;
+    background: #fff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
-  &:hover {
-    border-color: $gray-400;
-  }
-  &:focus {
-    @include focus-ring($ring-blue);
-    border-color: $blue-400;
-  }
+    &:hover {
+        border-color: $gray-400;
+    }
+
+    &:focus {
+        @include focus-ring($ring-blue);
+        border-color: $blue-400;
+    }
 }
 
 
 
 /* ====== BOTONERA ====== */
 .modal-actions {
-  padding: 1rem 1.25rem;
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  border-top: 1px solid $gray-200;
-  background: #fff;
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    border-top: 1px solid $gray-200;
+    background: #fff;
 
-  .btn-secondary {
-    @include button-base;
-    background: $gray-100;
-    color: $gray-800;
+    .btn-secondary {
+        @include button-base;
+        background: $gray-100;
+        color: $gray-800;
 
-    &:hover {
-      background: $gray-200;
-      transform: translateY(-1px);
-    }
-  }
-
-  .btn-primary {
-    @include button-base;
-    background: linear-gradient(90deg, #ff7a7a, #ff5252, #ff7a7a);
-    background-size: 200% auto;
-    color: #fff;
-    font-weight: 700;
-    box-shadow: 0 8px 16px rgba(255, 82, 82, 0.25);
-
-    &:hover {
-      background-position: right center;
-      transform: translateY(-2px);
+        &:hover {
+            background: $gray-200;
+            transform: translateY(-1px);
+        }
     }
 
-    &:disabled {
-      opacity: 0.7;
-      cursor: not-allowed;
-      transform: none;
-      box-shadow: none;
+    .btn-primary {
+        @include button-base;
+        background: linear-gradient(90deg, #ff7a7a, #ff5252, #ff7a7a);
+        background-size: 200% auto;
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 8px 16px rgba(255, 82, 82, 0.25);
+
+        &:hover {
+            background-position: right center;
+            transform: translateY(-2px);
+        }
+
+        &:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
     }
-  }
+}
+
+
+.pedido-confirmacion .grid-2 {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1rem;
+}
+
+.pedido-confirmacion .box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.kv {
+    display: flex;
+    justify-content: space-between;
+    margin: .25rem 0;
+}
+
+.k {
+    color: #6b7280;
+}
+
+.v {
+    font-weight: 500;
+}
+
+.badge {
+    background: #eef2ff;
+    color: #3730a3;
+    padding: .15rem .5rem;
+    border-radius: .5rem;
+    font-size: .85rem;
+}
+
+.total-line {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.15rem;
+}
+
+.subtitle {
+    color: #6b7280;
+    margin-top: .25rem;
+}
+
+.hint {
+    margin-left: 3rem;
 }
