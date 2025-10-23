@@ -7,6 +7,7 @@ import { ProductCatalog } from './components/ProductCatalog';
 import { ShoppingCart } from './components/ShoppingCart';
 import AdminCatalogo from './pages/AdminCatalogo';
 import AdminProductos from './pages/AdminProductos';
+import AdminProductoNuevo from './pages/AdminProductoNuevo';
 import { apiService } from './lib/api';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import './styles/main.scss';
@@ -149,6 +150,7 @@ function AppContent() {
         <Route element={<AdminLayout />}>
           <Route path="/admin/catalogo" element={<AdminCatalogo />} />
           <Route path="/admin/productos" element={<AdminProductos />} />
+          <Route path="/admin/productos/nuevo" element={<AdminProductoNuevo />} />
         </Route>
       </Route>
 

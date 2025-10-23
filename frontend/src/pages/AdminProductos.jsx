@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiService } from '../lib/api';
 import ProductsTableAdmin from '../components/admin/ProductsTableAdmin';
 import ProductFormAdmin from '../components/admin/ProductFormAdmin';
+import { useNavigate } from 'react-router-dom';
 
 export default function AdminProductos() {
+  const navigate = useNavigate();
   const [productos, setProductos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [marcas, setMarcas] = useState([]);
@@ -64,55 +66,93 @@ export default function AdminProductos() {
 
   const clearFilters = () => { setSelectedCategory(''); setSelectedMarca(''); };
 
-  if (loading) return <div className="admin-wrapper">Cargando...</div>;
-  if (error) return <div className="admin-wrapper"><div className="error">{error}</div></div>;
+  if (loading) return <div className="admin-wrapper"><div className="skeleton-card h-56" /></div>;
+  if (error) return <div className="admin-wrapper"><div className="alert error">{error}</div></div>;
 
   return (
     <div className="admin-wrapper">
       <header className="admin-header">
-        <h2>Administración de Productos</h2>
+        <div>
+          <h2 className="title">Administración de Productos</h2>
+          <p className="muted">Gestiona el inventario, precios e imágenes.</p>
+        </div>
         <div className="admin-actions">
-          <button onClick={onCreate}>+ Nuevo producto</button>
+          <button className="btn btn-primary" onClick={() => navigate('/admin/productos/nuevo')}>+ Nuevo producto</button>
         </div>
       </header>
 
-      <section className="admin-filters">
-        <div className="filter">
-          <label>Categoría</label>
-          <select value={selectedCategory} onChange={(e)=>setSelectedCategory(e.target.value)}>
-            <option value="">Todas</option>
-            {categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-          </select>
+      {/* Filtros */}
+      <section className="admin-filters card">
+        <div className="filters-grid">
+          <div className="filter">
+            <div className="label-row">
+              <span className="icon">📁</span>
+              <label className="label">Categoría</label>
+            </div>
+            <select
+              className="select"
+              value={selectedCategory}
+              onChange={(e)=>setSelectedCategory(e.target.value)}
+            >
+              <option value="">Todas</option>
+              {categorias.map(c => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+            </select>
+          </div>
+
+          <div className="filter">
+            <div className="label-row">
+              <span className="icon">🏷️</span>
+              <label className="label">Marca</label>
+            </div>
+            <select
+              className="select"
+              value={selectedMarca}
+              onChange={(e)=>setSelectedMarca(e.target.value)}
+            >
+              <option value="">Todas</option>
+              {marcas.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}
+            </select>
+          </div>
+
+          {(selectedCategory || selectedMarca) && (
+            <div className="filter actions">
+              <button className="btn btn-secondary" onClick={clearFilters}>Limpiar filtros</button>
+            </div>
+          )}
         </div>
-        <div className="filter">
-          <label>Marca</label>
-          <select value={selectedMarca} onChange={(e)=>setSelectedMarca(e.target.value)}>
-            <option value="">Todas</option>
-            {marcas.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}
-          </select>
-        </div>
-        {(selectedCategory || selectedMarca) && (
-          <button className="btn-secondary" onClick={clearFilters}>Limpiar filtros</button>
-        )}
       </section>
 
-      <ProductsTableAdmin items={productos} onEdit={onEdit} onDelete={onDelete} />
+      {/* Tabla */}
+      <section className="panel table-section">
+        <div className="panel-body">
+          <ProductsTableAdmin
+            items={productos}
+            onEdit={onEdit}
+            onDelete={onDelete}
+            className="table table-hover"
+          />
+        </div>
+      </section>
 
+      {/* Modal */}
       {modalOpen && (
-        <div className="modal">
+        <div className="modal open">
           <div className="modal-content">
             <div className="modal-head">
-              <h3>{editing ? 'Editar producto' : 'Nuevo producto'}</h3>
-              <button className="close" onClick={()=>{ setModalOpen(false); setEditing(null); }}>✕</button>
+              <h3 className="modal-title">{editing ? 'Editar producto' : 'Nuevo producto'}</h3>
+              <button className="icon-btn" onClick={()=>{ setModalOpen(false); setEditing(null); }} aria-label="Cerrar">✕</button>
             </div>
-            <ProductFormAdmin
-              producto={editing}
-              categorias={categorias}
-              marcas={marcas}
-              onSaved={onSaved}
-              onCancel={()=>{ setModalOpen(false); setEditing(null); }}
-            />
+            <div className="modal-body">
+              <ProductFormAdmin
+                producto={editing}
+                categorias={categorias}
+                marcas={marcas}
+                onSaved={onSaved}
+                onCancel={()=>{ setModalOpen(false); setEditing(null); }}
+              />
+            </div>
           </div>
+          <div className="modal-backdrop" onClick={()=>{ setModalOpen(false); setEditing(null); }} />
         </div>
       )}
     </div>

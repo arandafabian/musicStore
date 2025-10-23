@@ -1,14 +1,14 @@
+// contexts/AuthContext.jsx
 import { createContext, useContext, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { apiService } from '../lib/api';
+import { decodeJwt } from '../utils/jwt';
 
 const AuthContext = createContext({});
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
   return context;
 };
 
@@ -16,21 +16,31 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Verificar si hay usuario logueado al cargar la aplicación
+  // Verificar sesión al cargar
   useEffect(() => {
-    const checkAuth = async () => {
+    const checkAuth = () => {
       try {
         const token = apiService.getStoredToken();
-        if (token) {
-          // Si tienes un endpoint /auth/me, descomenta esto:
-          // const userData = await apiService.getCurrentUser();
-          // setUser(userData);
-          
-          // Por ahora, simplemente marcamos que hay un usuario logueado
-          setUser({ token });
+        if (!token) return;
+
+        const p = decodeJwt(token);           // { sub, role, exp, ... }
+        const expMs = (p.exp ?? 0) * 1000;
+        if (Date.now() >= expMs) {
+          apiService.logout();
+          return;
         }
-      } catch (error) {
-        console.error('Error checking auth:', error);
+        const email = p.sub;
+        const rol = p.role || null;
+
+        setUser({
+          email,
+          rol,
+          roles: rol ? [rol] : [],
+          token,
+        });
+      } catch (e) {
+        console.error('Error checking auth:', e);
+        apiService.logout();
         setUser(null);
       } finally {
         setLoading(false);
@@ -41,45 +51,44 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const signUp = async (nombre, apellido, email, password) => {
-    console.log('📝 Intentando registro con:', { nombre, apellido, email, password: password ? '***' : 'vacío' });
-    
     try {
       const data = await apiService.register(nombre, apellido, email, password);
-      console.log('📦 Respuesta del registro:', data);
-      
-      if (data.token || data.user) {
-        const userData = data.user || { email, nombre, apellido, token: data.token };
-        setUser(userData);
-        console.log('✅ Usuario registrado:', userData);
-        return { data, error: null };
+      // data.token ya quedó guardado en localStorage por apiService
+      const token = data.token;
+      if (token) {
+        const p = decodeJwt(token);
+        const rol = p.role || null;
+        setUser({
+          id: data.id ?? null,
+          email: data.email ?? p.sub ?? email,
+          rol,
+          roles: rol ? [rol] : [],
+          token,
+        });
       }
-      
-      console.log('⚠️ Registro exitoso pero sin token/user en respuesta');
       return { data, error: null };
     } catch (error) {
-      console.error('❌ Error en signUp:', error);
       return { data: null, error: { message: error.message } };
     }
   };
 
   const signIn = async (email, password) => {
-    console.log('🔐 Intentando login con:', { email, password: password ? '***' : 'vacío' });
-    
     try {
       const data = await apiService.login(email, password);
-      console.log('📦 Respuesta del backend:', data);
-      
-      if (data.token || data.user) {
-        const userData = data.user || { email, token: data.token };
-        setUser(userData);
-        console.log('✅ Usuario autenticado:', userData);
-        return { data, error: null };
+      const token = data.token;
+      if (token) {
+        const p = decodeJwt(token);
+        const rol = p.role || null;
+        setUser({
+          id: data.id ?? null,
+          email: data.email ?? p.sub ?? email,
+          rol,
+          roles: rol ? [rol] : [],
+          token,
+        });
       }
-      
-      console.log('⚠️ Login exitoso pero sin token/user en respuesta');
       return { data, error: null };
     } catch (error) {
-      console.error('❌ Error en signIn:', error);
       return { data: null, error: { message: error.message } };
     }
   };
@@ -94,13 +103,7 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const value = {
-    user,
-    loading,
-    signUp,
-    signIn,
-    signOut,
-  };
+  const value = { user, loading, signUp, signIn, signOut };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 

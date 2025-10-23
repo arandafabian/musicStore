@@ -1,23 +1,41 @@
 import PropTypes from 'prop-types';
 
-export default function BrandTable({ items, onEdit, onDelete }) {
+export default function BrandTable({ items, onEdit, onDelete, className = '' }) {
   return (
-    <table className="table">
-      <thead><tr><th>ID</th><th>Nombre</th><th>Descripción</th><th></th></tr></thead>
-      <tbody>
-        {(items||[]).map(m => (
-          <tr key={m.id}>
-            <td>{m.id}</td>
-            <td>{m.nombre}</td>
-            <td>{m.descripcion}</td>
-            <td className="actions">
-              <button onClick={()=>onEdit?.(m)}>Editar</button>
-              <button onClick={()=>onDelete?.(m)}>Borrar</button>
-            </td>
+    <div className="table-responsive">
+      <table className={`table table-striped table-sm ${className}`}>
+        <thead>
+          <tr>
+            <th style={{width: 72}}>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th className="text-right" style={{width: 210}}>Acciones</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {items?.map((it) => (
+            <tr key={it.id}>
+              <td>{it.id}</td>
+              <td><strong>{it.nombre}</strong></td>
+              <td className="muted">{it.descripcion || '—'}</td>
+              <td className="text-right table-actions">
+                <button className="btn btn-secondary" onClick={() => onEdit(it)}>Editar</button>
+                <button className="btn btn-danger" onClick={() => onDelete(it)}>Borrar</button>
+              </td>
+            </tr>
+          ))}
+          {!items?.length && (
+            <tr><td colSpan="4" className="muted text-center">Sin marcas aún.</td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }
-BrandTable.propTypes = { items: PropTypes.array, onEdit: PropTypes.func, onDelete: PropTypes.func };
+
+BrandTable.propTypes = {
+  items: PropTypes.array.isRequired,
+  onEdit: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+  className: PropTypes.string,
+};

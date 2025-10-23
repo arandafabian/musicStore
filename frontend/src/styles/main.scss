@@ -8,7 +8,7 @@
 @use 'modules/header';
 @use 'modules/responsive';
 @use 'modules/layout';
-
+@use 'modules/admin';
 
 body {
     font-family: $font-stack;

@@ -27,23 +27,37 @@ public class JwtServicio implements IJwtServicio {
     @PostConstruct
     void init() {
         this.key = Keys.hmacShaKeyFor(Decoders.BASE64.decode(secretBase64));
-        this.parser = Jwts.parser().verifyWith(key).build(); // 0.12.x
+        this.parser = Jwts.parser().verifyWith(key).build();
     }
 
     @Override
     public String generarToken(String username) {
+        return generarToken(username, null);
+    }
+
+    @Override
+    public String generarToken(String username, String role) {
         Instant now = Instant.now();
-        return Jwts.builder()
+        JwtBuilder builder = Jwts.builder()
                 .subject(username)
                 .issuedAt(Date.from(now))
-                .expiration(Date.from(now.plusMillis(expirationMs)))
-                .signWith(key)
-                .compact();
+                .expiration(Date.from(now.plusMillis(expirationMs)));
+
+        if (role != null && !role.isBlank()) {
+            builder.claim("role", role);
+        }
+
+        return builder.signWith(key).compact();
     }
 
     @Override
     public String extraerSubject(String token) {
         return parser.parseSignedClaims(token).getPayload().getSubject();
+    }
+
+    @Override
+    public String extraerRole(String token) {
+        return parser.parseSignedClaims(token).getPayload().get("role", String.class);
     }
 
     @Override
@@ -58,3 +72,5 @@ public class JwtServicio implements IJwtServicio {
         }
     }
 }
+
+

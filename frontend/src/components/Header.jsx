@@ -12,9 +12,6 @@ const hasAnyRole = (user, roles = []) => {
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const { user, signOut } = useAuth();
   const location = useLocation();
-
-  console.log(user)
-
   const isAdmin = hasAnyRole(user, ['ADMIN']);
   const inAdmin = location.pathname.startsWith('/admin');
 

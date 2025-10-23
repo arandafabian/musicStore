@@ -1,39 +1,78 @@
 import PropTypes from 'prop-types';
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 })
-    .format(Number(price || 0));
-
 export default function ProductsTableAdmin({ items, onEdit, onDelete }) {
+  if (!items?.length) {
+    return <p className="muted">No hay productos registrados.</p>;
+  }
+
   return (
-    <table className="table">
-      <thead>
-        <tr>
-          <th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Categoría</th><th>Marca</th><th></th>
-        </tr>
-      </thead>
-      <tbody>
-        {(items || []).map(p => (
-          <tr key={p.id}>
-            <td>{p.id}</td>
-            <td>{p.nombre}</td>
-            <td>{formatPrice(p.precio)}</td>
-            <td>{p.stock ?? 0}</td>
-            <td>{p.categoriaNombre || p.categoria?.nombre || '—'}</td>
-            <td>{p.marcaNombre || p.marca?.nombre || '—'}</td>
-            <td className="actions">
-              <button onClick={()=>onEdit?.(p)}>Editar</button>
-              <button onClick={()=>onDelete?.(p)}>Borrar</button>
-            </td>
+    <div className="table-responsive">
+      <table className="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Marca</th>
+            <th className="text-right">Precio</th>
+            <th className="text-center">Acciones</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {items.map((p) => (
+            <tr key={p.id}>
+              <td>{p.id}</td>
+              <td>
+                <div className="product-info">
+                  <strong className="product-name">{p.nombre}</strong>
+                  {p.descripcion && (
+                    <span className="product-desc">{p.descripcion}</span>
+                  )}
+                </div>
+              </td>
+              <td>{p.categoria?.nombre || '—'}</td>
+              <td>{p.marca?.nombre || '—'}</td>
+              <td className="text-right">
+                {p.precio
+                  ? `US$ ${p.precio.toLocaleString('es-AR', {
+                      minimumFractionDigits: 0,
+                      maximumFractionDigits: 0,
+                    })}`
+                  : '—'}
+              </td>
+              <td className="text-center table-actions">
+                <button
+                  className="btn btn-light btn-sm"
+                  onClick={() => onEdit(p)}
+                >
+                  Editar
+                </button>
+                <button
+                  className="btn btn-danger btn-sm"
+                  onClick={() => onDelete(p)}
+                >
+                  Borrar
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 ProductsTableAdmin.propTypes = {
-  items: PropTypes.array,
-  onEdit: PropTypes.func,
-  onDelete: PropTypes.func,
+  items: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.number,
+      nombre: PropTypes.string,
+      descripcion: PropTypes.string,
+      categoria: PropTypes.object,
+      marca: PropTypes.object,
+      precio: PropTypes.number,
+    })
+  ),
+  onEdit: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
 };

@@ -82,8 +82,10 @@ public class AuthServicio implements IAuthServicio {
         var usuario = usuarioRepo.findByEmail(r.email())
                 .orElseThrow(() -> new IllegalArgumentException("Credenciales inválidas"));
 
-        String token = jwtServicio.generarToken(usuario.getEmail());
+        String role = usuario.getRol().getNombre();
+        String token = jwtServicio.generarToken(usuario.getEmail(), role);
 
         return new AuthResponse(usuario.getId(), usuario.getEmail(), token);
     }
+
 }

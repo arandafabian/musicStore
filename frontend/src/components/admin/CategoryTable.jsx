@@ -1,23 +1,41 @@
 import PropTypes from 'prop-types';
 
-export default function CategoryTable({ items, onEdit, onDelete }) {
+export default function CategoryTable({ items, onEdit, onDelete, className = '' }) {
   return (
-    <table className="table">
-      <thead><tr><th>ID</th><th>Nombre</th><th>Descripción</th><th></th></tr></thead>
-      <tbody>
-        {(items||[]).map(c => (
-          <tr key={c.id}>
-            <td>{c.id}</td>
-            <td>{c.nombre}</td>
-            <td>{c.descripcion}</td>
-            <td className="actions">
-              <button onClick={()=>onEdit?.(c)}>Editar</button>
-              <button onClick={()=>onDelete?.(c)}>Borrar</button>
-            </td>
+    <div className="table-responsive">
+      <table className={`table table-striped table-sm ${className}`}>
+        <thead>
+          <tr>
+            <th style={{width: 72}}>ID</th>
+            <th>Nombre</th>
+            <th>Descripción</th>
+            <th className="text-right" style={{width: 210}}>Acciones</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {items?.map((it) => (
+            <tr key={it.id}>
+              <td>{it.id}</td>
+              <td><strong>{it.nombre}</strong></td>
+              <td className="muted">{it.descripcion || '—'}</td>
+              <td className="text-right table-actions">
+                <button className="btn btn-secondary" onClick={() => onEdit(it)}>Editar</button>
+                <button className="btn btn-danger" onClick={() => onDelete(it)}>Borrar</button>
+              </td>
+            </tr>
+          ))}
+          {!items?.length && (
+            <tr><td colSpan="4" className="muted text-center">Sin categorías aún.</td></tr>
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }
-CategoryTable.propTypes = { items: PropTypes.array, onEdit: PropTypes.func, onDelete: PropTypes.func };
+
+CategoryTable.propTypes = {
+  items: PropTypes.array.isRequired,
+  onEdit: PropTypes.func.isRequired,
+  onDelete: PropTypes.func.isRequired,
+  className: PropTypes.string,
+};
