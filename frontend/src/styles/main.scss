@@ -9,6 +9,7 @@
 @use 'modules/responsive';
 @use 'modules/layout';
 @use 'modules/admin';
+@use 'modules/descuentos';
 
 body {
     font-family: $font-stack;

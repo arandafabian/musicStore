@@ -35,6 +35,7 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
               <Link to="/admin/catalogo" className="nav-link">Admin Catálogo</Link>
               <Link to="/admin/productos" className="nav-link">Admin Productos</Link>
               <Link to="/admin/pedidos" className="nav-link">Admin Pedidos</Link>
+              <Link to="/admin/descuentos" className="nav-link">Admin Descuentos</Link>
             </>
           )}
 

@@ -297,10 +297,33 @@ class ApiService {
     return this.request('/api/pedidos', { method: 'GET' });
   }
 
-  // ========== PEDIDOS (ADMIN / VENDEDOR) ==========
+  // ========== PEDIDOS (ADMIN) ==========
   getAdminPedidos() {
     return this.request('/api/admin/pedidos', { method: 'GET' });
   }
+
+  // ========== DESCUENTOS (ADMIN) ==========
+  getDescuentos() {
+    return this.request('/api/admin/descuentos', { method: 'GET' });
+  }
+  crearDescuento(payload) {
+    return this.request('/api/admin/descuentos', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+  actualizarDescuento(id, payload) {
+    return this.request(`/api/admin/descuentos/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  }
+  eliminarDescuento(id) {
+    return this.request(`/api/admin/descuentos/${id}`, {
+      method: 'DELETE',
+    });
+  }
+
 
 }
 

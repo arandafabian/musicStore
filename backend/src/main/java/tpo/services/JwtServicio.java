@@ -44,7 +44,7 @@ public class JwtServicio implements IJwtServicio {
                 .expiration(Date.from(now.plusMillis(expirationMs)));
 
         if (role != null && !role.isBlank()) {
-            builder.claim("role", role);
+            builder.claim("role", role.trim());
         }
 
         return builder.signWith(key).compact();
@@ -72,5 +72,3 @@ public class JwtServicio implements IJwtServicio {
         }
     }
 }
-
-

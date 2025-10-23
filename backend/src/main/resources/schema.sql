@@ -134,5 +134,34 @@ CREATE TABLE detalle_pedido (
         FOREIGN KEY (id_producto) REFERENCES producto(id)
 );
 
+CREATE TABLE descuento (
+  id              BIGSERIAL PRIMARY KEY,
+  nombre          VARCHAR(120) NOT NULL,
+  tipo            VARCHAR(20)  NOT NULL,
+  valor           NUMERIC(12,2) NOT NULL,
+  fecha_inicio    TIMESTAMP     NOT NULL,
+  fecha_fin       TIMESTAMP     NOT NULL,
+  activo          BOOLEAN       NOT NULL DEFAULT TRUE,
+  id_producto     BIGINT NULL REFERENCES producto(id) ON DELETE CASCADE,
+  id_categoria    BIGINT NULL REFERENCES categoria(id) ON DELETE CASCADE,
+  es_global       BOOLEAN NOT NULL DEFAULT FALSE,
+
+  min_compra      NUMERIC(12,2) NULL  -- (opcional) aplica si total >= min_compra (para carrito/pedido)
+);
+
+
 -- Inserts iniciales para roles (ejemplo)
 INSERT INTO rol (nombre) VALUES ('COMPRADOR'), ('VENDEDOR'), ('ADMIN');
+
+-- 20% global por lanzamiento (1 semana)
+INSERT INTO descuento (nombre,tipo,valor,fecha_inicio,fecha_fin,activo,es_global)
+VALUES ('Lanzamiento -20%', 'PERCENT', 20, now(), now() + interval '7 days', true, true);
+
+-- $100 a la categoría 2 (ej: guitarras) por 10 días
+INSERT INTO descuento (nombre,tipo,valor,fecha_inicio,fecha_fin,activo,id_categoria,es_global)
+VALUES ('Promo Guitarras $100', 'FIXED', 100, now(), now() + interval '10 days', true, 2, false);
+
+-- 15% a un producto puntual id=101 por 5 días
+INSERT INTO descuento (nombre,tipo,valor,fecha_inicio,fecha_fin,activo,id_producto,es_global)
+VALUES ('Strato 15%', 'PERCENT', 15, now(), now() + interval '5 days', true, 101, false);
+

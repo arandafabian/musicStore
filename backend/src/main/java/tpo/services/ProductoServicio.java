@@ -16,6 +16,7 @@ import tpo.entity.Categoria;
 import tpo.entity.Marca;
 import tpo.entity.Producto;
 import tpo.entity.Usuario;
+import tpo.helper.CalcularPrecio;
 import tpo.repositories.interfaces.ICategoriaRepositorio;
 import tpo.repositories.interfaces.IMarcaRepositorio;
 import tpo.repositories.interfaces.IProductoRepositorio;
@@ -34,6 +35,7 @@ public class ProductoServicio implements IProductoServicio {
     private final ICategoriaRepositorio categoriaRepo;
     private final IMarcaRepositorio marcaRepo;
     private final IUsuarioRepositorio usuarioRepo;
+    private final CalcularPrecio calcularPrecio;
 
     @Override
     public Page<ProductoResponse> listar(ProductoFiltro f, Pageable pageable) {
@@ -121,19 +123,27 @@ public class ProductoServicio implements IProductoServicio {
     }
 
     private ProductoResponse toResponse(Producto p) {
-    String imagenBase64 = null;
-    if (p.getImagen() != null) {
-        imagenBase64 = java.util.Base64.getEncoder().encodeToString(p.getImagen());
+        String imagenBase64 = null;
+        if (p.getImagen() != null) {
+            imagenBase64 = java.util.Base64.getEncoder().encodeToString(p.getImagen());
+        }
+
+        var precioCalc = calcularPrecio.calcularPrecioProducto(p);
+        var precioFinal = precioCalc.final_();
+        var descuentoNombre = precioCalc.aplicado() != null ? precioCalc.aplicado().getNombre() : null;
+
+        return new ProductoResponse(
+                p.getId(),
+                p.getNombre(),
+                p.getDescripcion(),
+                p.getPrecio(),
+                p.getStock(),
+                p.getCategoria().getId(), p.getCategoria().getNombre(),
+                p.getMarca().getId(), p.getMarca().getNombre(),
+                imagenBase64,
+                precioFinal,
+                descuentoNombre
+        );
     }
-    return new ProductoResponse(
-        p.getId(),
-        p.getNombre(),
-        p.getDescripcion(),
-        p.getPrecio(),
-        p.getStock(),
-        p.getCategoria().getId(), p.getCategoria().getNombre(),
-        p.getMarca().getId(), p.getMarca().getNombre(),
-        imagenBase64
-    );
-    }
+
 }

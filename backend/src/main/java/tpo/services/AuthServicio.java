@@ -68,7 +68,8 @@ public class AuthServicio implements IAuthServicio {
         carritoRepo.save(nuevoCarrito);
 
         // 5. Generamos el token JWT para login automático
-        String token = jwtServicio.generarToken(guardado.getEmail());
+        String role = guardado.getRol().getNombre();
+        String token = jwtServicio.generarToken(guardado.getEmail(), role);
 
         // 6. Retornamos AuthResponse con el token para login automático
         return new AuthResponse(guardado.getId(), guardado.getEmail(), token);
@@ -76,10 +77,12 @@ public class AuthServicio implements IAuthServicio {
 
     @Override
     public AuthResponse login(LoginRequest r) {
-        var authToken = new UsernamePasswordAuthenticationToken(r.email(), r.contrasena());
+        String email = r.email() == null ? null : r.email().trim().toLowerCase();
+
+        var authToken = new UsernamePasswordAuthenticationToken(email, r.contrasena());
         authenticationManager.authenticate(authToken);
 
-        var usuario = usuarioRepo.findByEmail(r.email())
+        var usuario = usuarioRepo.findByEmailWithRol(email)
                 .orElseThrow(() -> new IllegalArgumentException("Credenciales inválidas"));
 
         String role = usuario.getRol().getNombre();
@@ -87,5 +90,6 @@ public class AuthServicio implements IAuthServicio {
 
         return new AuthResponse(usuario.getId(), usuario.getEmail(), token);
     }
+
 
 }

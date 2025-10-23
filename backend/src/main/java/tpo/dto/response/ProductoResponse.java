@@ -13,5 +13,8 @@ public record ProductoResponse(
         String categoriaNombre,
         Long marcaId,
         String marcaNombre,
-        String imagenBase64
+        String imagenBase64,
+        // opcional:
+        BigDecimal precioFinal,       // precio con descuento aplicado
+        String descuentoNombre        // nombre del descuento aplicado (o null)
 ) {}
