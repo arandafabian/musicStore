@@ -71,7 +71,7 @@ export default function AdminCatalogo() {
       <header className="admin-header">
         <div>
           <h2 className="title">Catálogo: Categorías y Marcas</h2>
-          <p className="muted">Crea, edita y elimina taxonomías del catálogo.</p>
+          <p className="muted">Crea, edita y elimina categorias y marcas del catálogo.</p>
         </div>
       </header>
 

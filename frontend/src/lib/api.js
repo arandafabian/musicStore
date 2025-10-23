@@ -5,7 +5,7 @@ class ApiService {
   // Método para requests que requieren autenticación
   request(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
-    
+
     const config = {
       headers: {
         'Content-Type': 'application/json',
@@ -26,7 +26,7 @@ class ApiService {
   // Método para requests públicos (sin autenticación)
   publicRequest(endpoint, options = {}) {
     const url = `${API_BASE_URL}${endpoint}`;
-    
+
     const config = {
       headers: {
         'Content-Type': 'application/json',
@@ -86,7 +86,7 @@ class ApiService {
         if (error.name === 'TypeError' && error.message.includes('fetch')) {
           throw new Error('No se pudo conectar al servidor. Verifica que el backend Spring Boot esté funcionando en el puerto 4002.');
         }
-        
+
         console.error('API Request Error:', error);
         throw error;
       });
@@ -141,22 +141,22 @@ class ApiService {
     return this.request('/api/auth/me', {
       method: 'GET',
     })
-    .then(userData => {
-      return userData;
-    })
-    .catch(() => {
-      // Si el token es inválido, limpiarlo
-      this.logout();
-      return null;
-    });
+      .then(userData => {
+        return userData;
+      })
+      .catch(() => {
+        // Si el token es inválido, limpiarlo
+        this.logout();
+        return null;
+      });
   }
 
   // ========== MÉTODOS PARA PRODUCTOS ==========
-  
+
   // Obtener todos los productos con filtros opcionales
   getProductos(filtros = {}) {
     const params = new URLSearchParams();
-    
+
     // Usar los parámetros exactos que acepta tu backend
     if (filtros.q) params.append('q', String(filtros.q));
     if (filtros.categoria !== undefined && filtros.categoria !== null) {
@@ -170,10 +170,10 @@ class ApiService {
     if (filtros.page !== undefined) params.append('page', String(filtros.page));
     if (filtros.size !== undefined) params.append('size', String(filtros.size));
     if (filtros.sort) params.append('sort', String(filtros.sort));
-    
+
     const queryString = params.toString();
     const endpoint = queryString ? `/api/productos?${queryString}` : '/api/productos';
-    
+
     // Usar request público (sin autenticación)
     return this.publicRequest(endpoint, {
       method: 'GET',
@@ -202,7 +202,7 @@ class ApiService {
   }
 
   // ========== MÉTODOS PARA CARRITO ==========
-  
+
   // Obtener carrito del usuario
   getCarrito() {
     return this.request('/api/carrito', {
@@ -228,7 +228,7 @@ class ApiService {
     });
   }
 
-   // ========== MÉTODOS ADMIN: PRODUCTOS ==========
+  // ========== MÉTODOS ADMIN: PRODUCTOS ==========
   crearProducto({ nombre, descripcion, precio, stock, categoriaId, marcaId, imagenBase64 }) {
     return this.request('/api/admin/productos', {
       method: 'POST',
@@ -290,6 +290,18 @@ class ApiService {
       method: 'DELETE',
     });
   }
+
+
+  // ========== PEDIDOS (USUARIO) ==========
+  getMisPedidos() {
+    return this.request('/api/pedidos', { method: 'GET' });
+  }
+
+  // ========== PEDIDOS (ADMIN / VENDEDOR) ==========
+  getAdminPedidos() {
+    return this.request('/api/admin/pedidos', { method: 'GET' });
+  }
+
 }
 
 export const apiService = new ApiService();
