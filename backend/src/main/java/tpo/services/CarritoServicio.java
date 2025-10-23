@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Transactional; // Import Transactional
 import org.springframework.web.server.ResponseStatusException;
 import tpo.dto.request.AgregarItemCarritoRequest;
 import tpo.dto.response.CarritoResponse;
@@ -41,18 +41,20 @@ public class CarritoServicio implements ICarritoServicio {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    // @Transactional(readOnly = true)
+    @Transactional // Dejar solo @Transactional permite escrituras
     public CarritoResponse obtenerCarrito() {
         Usuario usuario = getUsuarioAutenticado();
-        
-        Carrito carrito = carritoRepo.findByUsuarioIdWithItems(usuario.getId())
-                .orElseGet(() -> crearCarritoVacio(usuario.getId()));
 
-        List<ItemCarritoResponse> itemsResponse = carrito.getItems() != null 
-            ? carrito.getItems().stream()
+        // findByUsuarioIdWithItems ahora se ejecuta en una transacción de escritura si necesita crear el carrito
+        Carrito carrito = carritoRepo.findByUsuarioIdWithItems(usuario.getId())
+                .orElseGet(() -> crearCarritoVacio(usuario.getId())); // crearCarritoVacio ahora puede guardar
+
+        List<ItemCarritoResponse> itemsResponse = carrito.getItems() != null
+                ? carrito.getItems().stream()
                 .map(this::toItemResponse)
                 .toList()
-            : new ArrayList<>();
+                : new ArrayList<>();
 
         BigDecimal total = itemsResponse.stream()
                 .map(ItemCarritoResponse::subtotal)
@@ -71,17 +73,18 @@ public class CarritoServicio implements ICarritoServicio {
     }
 
     @Override
-    @Transactional
+    @Transactional // Ya permitía escrituras
     public void agregarItem(AgregarItemCarritoRequest request) {
         Usuario usuario = getUsuarioAutenticado();
-        
+
         // Verificar que el producto existe
         Producto producto = productoRepo.findById(request.idProducto())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Producto no encontrado"));
 
-        // Obtener o crear carrito
+        // Obtener o crear carrito (ahora obtenerCarrito puede crear si es necesario)
         Carrito carrito = carritoRepo.findByUsuarioId(usuario.getId())
-                .orElseGet(() -> crearCarritoVacio(usuario.getId()));
+                .orElseGet(() -> crearCarritoVacio(usuario.getId())); // findByUsuarioId simple es suficiente aquí si crearCarritoVacio es transaccional
+
 
         // Verificar si el item ya existe en el carrito
         Optional<ItemCarrito> itemExistente = itemCarritoRepo
@@ -104,10 +107,10 @@ public class CarritoServicio implements ICarritoServicio {
     }
 
     @Override
-    @Transactional
+    @Transactional // Ya permitía escrituras
     public void eliminarItem(Long idProducto) {
         Usuario usuario = getUsuarioAutenticado();
-        
+
         Carrito carrito = carritoRepo.findByUsuarioId(usuario.getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Carrito no encontrado"));
 
@@ -118,27 +121,39 @@ public class CarritoServicio implements ICarritoServicio {
         itemCarritoRepo.delete(item);
     }
 
-    private Carrito crearCarritoVacio(Long usuarioId) {
+    // Este método necesita poder escribir, @Transactional sin readOnly lo permite.
+    @Transactional
+    protected Carrito crearCarritoVacio(Long usuarioId) {
         Usuario usuario = usuarioRepo.findById(usuarioId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
 
         Carrito carrito = Carrito.builder()
                 .usuario(usuario)
+                .items(new ArrayList<>()) // Inicializar lista de items
                 .build();
 
+        // Guardar el carrito vacío. Esto requiere una transacción de escritura.
         return carritoRepo.save(carrito);
     }
 
+
     private ItemCarritoResponse toItemResponse(ItemCarrito item) {
-        BigDecimal subtotal = item.getProducto().getPrecio()
-                .multiply(BigDecimal.valueOf(item.getCantidad()));
+        // Asegurarse de que producto no sea nulo antes de acceder a sus propiedades
+        BigDecimal precioUnitario = (item.getProducto() != null && item.getProducto().getPrecio() != null)
+                ? item.getProducto().getPrecio()
+                : BigDecimal.ZERO;
+        BigDecimal subtotal = precioUnitario.multiply(BigDecimal.valueOf(item.getCantidad() != null ? item.getCantidad() : 0));
+        String nombreProducto = (item.getProducto() != null) ? item.getProducto().getNombre() : "Producto no disponible";
+        Long idProducto = (item.getProducto() != null) ? item.getProducto().getId() : null;
+
 
         return ItemCarritoResponse.builder()
-                .idProducto(item.getProducto().getId())
-                .nombreProducto(item.getProducto().getNombre())
-                .precio(item.getProducto().getPrecio())
-                .cantidad(item.getCantidad())
+                .idProducto(idProducto)
+                .nombreProducto(nombreProducto)
+                .precio(precioUnitario) // Usar el precio unitario calculado
+                .cantidad(item.getCantidad() != null ? item.getCantidad() : 0)
                 .subtotal(subtotal)
                 .build();
     }
 }
+
