@@ -30,14 +30,14 @@ export default function ProductsTableAdmin({ items, onEdit, onDelete }) {
                   )}
                 </div>
               </td>
-              <td>{p.categoria?.nombre || '—'}</td>
-              <td>{p.marca?.nombre || '—'}</td>
+              <td>{p.categoria?.nombre ?? p.categoriaNombre ?? '—'}</td>
+              <td>{p.marca?.nombre ?? p.marcaNombre ?? '—'}</td>
               <td className="text-right">
                 {p.precio
                   ? `US$ ${p.precio.toLocaleString('es-AR', {
-                      minimumFractionDigits: 0,
-                      maximumFractionDigits: 0,
-                    })}`
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0,
+                  })}`
                   : '—'}
               </td>
               <td className="text-center table-actions">
@@ -68,11 +68,16 @@ ProductsTableAdmin.propTypes = {
       id: PropTypes.number,
       nombre: PropTypes.string,
       descripcion: PropTypes.string,
-      categoria: PropTypes.object,
-      marca: PropTypes.object,
+      categoria: PropTypes.shape({ id: PropTypes.number, nombre: PropTypes.string }),
+      marca: PropTypes.shape({ id: PropTypes.number, nombre: PropTypes.string }),
+      categoriaId: PropTypes.number,
+      categoriaNombre: PropTypes.string,
+      marcaId: PropTypes.number,
+      marcaNombre: PropTypes.string,
       precio: PropTypes.number,
     })
   ),
   onEdit: PropTypes.func.isRequired,
   onDelete: PropTypes.func.isRequired,
 };
+
