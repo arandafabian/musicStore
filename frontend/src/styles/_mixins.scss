@@ -1,0 +1,60 @@
+@use 'variables' as *;
+
+
+@mixin container {
+    max-width: $container;
+    margin: 0 auto;
+}
+
+
+@mixin card($padding: 2rem) {
+    background: white;
+    border-radius: $radius-12;
+    box-shadow: $shadow-sm;
+    padding: $padding;
+    border: 1px solid $gray-200;
+}
+
+
+@mixin focus-ring($color: $ring-blue) {
+    outline: none;
+    box-shadow: 0 0 0 3px $color;
+}
+
+
+@mixin button-base {
+    padding: .75rem 1.5rem;
+    border-radius: $radius-10;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .3s cubic-bezier(.4, 0, .2, 1);
+    font-size: .9rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border: none;
+}
+
+
+@mixin respond($from: null, $to: null) {
+    @if $from and $to {
+        @media (min-width: $from) and (max-width: $to) {
+            @content;
+        }
+    }
+
+    @else if $from {
+        @media (min-width: $from) {
+            @content;
+        }
+    }
+
+    @else if $to {
+        @media (max-width: $to) {
+            @content;
+        }
+    }
+}

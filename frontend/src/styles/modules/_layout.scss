@@ -1,0 +1,21 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
+
+.app {
+    min-height: 100vh;
+    background: $app-bg;
+}
+
+
+.main-content {
+    @include container;
+    padding: 2rem;
+    padding-top: 6rem; // compensar header fijo
+
+
+    @include respond($to: $bp-md) {
+        padding: 1rem;
+        padding-top: 5rem;
+    }
+}

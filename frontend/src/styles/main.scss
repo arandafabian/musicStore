@@ -1,0 +1,18 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+@use 'modules/buttons';
+@use 'modules/cart';
+@use 'modules/catalog';
+@use 'modules/auth';
+@use 'modules/home';
+@use 'modules/header';
+@use 'modules/responsive';
+@use 'modules/layout';
+
+
+body {
+    font-family: $font-stack;
+    background: $app-bg;
+    color: $text;
+    margin: 0;
+}
