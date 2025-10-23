@@ -11,6 +11,7 @@
 @use 'modules/admin';
 @use 'modules/descuentos';
 @use 'modules/checkout';
+@use 'modules/pedidos';
 
 body {
     font-family: $font-stack;

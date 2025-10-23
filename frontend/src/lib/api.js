@@ -43,7 +43,7 @@ class ApiService {
                 case 403: errorMessage = errorData.message || 'Acceso denegado.'; break;
                 case 404: errorMessage = 'Endpoint no encontrado. Verifica la URL del backend.'; break;
                 case 500: errorMessage = 'Error interno del servidor. Contacta al administrador.'; break;
-                default:  errorMessage = errorData.message || `Error ${response.status}: ${response.statusText}`;
+                default: errorMessage = errorData.message || `Error ${response.status}: ${response.statusText}`;
               }
               throw new Error(errorMessage);
             });
@@ -262,6 +262,20 @@ class ApiService {
       body: JSON.stringify(payload),
     });
   }
+
+  getPedido(id) {
+    return this.request(`/api/pedidos/${id}`, { method: 'GET' });
+  }
+
+  getAdminPedidoById(id) {
+    return this.request(`/api/admin/pedidos/${id}`, { method: 'GET' });
+  }
+  getAdminPedidos(params) {
+
+    const qs = params ? '?' + new URLSearchParams(params).toString() : '';
+    return this.request(`/api/admin/pedidos${qs}`, { method: 'GET' });
+  }
+
 
 }
 

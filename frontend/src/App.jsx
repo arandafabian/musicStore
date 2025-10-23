@@ -12,6 +12,7 @@ import AdminPedidos from './pages/AdminPedidos';
 import AdminDescuentos from './pages/AdminDescuentos';
 import Checkout from './pages/Checkout';
 import PedidoConfirmacion from './pages/PedidoConfirmacion';
+import AdminPedidoDetalle from './pages/AdminPedidoDetalle';
 import { apiService } from './lib/api';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import './styles/main.scss';
@@ -163,6 +164,7 @@ function AppContent() {
           <Route path="/admin/productos/nuevo" element={<AdminProductoNuevo />} />
           <Route path="/admin/pedidos" element={<AdminPedidos />} />
           <Route path="/admin/descuentos" element={<AdminDescuentos />} />
+          <Route path="/admin/pedidos/:id" element={<AdminPedidoDetalle />} />
         </Route>
       </Route>
 

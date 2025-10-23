@@ -1,5 +1,6 @@
 // components/admin/OrdersTableAdmin.jsx
 import PropTypes from 'prop-types';
+import { Link } from 'react-router-dom';
 
 function formatMoney(v) {
   if (v == null || isNaN(Number(v))) return '—';
@@ -22,19 +23,19 @@ export default function OrdersTableAdmin({ items = [], className = '' }) {
       <table className={`table table-hover ${className}`}>
         <thead>
           <tr>
-            <th style={{width: 80}}>ID</th>
+            <th style={{ width: 80 }}>ID</th>
             <th>Fecha</th>
             <th>Cliente</th>
-            <th style={{width: 120}}>Items</th>
-            <th style={{width: 140}}>Total</th>
-            <th style={{width: 140}}>Estado</th>
-            <th style={{width: 140}}>Acciones</th>
+            <th style={{ width: 120 }}>Items</th>
+            <th style={{ width: 140 }}>Total</th>
+            <th style={{ width: 140 }}>Estado</th>
+            <th style={{ width: 140 }}>Acciones</th>
           </tr>
         </thead>
         <tbody>
           {items.length === 0 && (
             <tr>
-              <td colSpan={7} className="muted" style={{textAlign: 'center', padding: '24px'}}>
+              <td colSpan={7} className="muted" style={{ textAlign: 'center', padding: '24px' }}>
                 No hay pedidos.
               </td>
             </tr>
@@ -60,11 +61,15 @@ export default function OrdersTableAdmin({ items = [], className = '' }) {
                 </td>
                 <td>
                   <div className="row-actions">
-                    <button className="btn btn-secondary btn-sm" onClick={() => alert(`Ver pedido ${id}`)}>
+                    <Link
+                      to={`/admin/pedidos/${id}`}
+                      className="btn btn-secondary btn-sm"
+                    >
                       Ver
-                    </button>
+                    </Link>
                   </div>
                 </td>
+
               </tr>
             );
           })}
