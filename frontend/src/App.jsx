@@ -17,9 +17,6 @@ import { apiService } from './lib/api';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import './styles/main.scss';
 
-/* ========= Helpers de Rol / Rutas Protegidas ========= */
-
-// Acepta user.rol o user.roles[] para máxima compatibilidad
 const hasAnyRole = (user, roles = []) => {
   if (!user) return false;
   if (user.rol && roles.includes(user.rol)) return true;
@@ -27,7 +24,6 @@ const hasAnyRole = (user, roles = []) => {
   return false;
 };
 
-// Wrapper que exige rol; si no, redirige
 function RequireRole({ roles }) {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
@@ -35,16 +31,11 @@ function RequireRole({ roles }) {
   return <Outlet />;
 }
 
-/* =================== Layouts =================== */
-
-// Layout inteligente que cambia según autenticación
 function SmartLayout() {
   const { user } = useAuth();
 
-  // Si hay usuario logueado, usa AppLayout con carrito
   if (user) return <AppLayout />;
 
-  // Si no hay usuario, usa layout público sin carrito
   return (
     <div className="app">
       <Header onCartClick={() => { }} cartItemCount={0} />
@@ -55,7 +46,6 @@ function SmartLayout() {
   );
 }
 
-// Layout principal (con carrito)
 function AppLayout() {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [cartItemCount, setCartItemCount] = useState(0);
@@ -63,7 +53,6 @@ function AppLayout() {
   const [carrito, setCarrito] = useState([]);
   const { user } = useAuth();
 
-  // Definir updateCartCount primero
   const updateCartCount = useCallback(async () => {
     if (!user) {
       setCartItemCount(0);
@@ -83,7 +72,6 @@ function AppLayout() {
     }
   }, [user]);
 
-  // Actualizar contador del carrito cuando el usuario cambia
   useEffect(() => {
     updateCartCount();
   }, [updateCartCount]);
@@ -92,7 +80,7 @@ function AppLayout() {
     try {
       await apiService.agregarAlCarrito(product.id, 1);
       setCartUpdated((prev) => prev + 1);
-      await updateCartCount(); // Actualizar carrito y contador
+      await updateCartCount(); 
     } catch (error) {
       console.error('❌ Error agregando al carrito:', error);
       alert('Error al agregar al carrito. Inténtalo de nuevo.');
@@ -106,7 +94,6 @@ function AppLayout() {
         cartItemCount={cartItemCount}
       />
       <main className="main-content">
-        {/* Outlet renderizará el componente de la ruta hija (ProductCatalog) */}
         <Outlet context={{
           onAddToCart: handleAddToCart,
           carrito: carrito,
@@ -123,7 +110,6 @@ function AppLayout() {
   );
 }
 
-// Layout para Admin (sin carrito)
 function AdminLayout() {
   return (
     <div className="app">
@@ -135,7 +121,6 @@ function AdminLayout() {
   );
 }
 
-/* =================== Rutas =================== */
 
 function AppContent() {
   const { loading, user } = useAuth();
@@ -144,7 +129,6 @@ function AppContent() {
 
   return (
     <Routes>
-      {/* Rutas públicas con layout inteligente */}
       <Route element={<SmartLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/catalogo" element={<ProductCatalog />} />

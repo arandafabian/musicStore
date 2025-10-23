@@ -1,4 +1,3 @@
-// contexts/AuthContext.jsx
 import { createContext, useContext, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { apiService } from '../lib/api';
@@ -16,14 +15,13 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Verificar sesión al cargar
   useEffect(() => {
     const checkAuth = () => {
       try {
         const token = apiService.getStoredToken();
         if (!token) return;
 
-        const p = decodeJwt(token);           // { sub, role, exp, ... }
+        const p = decodeJwt(token);          
         const expMs = (p.exp ?? 0) * 1000;
         if (Date.now() >= expMs) {
           apiService.logout();
@@ -53,7 +51,7 @@ export const AuthProvider = ({ children }) => {
   const signUp = async (nombre, apellido, email, password) => {
     try {
       const data = await apiService.register(nombre, apellido, email, password);
-      // data.token ya quedó guardado en localStorage por apiService
+
       const token = data.token;
       if (token) {
         const p = decodeJwt(token);

@@ -160,7 +160,6 @@ export default function AdminProductos() {
         </div>
       </section>
 
-      {/* Tabla */}
       <section className="panel table-section">
         <div className="panel-body">
           <ProductsTableAdmin

@@ -25,11 +25,9 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
         <Link to="/" className="logo">MusicStore</Link>
 
         <nav className="nav">
-          {/* Navegación siempre visible */}
           <Link to="/" className="nav-link">Inicio</Link>
           <Link to="/catalogo" className="nav-link">Catálogo</Link>
 
-          {/* Links de Admin sólo si tiene rol */}
           {isAdmin && (
             <>
               <Link to="/admin/catalogo" className="nav-link">Admin Catálogo</Link>
@@ -43,7 +41,6 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
             <>
               <span className="user-email">{user.email}</span>
 
-              {/* Oculto el carrito dentro del área /admin */}
               {!inAdmin && (
                 <button className="cart-btn" onClick={onCartClick}>
                   Carrito {cartItemCount > 0 && `(${cartItemCount})`}

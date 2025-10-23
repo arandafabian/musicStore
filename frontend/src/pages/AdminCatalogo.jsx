@@ -76,7 +76,6 @@ export default function AdminCatalogo() {
       </header>
 
       <div className="grid-2 gap-lg">
-        {/* Panel Categorías */}
         <section className="panel">
           <div className="panel-head">
             <h3 className="panel-title">
@@ -101,7 +100,6 @@ export default function AdminCatalogo() {
           </div>
         </section>
 
-        {/* Panel Marcas */}
         <section className="panel">
           <div className="panel-head">
             <h3 className="panel-title">

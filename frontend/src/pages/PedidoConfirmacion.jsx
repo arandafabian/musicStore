@@ -5,13 +5,13 @@ import { apiService } from '../lib/api';
 export default function PedidoConfirmacion() {
   const { id } = useParams();
   const { state } = useLocation();
-  const pedidoState = state?.pedido; // viene desde navigate(..., { state: { pedido } })
+  const pedidoState = state?.pedido; 
 
   const [pedido, setPedido] = useState(pedidoState || null);
   const [loading, setLoading] = useState(!pedidoState);
   const [error, setError] = useState('');
 
-  // formateadores
+
   const formatPrice = (price) =>
     new Intl.NumberFormat('es-AR', {
       style: 'currency',
@@ -32,13 +32,13 @@ export default function PedidoConfirmacion() {
     }
   };
 
-  // Si refrescan la página o entran directo: traemos el pedido por id
+
   useEffect(() => {
     (async () => {
-      if (pedidoState) return; // ya lo tenemos
+      if (pedidoState) return; 
       try {
         setLoading(true);
-        const fetched = await apiService.getPedido(id); // implementa GET /api/pedidos/{id}
+        const fetched = await apiService.getPedido(id); 
         setPedido(fetched);
       } catch (e) {
         console.error(e);
@@ -81,7 +81,6 @@ export default function PedidoConfirmacion() {
         </div>
 
         <div className="panel-body grid-2">
-          {/* Resumen principal */}
           <section className="box">
             <h3>Resumen del pedido</h3>
             <div className="kv">
@@ -129,7 +128,6 @@ export default function PedidoConfirmacion() {
             </div>
           </section>
 
-          {/* Items */}
           <section className="box">
             <h3>Productos</h3>
             <ul className="summary-items">

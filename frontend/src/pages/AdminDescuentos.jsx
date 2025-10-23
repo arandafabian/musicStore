@@ -7,7 +7,6 @@ const Tipos = [
   { value: 'FIXED', label: 'Monto fijo' },
 ];
 
-// Helpers de formateo:
 const isPercent = (tipo) => String(tipo || '').toUpperCase().startsWith('PERC');
 const toNumber = (v, def = 0) => (typeof v === 'number' ? v : Number(v ?? def));
 const formatMoney = (n) =>
@@ -82,7 +81,6 @@ export default function AdminDescuentos() {
       activo: !!form.activo,
       esGlobal: !!form.esGlobal,
       minCompra: form.minCompra ? toNumber(form.minCompra) : null,
-      // mapeo alcance:
       producto: form.idProducto ? { id: Number(form.idProducto) } : null,
       categoria: form.idCategoria ? { id: Number(form.idCategoria) } : null,
     };
@@ -267,7 +265,6 @@ export default function AdminDescuentos() {
                     <tr>
                       <th>ID</th>
                       <th>Nombre</th>
-                      {/* Columna Tipo eliminada */}
                       <th>Valor</th>
                       <th>Alcance</th>
                       <th>Vigencia</th>

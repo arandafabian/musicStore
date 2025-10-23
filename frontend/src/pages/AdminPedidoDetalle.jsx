@@ -26,7 +26,6 @@ export default function AdminPedidoDetalle() {
             try {
                 setLoading(true);
                 setError('');
-                // const data = await apiService.getAdminPedidoById(id);
                 const data = await apiService.getPedido(id);
                 setPedido(data);
             } catch (e) {
@@ -77,7 +76,6 @@ export default function AdminPedidoDetalle() {
                 </header>
 
                 <section className="grid-2">
-                    {/* Resumen / Cliente / Envío / Pago */}
                     <section className="box">
                         <h3>Resumen</h3>
                         <div className="kv">
@@ -120,7 +118,6 @@ export default function AdminPedidoDetalle() {
                         </p>
                     </section>
 
-                    {/* Ítems */}
                     <section className="box">
                         <h3>Ítems</h3>
                         <ul className="summary-items">
@@ -147,7 +144,6 @@ export default function AdminPedidoDetalle() {
     );
 }
 
-/* Helpers */
 function estadoBadgeClass(estado) {
     const e = String(estado || '').toUpperCase();
     if (e.includes('PEND')) return 'badge-warning';

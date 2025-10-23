@@ -99,7 +99,6 @@ function PaymentModal({ open, onClose, onSuccess }) {
             setSaving(true);
             let payload;
             if (tipo === 'TRANSFERENCIA') {
-                // Sin datos del usuario, solo el tipo
                 payload = { tipo: 'TRANSFERENCIA' };
             } else {
                 payload = {
@@ -246,9 +245,6 @@ function PaymentModal({ open, onClose, onSuccess }) {
     );
 }
 
-/* ===========================
-   PÁGINA CHECKOUT
-   =========================== */
 export default function Checkout() {
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -352,7 +348,6 @@ export default function Checkout() {
         <div className="page-container checkout">
             <h2>Checkout</h2>
             <form className="checkout-grid" onSubmit={onSubmit}>
-                {/* ENVÍO */}
                 <section className="panel">
                     <div className="panel-head"><h3>Envío</h3></div>
                     <div className="panel-body">
@@ -395,7 +390,6 @@ export default function Checkout() {
                     </div>
                 </section>
 
-                {/* PAGO */}
                 <section className="panel">
                     <div className="panel-head"><h3>Pago</h3></div>
                     <div className="panel-body">
@@ -438,7 +432,6 @@ export default function Checkout() {
                     </div>
                 </section>
 
-                {/* RESUMEN */}
                 <aside className="panel order-summary">
                     <div className="panel-head"><h3>Resumen</h3></div>
                     <div className="panel-body">
@@ -480,7 +473,6 @@ export default function Checkout() {
                 </aside>
             </form>
 
-            {/* Modales */}
             <AddressModal
                 open={showAddress}
                 onClose={() => setShowAddress(false)}

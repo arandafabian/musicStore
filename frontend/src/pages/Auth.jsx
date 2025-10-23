@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
-import { useNavigate } from "react-router-dom"; // Importa useNavigate
+import { useNavigate } from "react-router-dom"; 
 
 export const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -12,7 +12,7 @@ export const Auth = () => {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
   const { signIn, signUp } = useAuth();
-  const navigate = useNavigate(); // Hook para la navegación
+  const navigate = useNavigate(); 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -28,19 +28,17 @@ export const Auth = () => {
       if (error) {
         setError(error.message);
       } else if (!isLogin) {
-        // Si fue un registro exitoso
         console.log("🎉 Registro exitoso! Data recibida:", data);
 
-        // Si el backend devuelve token/user, el AuthContext manejará el auto-login
         if (data?.token || data?.user) {
           setSuccess("¡Registro exitoso! Entrando a la aplicación...");
-          // Limpiar formulario
+
           setEmail("");
           setPassword("");
           setNombre("");
           setApellido("");
         } else {
-          // Si no hay token, mostrar mensaje y cambiar a login
+
           setSuccess("¡Registro exitoso! Ahora puedes iniciar sesión.");
           setTimeout(() => {
             setIsLogin(true);
@@ -48,10 +46,10 @@ export const Auth = () => {
           }, 2000);
         }
       } else {
-        // Login exitoso
+
         console.log("✅ Login exitoso");
 
-        // Redirige al catálogo de productos
+
         navigate('/catalogo');
       }
     } catch (err) {
@@ -132,7 +130,6 @@ export const Auth = () => {
             setIsLogin(!isLogin);
             setError("");
             setSuccess("");
-            // Limpiar todos los campos al cambiar de modo
             setEmail("");
             setPassword("");
             setNombre("");

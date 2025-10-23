@@ -11,7 +11,6 @@ export const ProductCatalog = ({ onAddToCart }) => {
   const carrito = outletContext?.carrito || [];
   const { user } = useAuth();
 
-  // ======= helpers =======
   const formatPrice = (price) =>
     new Intl.NumberFormat('es-AR', {
       style: 'currency',
@@ -51,7 +50,6 @@ export const ProductCatalog = ({ onAddToCart }) => {
     return '/placeholder-product.png';
   };
 
-  // ======= descuento =======
   const getDiscountInfo = (producto) => {
     const base = valFromPrice(producto?.precio);
 
@@ -77,7 +75,6 @@ export const ProductCatalog = ({ onAddToCart }) => {
     };
   };
 
-  // ======= estados =======
   const [productos, setProductos] = useState([]);
   const [categorias, setCategorias] = useState([]);
   const [marcas, setMarcas] = useState([]);
@@ -86,7 +83,6 @@ export const ProductCatalog = ({ onAddToCart }) => {
   const [selectedMarca, setSelectedMarca] = useState('');
   const [error, setError] = useState('');
 
-  // ======= data fetch =======
   useEffect(() => {
     fetchInitialData();
   }, []);
@@ -133,7 +129,6 @@ export const ProductCatalog = ({ onAddToCart }) => {
     }
   };
 
-  // ======= carrito =======
   const handleCartAction = async (producto) => {
     if (!user) {
       const shouldLogin = window.confirm(
@@ -161,7 +156,6 @@ export const ProductCatalog = ({ onAddToCart }) => {
     }
   };
 
-  // ======= render =======
   if (loading) return <div className="loading">Cargando catálogo...</div>;
   if (error)
     return (
