@@ -16,8 +16,8 @@ import tpo.services.interfaces.IPedidoServicio;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -30,80 +30,43 @@ public class PedidoServicio implements IPedidoServicio {
     private final IDireccionEnvioRepositorio direccionEnvioRepo;
     private final IMetodoPagoRepositorio metodoPagoRepo;
     private final IUsuarioRepositorio usuarioRepo;
-
-    // --- Método auxiliar para obtener el usuario autenticado ---
-    private Usuario getUsuarioAutenticado() {
-        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
-        return usuarioRepo.findByEmail(userEmail)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario autenticado no encontrado."));
-    }
+    private final IProductoRepositorio productoRepo;
 
     @Override
     @Transactional
     public PedidoResponse crearPedido(CrearPedidoRequest request) {
         Usuario usuario = getUsuarioAutenticado();
 
-        // Verificar que la dirección de envío pertenece al usuario
-        DireccionEnvio direccion = direccionEnvioRepo.findByIdAndUsuarioId(request.idDireccionEnvio(), usuario.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, 
-                    String.format("Dirección de envío con ID %d no encontrada para el usuario %d (%s)", 
-                        request.idDireccionEnvio(), usuario.getId(), usuario.getEmail())));
+        // 1) Carga/validación de dirección y pago
+        DireccionEnvio direccion = loadDireccionDeUsuario(request.idDireccionEnvio(), usuario);
+        MetodoPago metodoPago = loadMetodoPagoDeUsuario(request.idMetodoPago(), usuario);
 
-        // Verificar que el método de pago pertenece al usuario
-        MetodoPago metodoPago = metodoPagoRepo.findByIdAndUsuarioId(request.idMetodoPago(), usuario.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, 
-                    String.format("Método de pago con ID %d no encontrado para el usuario %d (%s)", 
-                        request.idMetodoPago(), usuario.getId(), usuario.getEmail())));
+        // 2) Carrito con ítems
+        Carrito carrito = loadCarritoConItems(usuario);
+        validarCarritoNoVacio(carrito);
 
-        // Obtener el carrito con items
-        Carrito carrito = carritoRepo.findByUsuarioIdWithItems(usuario.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Carrito no encontrado"));
+        // 3) Cantidades por producto (por si hay líneas repetidas)
+        Map<Long, Integer> cantidadesPorProducto = agruparCantidades(carrito);
 
-        // Verificar que el carrito no esté vacío
-        if (carrito.getItems() == null || carrito.getItems().isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El carrito está vacío");
-        }
+        // 4) Lock + validación de stock
+        Map<Long, Producto> productosPorId = lockYValidarProductos(cantidadesPorProducto);
 
-        // Calcular total del pedido
-        BigDecimal total = carrito.getItems().stream()
-                .map(item -> item.getProducto().getPrecio().multiply(BigDecimal.valueOf(item.getCantidad())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        // 5) Calcular total con precios de DB
+        BigDecimal total = calcularTotal(carrito, productosPorId);
 
-        // Crear el pedido
-        Pedido pedido = Pedido.builder()
-                .usuario(usuario)
-                .fecha(LocalDateTime.now())
-                .total(total)
-                .estado("PENDIENTE")
-                .direccionEnvio(direccion)
-                .metodoPago(metodoPago)
-                .detalles(new ArrayList<>())
-                .build();
+        // 6) Crear pedido
+        Pedido pedido = crearYGuardarPedido(usuario, direccion, metodoPago, total);
 
-        pedido = pedidoRepo.save(pedido);
+        // 7) Descontar stock + armar detalles
+        List<DetallePedido> detalles = crearDetallesYDescontarStock(pedido, carrito, productosPorId);
 
-        // Crear detalles del pedido a partir del carrito
-        List<DetallePedido> detalles = new ArrayList<>();
-        for (ItemCarrito item : carrito.getItems()) {
-            BigDecimal subtotal = item.getProducto().getPrecio().multiply(BigDecimal.valueOf(item.getCantidad()));
-            
-            DetallePedido detalle = DetallePedido.builder()
-                    .pedido(pedido)
-                    .producto(item.getProducto())
-                    .cantidad(item.getCantidad())
-                    .precioUnitario(item.getProducto().getPrecio())
-                    .subtotal(subtotal)
-                    .build();
-            
-            detalles.add(detalle);
-        }
-
+        // 8) Persistir stock y detalles
+        productoRepo.saveAll(productosPorId.values());
         detallePedidoRepo.saveAll(detalles);
         pedido.setDetalles(detalles);
 
-        // Limpiar el carrito después de crear el pedido
-        carrito.getItems().clear();
-        carritoRepo.save(carrito);
+        // 9) Limpiar carrito
+        limpiarCarrito(carrito);
 
         return toPedidoResponse(pedido);
     }
@@ -187,4 +150,127 @@ public class PedidoServicio implements IPedidoServicio {
                 .proveedor(metodoPago.getProveedor())
                 .build();
     }
+
+    private Usuario getUsuarioAutenticado() {
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        return usuarioRepo.findByEmail(userEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario autenticado no encontrado."));
+    }
+
+    private DireccionEnvio loadDireccionDeUsuario(Long idDireccion, Usuario usuario) {
+        return direccionEnvioRepo.findByIdAndUsuarioId(idDireccion, usuario.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        String.format("Dirección de envío con ID %d no encontrada para el usuario %d (%s)",
+                                idDireccion, usuario.getId(), usuario.getEmail())));
+    }
+
+    private MetodoPago loadMetodoPagoDeUsuario(Long idMetodo, Usuario usuario) {
+        return metodoPagoRepo.findByIdAndUsuarioId(idMetodo, usuario.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        String.format("Método de pago con ID %d no encontrado para el usuario %d (%s)",
+                                idMetodo, usuario.getId(), usuario.getEmail())));
+    }
+
+    private Carrito loadCarritoConItems(Usuario usuario) {
+        return carritoRepo.findByUsuarioIdWithItems(usuario.getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Carrito no encontrado"));
+    }
+
+    private void validarCarritoNoVacio(Carrito carrito) {
+        if (carrito.getItems() == null || carrito.getItems().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El carrito está vacío");
+        }
+    }
+
+    private Map<Long, Integer> agruparCantidades(Carrito carrito) {
+        Map<Long, Integer> map = new HashMap<>();
+        for (ItemCarrito it : carrito.getItems()) {
+            Long prodId = it.getProducto().getId();
+            map.merge(prodId, it.getCantidad(), Integer::sum);
+        }
+        return map;
+    }
+
+    /** Bloquea filas de productos y valida stock. Devuelve mapa id->Producto gestionado. */
+    private Map<Long, Producto> lockYValidarProductos(Map<Long, Integer> cantPorProducto) {
+        if (cantPorProducto.isEmpty()) return Collections.emptyMap();
+
+        List<Long> ids = new ArrayList<>(cantPorProducto.keySet());
+        List<Producto> bloqueados = productoRepo.findAllByIdForUpdate(ids); // lock PESSIMISTIC_WRITE
+
+        Map<Long, Producto> porId = bloqueados.stream()
+                .collect(Collectors.toMap(Producto::getId, p -> p));
+
+        for (Map.Entry<Long, Integer> e : cantPorProducto.entrySet()) {
+            Long prodId = e.getKey();
+            int qty = e.getValue();
+
+            Producto p = porId.get(prodId);
+            if (p == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Producto " + prodId + " no disponible");
+            }
+            Integer stock = p.getStock();
+            if (stock == null || stock < qty) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        String.format("Stock insuficiente de '%s'. Disponible: %d, solicitado: %d",
+                                p.getNombre(), stock == null ? 0 : stock, qty));
+            }
+        }
+        return porId;
+    }
+
+    private BigDecimal calcularTotal(Carrito carrito, Map<Long, Producto> productosPorId) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (ItemCarrito item : carrito.getItems()) {
+            Producto p = productosPorId.get(item.getProducto().getId());
+            BigDecimal sub = p.getPrecio().multiply(BigDecimal.valueOf(item.getCantidad()));
+            total = total.add(sub);
+        }
+        return total;
+    }
+
+    private Pedido crearYGuardarPedido(Usuario usuario, DireccionEnvio direccion, MetodoPago metodoPago, BigDecimal total) {
+        Pedido pedido = Pedido.builder()
+                .usuario(usuario)
+                .fecha(LocalDateTime.now())
+                .total(total)
+                .estado("PENDIENTE")
+                .direccionEnvio(direccion)
+                .metodoPago(metodoPago)
+                .detalles(new ArrayList<>())
+                .build();
+        return pedidoRepo.save(pedido);
+    }
+
+    private List<DetallePedido> crearDetallesYDescontarStock(Pedido pedido,
+                                                             Carrito carrito,
+                                                             Map<Long, Producto> productosPorId) {
+        List<DetallePedido> detalles = new ArrayList<>();
+        for (ItemCarrito item : carrito.getItems()) {
+            Producto p = productosPorId.get(item.getProducto().getId());
+
+            // Descuento de inventario
+            p.setStock(p.getStock() - item.getCantidad());
+
+            BigDecimal precioUnit = p.getPrecio();
+            BigDecimal subtotal = precioUnit.multiply(BigDecimal.valueOf(item.getCantidad()));
+
+            DetallePedido det = DetallePedido.builder()
+                    .pedido(pedido)
+                    .producto(p) // importante: la entidad gestionada/lockeada
+                    .cantidad(item.getCantidad())
+                    .precioUnitario(precioUnit)
+                    .subtotal(subtotal)
+                    .build();
+
+            detalles.add(det);
+        }
+        return detalles;
+    }
+
+    private void limpiarCarrito(Carrito carrito) {
+        carrito.getItems().clear();
+        carritoRepo.save(carrito);
+    }
+
 }
