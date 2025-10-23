@@ -2,21 +2,21 @@ import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { apiService } from '../lib/api';
 import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
+  const navigate = useNavigate();
 
-  // Función helper para formatear precios
-  const formatPrice = (price) => {
-    return new Intl.NumberFormat('es-AR', {
+  const formatPrice = (price) =>
+    new Intl.NumberFormat('es-AR', {
       style: 'currency',
       currency: 'USD',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }).format(price);
-  };
+    }).format(Number(price || 0));
 
   useEffect(() => {
     if (user && isOpen) {
@@ -28,33 +28,18 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
     setLoading(true);
     try {
       const carritoData = await apiService.getCarrito();
-      
-      // Adaptar la estructura de datos de tu backend
       const newItems = Array.isArray(carritoData) ? carritoData : (carritoData?.items || []);
-      
-      // Mantener el orden existente cuando sea posible
-      setCartItems(prevItems => {
-        if (prevItems.length === 0) {
-          // Si no hay items previos, usar el orden del backend
-          return newItems;
-        }
-        
-        // Crear un mapa de los items actuales por ID para preservar el orden
+      setCartItems((prevItems) => {
+        if (prevItems.length === 0) return newItems;
         const existingOrderMap = new Map();
-        prevItems.forEach((item, index) => {
-          existingOrderMap.set(item.idProducto, index);
-        });
-        
-        // Ordenar los nuevos items manteniendo el orden previo cuando sea posible
+        prevItems.forEach((item, index) => existingOrderMap.set(item.idProducto, index));
         const sortedNewItems = [...newItems].sort((a, b) => {
           const orderA = existingOrderMap.get(a.idProducto) ?? 999999;
           const orderB = existingOrderMap.get(b.idProducto) ?? 999999;
           return orderA - orderB;
         });
-        
         return sortedNewItems;
       });
-      
     } catch {
       setCartItems([]);
     } finally {
@@ -64,39 +49,26 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
 
   const updateQuantity = async (productoId, newQuantity) => {
     if (newQuantity < 1) {
-      // Si la nueva cantidad es menor a 1, eliminar el producto
       await removeItem(productoId);
       return;
     }
-
     try {
-      // Actualizar optimísticamente el estado local ANTES de la llamada al backend
-      setCartItems(prevItems => 
-        prevItems.map(item => {
-          if (item.idProducto === productoId) {
-            const precioUnitario = parseFloat(item.precioUnitario || item.precio || 0);
-            return {
-              ...item,
-              cantidad: newQuantity,
-              subtotal: (precioUnitario * newQuantity).toFixed(2)
-            };
-          }
-          return item;
-        })
+      setCartItems((prev) =>
+        prev.map((it) =>
+          it.idProducto === productoId
+            ? {
+                ...it,
+                cantidad: newQuantity,
+                subtotal: (parseFloat(it.precioUnitario || it.precio || 0) * newQuantity).toFixed(2),
+              }
+            : it
+        )
       );
-
-      // Luego hacer las llamadas al backend
       await apiService.eliminarDelCarrito(productoId);
       await apiService.agregarAlCarrito(productoId, newQuantity);
-      
-      // Actualizar el contador del navbar
-      if (onCartUpdate) {
-        await onCartUpdate();
-      }
-      
-    } catch (error) {
-      console.error('Error actualizando cantidad:', error);
-      // Si hay error, revertir el estado refrescando desde el backend
+      if (onCartUpdate) await onCartUpdate();
+    } catch (e) {
+      console.error(e);
       await fetchCartItems();
       alert('Error al actualizar cantidad. Inténtalo de nuevo.');
     }
@@ -104,29 +76,16 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
 
   const removeItem = async (productoId) => {
     try {
-      // Actualizar optimísticamente el estado local ANTES de la llamada al backend
-      setCartItems(prevItems => prevItems.filter(item => item.idProducto !== productoId));
-      
-      // Luego hacer la llamada al backend
+      setCartItems((prev) => prev.filter((it) => it.idProducto !== productoId));
       await apiService.eliminarDelCarrito(productoId);
-      
-      // Actualizar el contador del navbar
-      if (onCartUpdate) {
-        await onCartUpdate();
-      }
-    } catch (error) {
-      // Si hay error, revertir el estado refrescando desde el backend
-      console.error('Error eliminando producto:', error);
+      if (onCartUpdate) await onCartUpdate();
+    } catch (e) {
+      console.error(e);
       await fetchCartItems();
     }
   };
 
-  // Calcular total según la estructura de tu backend
-  const total = cartItems.reduce((sum, item) => {
-    // Usar subtotal directamente o calcular precio * cantidad
-    const subtotal = parseFloat(item.subtotal || 0);
-    return sum + subtotal;
-  }, 0);
+  const total = cartItems.reduce((sum, it) => sum + parseFloat(it.subtotal || 0), 0);
 
   if (!isOpen) return null;
 
@@ -135,9 +94,7 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
       <div className="cart-sidebar" onClick={(e) => e.stopPropagation()}>
         <div className="cart-header">
           <h2>Carrito de Compras</h2>
-          <button className="close-btn" onClick={onClose}>
-            ✕
-          </button>
+          <button className="close-btn" onClick={onClose}>✕</button>
         </div>
 
         <div className="cart-content">
@@ -155,58 +112,40 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
                         src="/placeholder-product.png"
                         alt={item.nombreProducto || 'Producto'}
                         className="cart-item-image"
-                        onError={(e) => {
-                          e.target.src = '/placeholder-product.png';
-                        }}
+                        onError={(e) => { e.target.src = '/placeholder-product.png'; }}
                       />
                     </div>
-                    
                     <div className="cart-item-info">
                       <div className="cart-item-details">
-                        <h4 className="cart-item-name">{item.nombreProducto || 'Producto sin nombre'}</h4>
-                        <p className="cart-item-price">
-                          {formatPrice(item.precio || 0)}
-                        </p>
-                        <p className="cart-item-subtotal">
-                          Subtotal: {formatPrice(item.subtotal || 0)}
-                        </p>
+                        <h4 className="cart-item-name">{item.nombreProducto || 'Producto'}</h4>
+                        <p className="cart-item-price">{formatPrice(item.precio || 0)}</p>
+                        <p className="cart-item-subtotal">Subtotal: {formatPrice(item.subtotal || 0)}</p>
                       </div>
-                      
                       <div className="cart-item-controls">
                         <div className="quantity-controls">
                           <button
                             className="quantity-btn quantity-btn-minus"
-                            onClick={() =>
-                              updateQuantity(item.idProducto, (item.cantidad || 1) - 1)
-                            }
+                            onClick={() => updateQuantity(item.idProducto, (item.cantidad || 1) - 1)}
                             aria-label="Disminuir cantidad"
-                          >
-                            −
-                          </button>
+                          >−</button>
                           <span className="quantity-display">{item.cantidad}</span>
                           <button
                             className="quantity-btn quantity-btn-plus"
-                            onClick={() =>
-                              updateQuantity(item.idProducto, (item.cantidad || 1) + 1)
-                            }
+                            onClick={() => updateQuantity(item.idProducto, (item.cantidad || 1) + 1)}
                             aria-label="Aumentar cantidad"
-                          >
-                            +
-                          </button>
+                          >+</button>
                         </div>
-                        
                         <button
                           className="remove-btn"
                           onClick={() => removeItem(item.idProducto)}
                           aria-label="Eliminar producto"
-                        >
-                          🗑️ Eliminar
-                        </button>
+                        >🗑️ Eliminar</button>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
+
               <div className="cart-footer">
                 <div className="cart-summary">
                   <div className="cart-items-count">
@@ -217,8 +156,16 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
                     <span className="total-amount">{formatPrice(total)}</span>
                   </div>
                 </div>
-                <button className="btn-checkout" disabled={cartItems.length === 0}>
-                  💳 Proceder al Pago
+
+                <button
+                  className="btn-checkout"
+                  disabled={cartItems.length === 0}
+                  onClick={() => {
+                    onClose();
+                    navigate('/checkout');
+                  }}
+                >
+                  💳 Comprar
                 </button>
               </div>
             </>

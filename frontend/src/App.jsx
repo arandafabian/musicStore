@@ -10,6 +10,7 @@ import AdminProductos from './pages/AdminProductos';
 import AdminProductoNuevo from './pages/AdminProductoNuevo';
 import AdminPedidos from './pages/AdminPedidos';
 import AdminDescuentos from './pages/AdminDescuentos';
+import Checkout from './pages/Checkout';
 import { apiService } from './lib/api';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import './styles/main.scss';
@@ -44,7 +45,7 @@ function SmartLayout() {
   // Si no hay usuario, usa layout público sin carrito
   return (
     <div className="app">
-      <Header onCartClick={() => {}} cartItemCount={0} />
+      <Header onCartClick={() => { }} cartItemCount={0} />
       <main className="main-content">
         <Outlet context={{ onAddToCart: null }} />
       </main>
@@ -124,7 +125,7 @@ function AppLayout() {
 function AdminLayout() {
   return (
     <div className="app">
-      <Header onCartClick={() => {}} cartItemCount={0} />
+      <Header onCartClick={() => { }} cartItemCount={0} />
       <main className="main-content">
         <Outlet />
       </main>
@@ -147,8 +148,13 @@ function AppContent() {
         <Route path="/catalogo" element={<ProductCatalog />} />
       </Route>
 
-      {/* Rutas de Admin: requieren ADMIN o VENDEDOR */}
-      <Route element={<RequireRole roles={['ADMIN', 'VENDEDOR']} />}>
+      <Route element={<RequireRole roles={['COMPRADOR', 'ADMIN']} />}>
+        <Route element={<SmartLayout />}>
+          <Route path="/checkout" element={<Checkout />} />
+        </Route>
+      </Route>
+
+      <Route element={<RequireRole roles={['ADMIN']} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin/catalogo" element={<AdminCatalogo />} />
           <Route path="/admin/productos" element={<AdminProductos />} />

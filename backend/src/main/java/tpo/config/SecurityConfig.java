@@ -28,21 +28,28 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // --- REGLAS DE ACCESO CORREGIDAS ---
-
-                        // 1. Endpoints Públicos (accesibles para todos)
+                        // Públicos
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        // ¡IMPORTANTE! Permitir explícitamente el acceso a los endpoints de
-                        // autenticación.
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**", "/api/marcas/**", "/api/descuentos","/api/descuentos/**")
-                        .permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/productos/**",
+                                "/api/categorias/**",
+                                "/api/marcas/**",
+                                "/api/descuentos",
+                                "/api/descuentos/**").permitAll()
 
-                        // 2. Endpoints de Administración (requieren rol ADMIN)
+                        // Admin
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        
+                        .requestMatchers(
+                                "/api/carrito/**",
+                                "/api/usuarios/**",
+                                "/api/pedidos/**"
+                        ).hasAnyRole("COMPRADOR", "ADMIN")
 
-                        // 3. Cualquier otra petición requiere que el usuario esté autenticado
-                        .anyRequest().authenticated())
+                        // Resto autenticado
+                        .anyRequest().authenticated()
+                )
                 .authenticationProvider(authenticationProvider)
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
@@ -52,37 +59,21 @@ public class SecurityConfig {
     @Bean
     public org.springframework.web.cors.CorsConfigurationSource corsConfigurationSource() {
         var c = new org.springframework.web.cors.CorsConfiguration();
-        
-        // Orígenes específicos para React (ajusta los puertos según tu configuración)
         c.setAllowedOrigins(java.util.List.of(
-            "http://localhost:3000",  // Create React App
-            "http://localhost:5173",  // Vite
-            "http://localhost:5174",  // Vite
-            "http://localhost:4200"   // Angular (por si acaso)
+                "http://localhost:3000",
+                "http://localhost:5173",
+                "http://localhost:5174",
+                "http://localhost:4200"
         ));
-        
-        // Métodos HTTP permitidos
         c.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        
-        // Headers permitidos (incluyendo Authorization para JWT)
         c.setAllowedHeaders(java.util.List.of(
-            "Authorization", 
-            "Content-Type", 
-            "Accept", 
-            "Origin", 
-            "Access-Control-Request-Method", 
-            "Access-Control-Request-Headers"
+                "Authorization","Content-Type","Accept","Origin",
+                "Access-Control-Request-Method","Access-Control-Request-Headers"
         ));
-        
-        // Headers expuestos al cliente
         c.setExposedHeaders(java.util.List.of("Authorization"));
-        
-        // Permitir credenciales (necesario para JWT en headers)
         c.setAllowCredentials(true);
-        
-        // Tiempo de caché para preflight requests (OPTIONS)
         c.setMaxAge(3600L);
-        
+
         var source = new org.springframework.web.cors.UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", c);
         return source;

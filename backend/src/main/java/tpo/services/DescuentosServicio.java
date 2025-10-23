@@ -26,18 +26,18 @@ public class DescuentosServicio implements IDescuentoServicio {
 
     @Override
     @Transactional
-    public DescuentoResponse crear(Descuento d) {
+    public DescuentoResponse crear(tpo.entity.Descuento d) {
         normalizarAlcance(d);
-        Descuento guardado = repo.save(d);
+        var guardado = repo.save(d);
         return toResponse(guardado);
     }
 
     @Override
     @Transactional
-    public DescuentoResponse actualizar(Long id, Descuento d) {
+    public DescuentoResponse actualizar(Long id, tpo.entity.Descuento d) {
         d.setId(id);
         normalizarAlcance(d);
-        Descuento actualizado = repo.save(d);
+        var actualizado = repo.save(d);
         return toResponse(actualizado);
     }
 
@@ -47,20 +47,12 @@ public class DescuentosServicio implements IDescuentoServicio {
         repo.deleteById(id);
     }
 
-    /**
-     * Valida que el descuento tenga exactamente un alcance:
-     * - Producto
-     * - Categoría
-     * - Global
-     */
     private void normalizarAlcance(Descuento d) {
         int n = (d.getProducto() != null ? 1 : 0)
                 + (d.getCategoria() != null ? 1 : 0)
                 + (d.isEsGlobal() ? 1 : 0);
         if (n != 1) {
-            throw new IllegalArgumentException(
-                    "Definí exactamente un alcance: producto, categoría o global."
-            );
+            throw new IllegalArgumentException("Definí exactamente un alcance: producto, categoría o global.");
         }
     }
 
@@ -68,9 +60,12 @@ public class DescuentosServicio implements IDescuentoServicio {
         return new DescuentoResponse(
                 d.getId(),
                 d.getNombre(),
-                d.getValor(),
+                d.isActivo(),
                 d.getFechaInicio(),
                 d.getFechaFin(),
+                d.getMinCompra(),
+                d.getTipo() != null ? d.getTipo().name() : null,
+                d.getValor(),
                 d.isEsGlobal(),
                 d.getProducto() != null ? d.getProducto().getId() : null,
                 d.getProducto() != null ? d.getProducto().getNombre() : null,
@@ -78,5 +73,4 @@ public class DescuentosServicio implements IDescuentoServicio {
                 d.getCategoria() != null ? d.getCategoria().getNombre() : null
         );
     }
-
 }

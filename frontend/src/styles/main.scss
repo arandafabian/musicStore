@@ -10,6 +10,7 @@
 @use 'modules/layout';
 @use 'modules/admin';
 @use 'modules/descuentos';
+@use 'modules/checkout';
 
 body {
     font-family: $font-stack;
