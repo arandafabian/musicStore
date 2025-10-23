@@ -35,7 +35,7 @@ public class SecurityConfig {
                         // ¡IMPORTANTE! Permitir explícitamente el acceso a los endpoints de
                         // autenticación.
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**", "/api/marcas/**")
+                        .requestMatchers(HttpMethod.GET, "/api/productos/**", "/api/categorias/**", "/api/marcas/**", "/api/descuentos","/api/descuentos/**")
                         .permitAll()
 
                         // 2. Endpoints de Administración (requieren rol ADMIN)

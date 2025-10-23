@@ -304,7 +304,7 @@ class ApiService {
 
   // ========== DESCUENTOS (ADMIN) ==========
   getDescuentos() {
-    return this.request('/api/admin/descuentos', { method: 'GET' });
+    return this.request('/api/descuentos', { method: 'GET' });
   }
   crearDescuento(payload) {
     return this.request('/api/admin/descuentos', {
