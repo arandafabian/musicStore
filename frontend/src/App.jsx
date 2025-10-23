@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { Auth } from './components/Auth';
+import { Auth } from './pages/Auth';
 import { Header } from './components/Header';
-import { Home } from './components/Home';
-import { ProductCatalog } from './components/ProductCatalog';
+import { Home } from './pages/Home';
+import { ProductCatalog } from './pages/ProductCatalog';
 import { ShoppingCart } from './components/ShoppingCart';
 import AdminCatalogo from './pages/AdminCatalogo';
 import AdminProductos from './pages/AdminProductos';
