@@ -1,6 +1,7 @@
 // Cliente HTTP simplificado con manejo de errores y autenticación
 
 import { storage } from './storage';
+import { isTokenExpired } from './jwt';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4002';
 
@@ -24,10 +25,18 @@ class HttpClient {
       ...customHeaders,
     };
 
-    // Agregar token si existe (el backend decidirá si es necesario)
+    // Obtener token y validar expiración
     const token = storage.getToken();
     if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+      // Si el token está expirado, eliminarlo y no enviarlo
+      if (isTokenExpired(token)) {
+        console.warn('Token expirado, removiendo del storage');
+        storage.removeToken();
+        // Opcional: Redirigir al login o dispatch logout
+        window.dispatchEvent(new CustomEvent('token-expired'));
+      } else {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
     }
 
     return headers;
