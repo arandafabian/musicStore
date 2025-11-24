@@ -42,68 +42,17 @@
     margin-bottom: 1.5rem;
 
     label {
-        display: block;
-        margin-bottom: .5rem;
-        color: #333;
-        font-weight: 500;
+        @include form-label;
     }
 
     input {
-        width: 100%;
-        padding: .75rem;
-        border: 2px solid $gray-200;
-        border-radius: $radius-6;
+        @include form-field;
         font-size: 1rem;
-        transition: border-color .3s ease;
-
-        &:focus {
-            border-color: $blue-500;
-            @include focus-ring($ring-blue);
-        }
     }
 }
 
 
-.btn-primary {
-    width: 100%;
-    padding: .75rem;
-    background: $grad-primary;
-    color: white;
-    border: none;
-    border-radius: $radius-6;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: transform .2s ease, box-shadow .2s ease;
-
-    &:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba($blue-500, .4);
-    }
-
-    &:disabled {
-        opacity: .6;
-        cursor: not-allowed;
-    }
-}
-
-
-.btn-link {
-    width: 100%;
-    margin-top: 1rem;
-    padding: .5rem;
-    background: transparent;
-    color: $blue-500;
-    border: none;
-    cursor: pointer;
-    font-size: .9rem;
-
-    &:hover {
-        text-decoration: underline;
-    }
-}
-
-
+// Messages
 .error-message {
     background: #fee;
     color: #c33;

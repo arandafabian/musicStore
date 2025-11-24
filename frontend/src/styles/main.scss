@@ -1,17 +1,24 @@
 @use 'variables' as *;
 @use 'mixins' as *;
+
+// Core modules
+@use 'modules/utilities';
+@use 'modules/badges';
 @use 'modules/buttons';
+@use 'modules/modal';
+
+// Feature modules
 @use 'modules/cart';
 @use 'modules/catalog';
 @use 'modules/auth';
 @use 'modules/home';
 @use 'modules/header';
-@use 'modules/responsive';
 @use 'modules/layout';
 @use 'modules/admin';
 @use 'modules/descuentos';
 @use 'modules/checkout';
 @use 'modules/pedidos';
+@use 'modules/responsive';
 
 body {
     font-family: $font-stack;

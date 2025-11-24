@@ -1,0 +1,58 @@
+@use '../variables' as *;
+
+// Spacing
+.mt-2 {
+    margin-top: .5rem;
+}
+
+.mt-3 {
+    margin-top: 1rem;
+}
+
+// Sizing
+.w-full {
+    width: 100%;
+}
+
+// Text alignment
+.text-left {
+    text-align: left;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-right {
+    text-align: right;
+}
+
+// Text styles
+.muted {
+    color: $gray-500;
+}
+
+.small {
+    font-size: .9rem;
+}
+
+// Grid layouts
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1rem;
+
+    @media (max-width: 900px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .75rem;
+
+    @media (max-width: 768px) {
+        grid-template-columns: 1fr;
+    }
+}

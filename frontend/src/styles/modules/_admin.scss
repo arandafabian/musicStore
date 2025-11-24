@@ -1,3 +1,6 @@
+@use '../variables' as *;
+@use '../mixins' as *;
+
 /* ===== Admin look & feel ===== */
 
 .admin-wrapper {
@@ -22,22 +25,16 @@
 
 /* Panels */
 .panel {
-    background: #fff;
-    border-radius: 14px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .06);
-    border: 1px solid rgba(0, 0, 0, .06);
-    overflow: hidden;
+    @include panel;
     margin-top: 1rem;
-}
 
-.panel-head {
-    padding: 14px 16px;
-    border-bottom: 1px solid rgba(0, 0, 0, .06);
-    background: linear-gradient(180deg, #fafbff 0%, #f6f7fb 100%);
-}
+    .panel-head {
+        @include panel-head;
+    }
 
-.panel-body {
-    padding: 16px;
+    .panel-body {
+        @include panel-body;
+    }
 }
 
 /* Forms */
@@ -64,38 +61,24 @@
     flex-direction: column;
     gap: 8px;
     max-width: 460px;
-    /* evita inputs muy anchos */
 }
 
 .label {
-    font-weight: 600;
-    color: #333;
+    @include form-label;
 }
 
 .input,
 .select,
 .textarea {
-    width: 100%;
-    border: 1px solid #d8dbe2;
-    background: #fff;
-    color: #1f2937;
-    border-radius: 10px;
-    padding: 10px 12px;
+    @include form-field;
     line-height: 1.2;
-    transition: border-color .15s, box-shadow .15s;
-
-    &:focus {
-        outline: none;
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
-    }
 }
 
 .textarea {
     resize: vertical;
 }
 
-/* Botones */
+/* Botones - now use centralized button styles */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -118,31 +101,6 @@
     background: linear-gradient(90deg, #1f4db8, #3b82f6);
     color: #fff;
     border-color: #2150bf;
-}
-
-.btn-secondary {
-    background: #f3f4f6;
-    color: #374151;
-    border-color: #e5e7eb;
-}
-
-.btn-light {
-    background: #fff;
-    color: #374151;
-    border-color: #d8dbe2;
-}
-
-.btn-danger {
-    background: #fee2e2;
-    color: #991b1b;
-    border-color: #fecaca;
-}
-
-.btn-sm {
-    height: 30px;
-    padding: 0 10px;
-    border-radius: 8px;
-    font-size: .92rem;
 }
 
 /* Acciones de formulario */
@@ -185,22 +143,6 @@
 .table-sm th,
 .table-sm td {
     padding: 10px 8px;
-}
-
-.text-right {
-    text-align: right;
-}
-
-.text-center {
-    text-align: center;
-}
-
-.muted {
-    color: #6b7280;
-}
-
-.small {
-    font-size: .9rem;
 }
 
 .table-actions {
@@ -256,81 +198,4 @@
 /* --- Separación entre filtros y tabla --- */
 .table-section {
     margin-top: 1.5rem;
-}
-
-/* =====================================================
-   MODAL: una columna + scroll interno
-===================================================== */
-.modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, .45);
-}
-
-.modal-box {
-    position: relative;
-    background: #fff;
-    border-radius: 14px;
-    border: 1px solid rgba(0, 0, 0, .06);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
-    width: 100%;
-    max-width: 720px;
-    max-height: 90vh;
-    margin: 0 16px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.modal-head {
-    padding: 14px 16px;
-    border-bottom: 1px solid rgba(0, 0, 0, .06);
-    background: linear-gradient(180deg, #fafbff 0%, #f6f7fb 100%);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.modal-body {
-    padding: 16px;
-}
-
-.modal-body-scroll {
-    overflow: auto;
-    flex: 1;
-}
-
-/* Fuerza el formulario del modal en una sola columna */
-.modal-body .form-grid,
-.modal-body .form-grid.two {
-    grid-template-columns: 1fr !important;
-    max-width: none;
-    gap: 14px 18px;
-}
-
-.modal-body .form-row {
-    max-width: none;
-}
-
-.modal-body .input,
-.modal-body .select,
-.modal-body .textarea {
-    width: 100%;
-}
-
-/* Responsive modal */
-@media (max-width: 640px) {
-    .modal-box {
-        max-width: calc(100vw - 16px);
-        margin: 0 8px;
-    }
 }
