@@ -2,7 +2,7 @@ import { httpClient } from '../utils/http-client';
 
 export const usuarioService = {
   // Direcciones de envío
-  addresses: {
+  direcciones: {
     getAll() {
       return httpClient.get('/api/usuarios/direcciones');
     },
@@ -13,7 +13,7 @@ export const usuarioService = {
   },
 
   // Métodos de pago
-  paymentMethods: {
+  MetodosDePago: {
     getAll() {
       return httpClient.get('/api/usuarios/metodos-pago');
     },
