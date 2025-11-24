@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
-import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils';
 import { 
@@ -13,14 +12,15 @@ import {
 export const ShoppingCart = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
   const { items: cartItems, loading, total } = useSelector((state) => state.cart);
-  const { user } = useAuth();
+  const { user } = useSelector((state) => state.auth);
   const navigate = useNavigate();
 
+  // Solo refetch cuando se abre el carrito, no al montar
   useEffect(() => {
-    if (user && isOpen) {
+    if (user && isOpen && cartItems.length === 0) {
       dispatch(fetchCart());
     }
-  }, [user, isOpen, dispatch]);
+  }, [isOpen, user, dispatch]);
 
   const updateQuantity = async (productoId, newQuantity) => {
     try {
