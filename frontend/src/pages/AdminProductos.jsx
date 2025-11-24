@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { productoService, categoriaService, marcaService } from '../services';
+import { useNavigate } from 'react-router-dom';
 import ProductsTableAdmin from '../components/admin/ProductsTableAdmin';
 import ProductFormAdmin from '../components/admin/ProductFormAdmin';
-import { useNavigate } from 'react-router-dom';
+import { LoadingCard, ErrorAlert, PageHeader, Modal } from '../components/ui';
 
 export default function AdminProductos() {
   const navigate = useNavigate();
@@ -67,24 +67,10 @@ export default function AdminProductos() {
 
   const clearFilters = () => { setSelectedCategory(''); setSelectedMarca(''); };
 
-  useEffect(() => {
-    if (!modalOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = prev; };
-  }, [modalOpen]);
-
-  useEffect(() => {
-    if (!modalOpen) return;
-    const onKey = (e) => { if (e.key === 'Escape') { setModalOpen(false); setEditing(null); } };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [modalOpen]);
-
   if (loading) {
     return (
       <div className="admin-wrapper">
-        <div className="skeleton-card h-56" />
+        <LoadingCard />
       </div>
     );
   }
@@ -92,27 +78,25 @@ export default function AdminProductos() {
   if (error) {
     return (
       <div className="admin-wrapper">
-        <div className="alert error">{error}</div>
+        <ErrorAlert message={error} onRetry={fetchBase} />
       </div>
     );
   }
 
   return (
     <div className="admin-wrapper">
-      <header className="admin-header">
-        <div>
-          <h2 className="title">Administración de Productos</h2>
-          <p className="muted">Gestiona el inventario, precios e imágenes.</p>
-        </div>
-        <div className="admin-actions">
+      <PageHeader
+        title="Administración de Productos"
+        subtitle="Gestiona el inventario, precios e imágenes."
+        actions={
           <button
             className="btn btn-primary"
             onClick={() => navigate('/admin/productos/nuevo')}
           >
             + Nuevo producto
           </button>
-        </div>
-      </header>
+        }
+      />
 
       <section className="admin-filters card">
         <div className="filters-grid">
@@ -171,39 +155,19 @@ export default function AdminProductos() {
         </div>
       </section>
 
-      {modalOpen &&
-        createPortal(
-          <div className="modal-overlay" role="dialog" aria-modal="true">
-            <div
-              className="modal-backdrop"
-              onClick={() => { setModalOpen(false); setEditing(null); }}
-            />
-            <div className="modal-box" role="document">
-              <div className="modal-head">
-                <h3 className="modal-title" style={{ margin: 0 }}>
-                  {editing ? 'Editar producto' : 'Nuevo producto'}
-                </h3>
-                <button
-                  className="btn btn-light btn-sm"
-                  onClick={() => { setModalOpen(false); setEditing(null); }}
-                  aria-label="Cerrar"
-                >
-                  ✕
-                </button>
-              </div>
-              <div className="modal-body modal-body-scroll">
-                <ProductFormAdmin
-                  producto={editing}
-                  categorias={categorias}
-                  marcas={marcas}
-                  onSaved={onSaved}
-                  onCancel={() => { setModalOpen(false); setEditing(null); }}
-                />
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      <Modal
+        open={modalOpen}
+        onClose={() => { setModalOpen(false); setEditing(null); }}
+        title={editing ? 'Editar producto' : 'Nuevo producto'}
+      >
+        <ProductFormAdmin
+          producto={editing}
+          categorias={categorias}
+          marcas={marcas}
+          onSaved={onSaved}
+          onCancel={() => { setModalOpen(false); setEditing(null); }}
+        />
+      </Modal>
     </div>
   );
 }
