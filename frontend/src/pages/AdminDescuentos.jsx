@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiService } from '../lib/api';
+import { descuentoService } from '../services';
 import { Link } from 'react-router-dom';
 
 const Tipos = [
@@ -35,7 +35,7 @@ export default function AdminDescuentos() {
   const load = async () => {
     try {
       setLoading(true);
-      const res = await apiService.getDescuentos();
+      const data = await descuentoService.getAll();
       setItems(res || []);
       setError('');
     } catch (e) {
@@ -85,8 +85,8 @@ export default function AdminDescuentos() {
       categoria: form.idCategoria ? { id: Number(form.idCategoria) } : null,
     };
     try {
-      if (edit) await apiService.actualizarDescuento(edit, payload);
-      else await apiService.crearDescuento(payload);
+      if (edit) await descuentoService.update(edit, payload);
+      else await descuentoService.create(payload);
       await load();
       startCreate();
     } catch (e) {
@@ -96,7 +96,7 @@ export default function AdminDescuentos() {
 
   const remove = async (d) => {
     if (!confirm(`Eliminar descuento "${d.nombre}"?`)) return;
-    await apiService.eliminarDescuento(d.id);
+    await descuentoService.delete(d.id);
     await load();
   };
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { apiService } from '../../lib/api';
+import { productoService } from '../../services';
 
 export default function ProductFormAdmin({ producto, categorias, marcas, onSaved, onCancel }) {
   const [form, setForm] = useState({
@@ -40,9 +40,9 @@ export default function ProductFormAdmin({ producto, categorias, marcas, onSaved
     };
 
     if (producto?.id) {
-      await apiService.actualizarProducto(producto.id, payload);
+      await productoService.update(producto.id, payload);
     } else {
-      await apiService.crearProducto(payload);
+      await productoService.create(payload);
     }
     onSaved?.();
   };

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { apiService } from '../lib/api';
+import { authService } from '../services';
 import { decodeJwt } from '../utils/jwt';
 
 const AuthContext = createContext({});
@@ -18,13 +18,13 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const checkAuth = () => {
       try {
-        const token = apiService.getStoredToken();
+        const token = authService.getToken();
         if (!token) return;
 
         const p = decodeJwt(token);          
         const expMs = (p.exp ?? 0) * 1000;
         if (Date.now() >= expMs) {
-          apiService.logout();
+          authService.logout();
           return;
         }
         const email = p.sub;
@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
         });
       } catch (e) {
         console.error('Error checking auth:', e);
-        apiService.logout();
+        authService.logout();
         setUser(null);
       } finally {
         setLoading(false);
@@ -50,7 +50,7 @@ export const AuthProvider = ({ children }) => {
 
   const signUp = async (nombre, apellido, email, password) => {
     try {
-      const data = await apiService.register(nombre, apellido, email, password);
+      const data = await authService.register(nombre, apellido, email, password);
 
       const token = data.token;
       if (token) {
@@ -72,7 +72,7 @@ export const AuthProvider = ({ children }) => {
 
   const signIn = async (email, password) => {
     try {
-      const data = await apiService.login(email, password);
+      const data = await authService.login(email, password);
       const token = data.token;
       if (token) {
         const p = decodeJwt(token);
@@ -93,7 +93,7 @@ export const AuthProvider = ({ children }) => {
 
   const signOut = async () => {
     try {
-      apiService.logout();
+      authService.logout();
       setUser(null);
       return { error: null };
     } catch (error) {

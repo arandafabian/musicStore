@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { apiService } from '../lib/api';
+import { productoService, categoriaService, marcaService, carritoService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 
@@ -93,7 +93,7 @@ export const ProductCatalog = ({ onAddToCart }) => {
       if (selectedCategory) filtros.categoria = parseInt(selectedCategory);
       if (selectedMarca) filtros.marca = parseInt(selectedMarca);
 
-      const productosData = await apiService.getProductos(filtros);
+      const productosData = await productoService.getAll(filtros);
       setProductos(productosData?.content || []);
       setError('');
     } catch (error) {
@@ -115,9 +115,9 @@ export const ProductCatalog = ({ onAddToCart }) => {
     try {
       setLoading(true);
       const [categoriasData, marcasData, productosData] = await Promise.all([
-        apiService.getCategorias(),
-        apiService.getMarcas(),
-        apiService.getProductos(),
+        categoriaService.getAll(),
+        marcaService.getAll(),
+        productoService.getAll(),
       ]);
       setCategorias(categoriasData?.content || []);
       setMarcas(marcasData?.content || []);
@@ -144,10 +144,10 @@ export const ProductCatalog = ({ onAddToCart }) => {
           (item) => item.id === producto.id || item.idProducto === producto.id
         );
         const productIdToRemove = cartItem?.idProducto || producto.id;
-        await apiService.eliminarDelCarrito(productIdToRemove);
+        await carritoService.removeItem(productIdToRemove);
       } else {
         if (addToCartFunction) await addToCartFunction(producto);
-        else await apiService.agregarAlCarrito(producto.id, 1);
+        else await carritoService.addItem(producto.id, 1);
       }
       if (outletContext?.updateCartCount) await outletContext.updateCartCount();
     } catch {

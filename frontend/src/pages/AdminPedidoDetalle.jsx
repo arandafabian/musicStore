@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { apiService } from '../lib/api';
+import { pedidoService } from '../services';
 
 export default function AdminPedidoDetalle() {
     const { id } = useParams();
@@ -26,7 +26,7 @@ export default function AdminPedidoDetalle() {
             try {
                 setLoading(true);
                 setError('');
-                const data = await apiService.getPedido(id);
+                const data = await pedidoService.admin.getById(id);
                 setPedido(data);
             } catch (e) {
                 console.error(e);

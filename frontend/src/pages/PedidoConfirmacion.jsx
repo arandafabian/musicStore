@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { apiService } from '../lib/api';
+import { pedidoService } from '../services';
 
 export default function PedidoConfirmacion() {
   const { id } = useParams();
@@ -38,7 +38,7 @@ export default function PedidoConfirmacion() {
       if (pedidoState) return; 
       try {
         setLoading(true);
-        const fetched = await apiService.getPedido(id); 
+        const fetched = await pedidoService.getById(id); 
         setPedido(fetched);
       } catch (e) {
         console.error(e);

@@ -13,7 +13,7 @@ import AdminDescuentos from './pages/AdminDescuentos';
 import Checkout from './pages/Checkout';
 import PedidoConfirmacion from './pages/PedidoConfirmacion';
 import AdminPedidoDetalle from './pages/AdminPedidoDetalle';
-import { apiService } from './lib/api';
+import { carritoService } from './services';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import './styles/main.scss';
 
@@ -60,7 +60,7 @@ function AppLayout() {
       return;
     }
     try {
-      const carritoData = await apiService.getCarrito();
+      const carritoData = await carritoService.get();
       const items = carritoData?.items || [];
       const total = items.reduce((sum, item) => sum + (item.cantidad || 0), 0);
       setCartItemCount(total);
@@ -78,7 +78,7 @@ function AppLayout() {
 
   const handleAddToCart = async (product) => {
     try {
-      await apiService.agregarAlCarrito(product.id, 1);
+      await carritoService.addItem(product.id, 1);
       setCartUpdated((prev) => prev + 1);
       await updateCartCount(); 
     } catch (error) {

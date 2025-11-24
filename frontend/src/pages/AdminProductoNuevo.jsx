@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import ProductFormAdmin from '../components/admin/ProductFormAdmin';
-import { apiService } from '../lib/api';
+import { categoriaService, marcaService } from '../services';
 import { useEffect, useState } from 'react';
 
 export default function AdminProductoNuevo() {
@@ -13,8 +13,8 @@ export default function AdminProductoNuevo() {
     (async () => {
       try {
         const [c, m] = await Promise.all([
-          apiService.getCategorias(),
-          apiService.getMarcas()
+          categoriaService.getAll(),
+          marcaService.getAll()
         ]);
         setCategorias(c?.content || c || []);
         setMarcas(m?.content || m || []);

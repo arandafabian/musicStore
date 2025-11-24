@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { apiService } from '../../lib/api';
+import { productoService, categoriaService, marcaService } from '../../services';
 
 // Estado inicial
 const initialState = {
@@ -34,7 +34,7 @@ export const fetchProducts = createAsyncThunk(
         filtros.nombre = filters.nombre;
       }
       
-      const productosData = await apiService.getProductos(filtros);
+      const productosData = await productoService.getAll(filtros);
       return productosData?.content || [];
     } catch (error) {
       return rejectWithValue(error.message);
@@ -46,7 +46,7 @@ export const fetchCategories = createAsyncThunk(
   'products/fetchCategories',
   async (_, { rejectWithValue }) => {
     try {
-      const categoriasData = await apiService.getCategorias();
+      const data = await categoriaService.getAll();
       return categoriasData?.content || [];
     } catch (error) {
       return rejectWithValue(error.message);
@@ -58,7 +58,7 @@ export const fetchBrands = createAsyncThunk(
   'products/fetchBrands',
   async (_, { rejectWithValue }) => {
     try {
-      const marcasData = await apiService.getMarcas();
+      const data = await marcaService.getAll();
       return marcasData?.content || [];
     } catch (error) {
       return rejectWithValue(error.message);
@@ -71,9 +71,9 @@ export const fetchInitialData = createAsyncThunk(
   async (_, { dispatch, rejectWithValue }) => {
     try {
       const [categoriasData, marcasData, productosData] = await Promise.all([
-        apiService.getCategorias(),
-        apiService.getMarcas(),
-        apiService.getProductos(),
+        categoriaService.getAll(),
+        marcaService.getAll(),
+        productoService.getAll(),
       ]);
       
       return {

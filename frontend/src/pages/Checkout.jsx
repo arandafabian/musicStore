@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiService } from '../lib/api';
+import { carritoService, pedidoService, usuarioService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
 
 function AddressModal({ open, onClose, onSuccess }) {
@@ -21,7 +21,7 @@ function AddressModal({ open, onClose, onSuccess }) {
         e.preventDefault();
         try {
             setSaving(true);
-            const created = await apiService.agregarDireccionEnvio({
+            const created = await usuarioService.agregarDireccionEnvio({
                 calle: form.calle.trim(),
                 numero: form.numero.trim(),
                 ciudad: form.ciudad.trim(),
@@ -110,7 +110,7 @@ function PaymentModal({ open, onClose, onSuccess }) {
                     cvv: card.cvv
                 };
             }
-            const created = await apiService.agregarMetodoPago(payload);
+            const created = await usuarioService.agregarMetodoPago(payload);
             onSuccess(created);
             onClose();
         } catch (err) {
@@ -275,13 +275,13 @@ export default function Checkout() {
         (async () => {
             try {
                 setLoading(true);
-                const carrito = await apiService.getCarrito();
+                const carrito = await carritoService.get();
                 const list = Array.isArray(carrito) ? carrito : carrito?.items || [];
                 setItems(list);
 
                 const [dirs, pays] = await Promise.all([
-                    apiService.getDireccionesEnvio(),
-                    apiService.getMetodosPago(),
+                    usuarioService.getDireccionesEnvio(),
+                    usuarioService.getMetodosPago(),
                 ]);
                 setDirecciones(Array.isArray(dirs) ? dirs : []);
                 setMetodos(Array.isArray(pays) ? pays : []);
@@ -313,7 +313,7 @@ export default function Checkout() {
                 idDireccionEnvio: Number(idDireccionEnvio),
                 idMetodoPago: Number(idMetodoPago),
             };
-            const pedido = await apiService.crearPedido(payload);
+            const pedido = await pedidoService.create(payload);
             navigate(`/pedido/${pedido?.id ?? 'ok'}`, { state: { pedido } });
         } catch (e) {
             console.error(e);

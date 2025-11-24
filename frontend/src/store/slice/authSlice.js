@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { apiService } from '../../lib/api';
+import { authService } from '../../services';
 import { decodeJwt } from '../../utils/jwt';
 
 
@@ -15,14 +15,14 @@ export const checkAuth = createAsyncThunk(
   'auth/checkAuth',
   async (_, { rejectWithValue }) => {
     try {
-      const token = apiService.getStoredToken();
+      const token = authService.getToken();
       if (!token) return null;
 
       const payload = decodeJwt(token);
       const expMs = (payload.exp ?? 0) * 1000;
       
       if (Date.now() >= expMs) {
-        apiService.logout();
+        authService.logout();
         return null;
       }
 
@@ -36,7 +36,7 @@ export const checkAuth = createAsyncThunk(
         token,
       };
     } catch (error) {
-      apiService.logout();
+      authService.logout();
       return rejectWithValue(error.message);
     }
   }
@@ -46,7 +46,7 @@ export const signUp = createAsyncThunk(
   'auth/signUp',
   async ({ nombre, apellido, email, password }, { rejectWithValue }) => {
     try {
-      const data = await apiService.register(nombre, apellido, email, password);
+      const data = await authService.register(nombre, apellido, email, password);
       const token = data.token;
       
       if (token) {
@@ -73,7 +73,7 @@ export const signIn = createAsyncThunk(
   'auth/signIn',
   async ({ email, password }, { rejectWithValue }) => {
     try {
-      const data = await apiService.login(email, password);
+      const data = await authService.login(email, password);
       const token = data.token;
       
       if (token) {
@@ -100,7 +100,7 @@ export const signOut = createAsyncThunk(
   'auth/signOut',
   async (_, { rejectWithValue }) => {
     try {
-      apiService.logout();
+      authService.logout();
       return null;
     } catch (error) {
       return rejectWithValue(error.message);

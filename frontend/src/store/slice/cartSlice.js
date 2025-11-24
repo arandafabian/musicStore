@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { apiService } from '../../lib/api';
+import { carritoService } from '../../services';
 
 // Estado inicial
 const initialState = {
@@ -16,7 +16,7 @@ export const fetchCart = createAsyncThunk(
   'cart/fetchCart',
   async (_, { rejectWithValue }) => {
     try {
-      const carritoData = await apiService.getCarrito();
+      const data = await carritoService.get();
       const items = Array.isArray(carritoData) 
         ? carritoData 
         : (carritoData?.items || []);
@@ -33,9 +33,9 @@ export const fetchCart = createAsyncThunk(
 
 export const addToCart = createAsyncThunk(
   'cart/addToCart',
-  async ({ productId, quantity }, { dispatch, rejectWithValue }) => {
+  async ({ productId, quantity }, { rejectWithValue }) => {
     try {
-      await apiService.agregarAlCarrito(productId, quantity);
+      await carritoService.addItem(productId, quantity);
       await dispatch(fetchCart());
       return { productId, quantity };
     } catch (error) {
@@ -50,11 +50,11 @@ export const updateCartItemQuantity = createAsyncThunk(
     try {
       // Si la cantidad es 0, eliminamos el producto
       if (newQuantity <= 0) {
-        await apiService.eliminarDelCarrito(productId);
+        await carritoService.removeItem(productId);
       } else {
         // Primero eliminamos y luego agregamos con la nueva cantidad
-        await apiService.eliminarDelCarrito(productId);
-        await apiService.agregarAlCarrito(productId, newQuantity);
+        await carritoService.removeItem(productId);
+        await carritoService.addItem(productId, newQuantity);
       }
       
       await dispatch(fetchCart());
@@ -67,9 +67,9 @@ export const updateCartItemQuantity = createAsyncThunk(
 
 export const removeFromCart = createAsyncThunk(
   'cart/removeFromCart',
-  async (productId, { dispatch, rejectWithValue }) => {
+  async (productId, { rejectWithValue }) => {
     try {
-      await apiService.eliminarDelCarrito(productId);
+      await carritoService.removeItem(productId);
       await dispatch(fetchCart());
       return productId;
     } catch (error) {
@@ -86,7 +86,7 @@ export const clearCart = createAsyncThunk(
       
       // Eliminar todos los items
       await Promise.all(
-        items.map(item => apiService.eliminarDelCarrito(item.idProducto))
+        items.map(item => carritoService.removeItem(item.idProducto))
       );
       
       await dispatch(fetchCart());

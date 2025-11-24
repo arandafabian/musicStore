@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { apiService } from '../lib/api';
+import { pedidoService } from '../services';
 import OrdersTableAdmin from '../components/admin/OrdersTableAdmin';
 
 export default function AdminPedidos() {
@@ -13,7 +13,7 @@ export default function AdminPedidos() {
   const fetchPedidos = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await apiService.getAdminPedidos();
+      const data = await pedidoService.admin.getAll();
       setPedidos(res?.content || res || []);
       setError('');
     } catch (e) {

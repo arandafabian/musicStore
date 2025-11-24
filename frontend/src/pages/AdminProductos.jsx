@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { apiService } from '../lib/api';
+import { productoService, categoriaService, marcaService } from '../services';
 import ProductsTableAdmin from '../components/admin/ProductsTableAdmin';
 import ProductFormAdmin from '../components/admin/ProductFormAdmin';
 import { useNavigate } from 'react-router-dom';
@@ -23,8 +23,8 @@ export default function AdminProductos() {
     try {
       setLoading(true);
       const [c, m] = await Promise.all([
-        apiService.getCategorias(),
-        apiService.getMarcas(),
+        categoriaService.getAll(),
+        marcaService.getAll(),
       ]);
       setCategorias(c?.content || c || []);
       setMarcas(m?.content || m || []);
@@ -41,7 +41,7 @@ export default function AdminProductos() {
       const filtros = {};
       if (selectedCategory) filtros.categoria = Number(selectedCategory);
       if (selectedMarca) filtros.marca = Number(selectedMarca);
-      const res = await apiService.getProductos(filtros);
+      const res = await productoService.getAll(filtros);
       setProductos(res?.content || res || []);
     } catch (e) {
       setError(e.message || 'Error al cargar productos');
@@ -56,7 +56,7 @@ export default function AdminProductos() {
   const onEdit = (p) => { setEditing(p); setModalOpen(true); };
   const onDelete = async (p) => {
     if (!confirm(`¿Eliminar "${p?.nombre}"?`)) return;
-    await apiService.eliminarProducto(p.id);
+    await productoService.delete(p.id);
     await fetchProductos();
   };
   const onSaved = async () => {

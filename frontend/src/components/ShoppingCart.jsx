@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { apiService } from '../lib/api';
+import { carritoService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
@@ -27,7 +27,7 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
   const fetchCartItems = async () => {
     setLoading(true);
     try {
-      const carritoData = await apiService.getCarrito();
+      const carritoData = await carritoService.get();
       const newItems = Array.isArray(carritoData) ? carritoData : (carritoData?.items || []);
       setCartItems((prevItems) => {
         if (prevItems.length === 0) return newItems;
@@ -64,8 +64,8 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
             : it
         )
       );
-      await apiService.eliminarDelCarrito(productoId);
-      await apiService.agregarAlCarrito(productoId, newQuantity);
+      await carritoService.removeItem(productoId);
+      await carritoService.addItem(productoId, newQuantity);
       if (onCartUpdate) await onCartUpdate();
     } catch (e) {
       console.error(e);
@@ -77,7 +77,7 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
   const removeItem = async (productoId) => {
     try {
       setCartItems((prev) => prev.filter((it) => it.idProducto !== productoId));
-      await apiService.eliminarDelCarrito(productoId);
+      await carritoService.removeItem(productoId);
       if (onCartUpdate) await onCartUpdate();
     } catch (e) {
       console.error(e);
