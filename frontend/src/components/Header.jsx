@@ -112,7 +112,8 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
             <>
               <span className="user-email">{user.email}</span>
 
-              {(!inAdmin || (isAdmin && isPreviewMode)) && (
+              {/* Mostrar carrito solo si: no es admin O (es admin Y está en preview Y no está en ruta /admin) */}
+              {(!isAdmin || (isAdmin && isPreviewMode && !inAdmin)) && (
                 <button className="cart-btn" onClick={onCartClick}>
                   Carrito {cartItemCount > 0 && `(${cartItemCount})`}
                 </button>
