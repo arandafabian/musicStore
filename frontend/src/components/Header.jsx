@@ -13,7 +13,7 @@ const hasAnyRole = (user, roles = []) => {
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const { user, signOut } = useAuth();
   const location = useLocation();
-  const isAdmin = hasAnyRole(user, ROLES.ADMIN_ONLY);
+  const isAdmin = hasAnyRole(user, ROLES.SOLO_ADMIN);
   const inAdmin = location.pathname.startsWith('/admin');
 
   const handleSignOut = async () => {

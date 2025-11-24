@@ -38,7 +38,7 @@ function AppContent() {
       </Route>
 
       {/* Rutas protegidas para compradores */}
-      <Route element={<ProtectedRoute roles={ROLES.BUYER_AND_ADMIN} />}>
+      <Route element={<ProtectedRoute roles={ROLES.COMPRADOR_O_ADMIN} />}>
         <Route element={<MainLayout />}>
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/pedido/:id" element={<PedidoConfirmacion />} />
@@ -46,7 +46,7 @@ function AppContent() {
       </Route>
 
       {/* Rutas protegidas para administradores */}
-      <Route element={<ProtectedRoute roles={ROLES.ADMIN_ONLY} />}>
+      <Route element={<ProtectedRoute roles={ROLES.SOLO_ADMIN} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin/catalogo" element={<AdminCatalogo />} />
           <Route path="/admin/productos" element={<AdminProductos />} />
