@@ -47,7 +47,7 @@ public class JwtServicio implements IJwtServicio {
             builder.claim("role", role.trim());
         }
 
-        return builder.signWith(key).compact();
+        return builder.signWith(key, Jwts.SIG.HS256).compact();
     }
 
     @Override
