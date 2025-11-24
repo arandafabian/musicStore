@@ -11,6 +11,7 @@ import { ROLES, ROUTES } from './constants';
 import { Auth } from './pages/Auth';
 import { Home } from './pages/Home';
 import { ProductCatalog } from './pages/ProductCatalog';
+import { NotFound } from './pages/NotFound';
 import Checkout from './pages/Checkout';
 import PedidoConfirmacion from './pages/PedidoConfirmacion';
 import AdminCatalogo from './pages/AdminCatalogo';
@@ -87,8 +88,8 @@ function AppContent() {
       {/* Ruta de autenticación */}
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Auth />} />
 
-      {/* Redirección para rutas no encontradas */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Página 404 para rutas no encontradas */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
