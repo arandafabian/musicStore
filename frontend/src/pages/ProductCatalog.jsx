@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { productoService, categoriaService, marcaService, carritoService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import { formatPrice } from '../utils';
 
 export const ProductCatalog = ({ onAddToCart }) => {
   const navigate = useNavigate();
@@ -10,14 +11,6 @@ export const ProductCatalog = ({ onAddToCart }) => {
   const addToCartFunction = onAddToCart || outletContext?.onAddToCart;
   const carrito = outletContext?.carrito || [];
   const { user } = useAuth();
-
-  const formatPrice = (price) =>
-    new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(price || 0));
 
   const valFromPrice = (p) =>
     typeof p === 'number'

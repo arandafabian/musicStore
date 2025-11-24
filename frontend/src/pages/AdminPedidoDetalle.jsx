@@ -1,23 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { pedidoService } from '../services';
+import { formatPrice, formatDate } from '../utils';
 
 export default function AdminPedidoDetalle() {
     const { id } = useParams();
     const [pedido, setPedido] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
-
-    const formatPrice = (price) =>
-        new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'USD' })
-            .format(Number(price || 0));
-
-    const formatDate = (iso) => {
-        try {
-            const d = new Date(iso);
-            return new Intl.DateTimeFormat('es-AR', { dateStyle: 'medium', timeStyle: 'short' }).format(d);
-        } catch { return iso; }
-    };
 
     const items = useMemo(() => Array.isArray(pedido?.detalles) ? pedido.detalles : [], [pedido]);
 

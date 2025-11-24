@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { carritoService, pedidoService, usuarioService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
+import { formatPrice } from '../utils';
 
 function AddressModal({ open, onClose, onSuccess }) {
     const [form, setForm] = useState({
@@ -260,14 +261,6 @@ export default function Checkout() {
 
     const [showAddress, setShowAddress] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
-
-    const formatPrice = (price) =>
-        new Intl.NumberFormat('es-AR', {
-            style: 'currency',
-            currency: 'USD',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        }).format(Number(price || 0));
 
     const total = items.reduce((s, it) => s + parseFloat(it.subtotal || 0), 0);
 

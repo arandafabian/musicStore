@@ -3,20 +3,13 @@ import PropTypes from 'prop-types';
 import { carritoService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { formatPrice } from '../utils';
 
 export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
   const navigate = useNavigate();
-
-  const formatPrice = (price) =>
-    new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(price || 0));
 
   useEffect(() => {
     if (user && isOpen) {

@@ -2,13 +2,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { ROLES } from '../constants';
-
-const hasAnyRole = (user, roles = []) => {
-  if (!user) return false;
-  if (user.rol && roles.includes(user.rol)) return true;
-  if (Array.isArray(user.roles)) return user.roles.some(r => roles.includes(r));
-  return false;
-};
+import { hasAnyRole } from '../utils';
 
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const { user, signOut } = useAuth();

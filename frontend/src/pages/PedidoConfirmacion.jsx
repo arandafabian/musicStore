@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { pedidoService } from '../services';
+import { formatPrice, formatDate } from '../utils';
 
 export default function PedidoConfirmacion() {
   const { id } = useParams();
@@ -10,27 +11,6 @@ export default function PedidoConfirmacion() {
   const [pedido, setPedido] = useState(pedidoState || null);
   const [loading, setLoading] = useState(!pedidoState);
   const [error, setError] = useState('');
-
-
-  const formatPrice = (price) =>
-    new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(price || 0));
-
-  const formatDate = (iso) => {
-    try {
-      const d = new Date(iso);
-      return new Intl.DateTimeFormat('es-AR', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(d);
-    } catch {
-      return iso;
-    }
-  };
 
 
   useEffect(() => {
