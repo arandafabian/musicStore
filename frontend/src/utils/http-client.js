@@ -1,4 +1,6 @@
-// Cliente HTTP simplificado con manejo de errores
+// Cliente HTTP simplificado con manejo de errores y autenticación
+
+import { storage } from './storage';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:4002';
 
@@ -16,14 +18,26 @@ class HttpClient {
     this.baseURL = baseURL;
   }
 
+  _getHeaders(customHeaders = {}) {
+    const headers = {
+      'Content-Type': 'application/json',
+      ...customHeaders,
+    };
+
+    // Agregar token si existe (el backend decidirá si es necesario)
+    const token = storage.getToken();
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    return headers;
+  }
+
   async request(endpoint, options = {}) {
     const url = `${this.baseURL}${endpoint}`;
     const config = {
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
       ...options,
+      headers: this._getHeaders(options.headers),
     };
 
     try {
