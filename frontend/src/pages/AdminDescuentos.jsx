@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { descuentoService, marcaService, categoriaService } from '../services';
+import { descuentoService } from '../services';
+import { useFilters } from '../hooks';
 import { Link } from 'react-router-dom';
 import { LoadingCard, ErrorAlert, PageHeader, Badge } from '../components/ui';
 
@@ -14,12 +15,12 @@ const formatMoney = (n) =>
   toNumber(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function AdminDescuentos() {
+  const { categorias, marcas } = useFilters();
+  
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [edit, setEdit] = useState(null);
   const [error, setError] = useState('');
-  const [marcas, setMarcas] = useState([]);
-  const [categorias, setCategorias] = useState([]);
 
   const empty = {
     nombre: '',
@@ -38,14 +39,8 @@ export default function AdminDescuentos() {
   const load = async () => {
     try {
       setLoading(true);
-      const [descuentos, marcasData, categoriasData] = await Promise.all([
-        descuentoService.getAll(),
-        marcaService.getAll(),
-        categoriaService.getAll(),
-      ]);
-      setItems(descuentos || []);
-      setMarcas(marcasData || []);
-      setCategorias(categoriasData || []);
+      const data = await descuentoService.getAll();
+      setItems(data || []);
       setError('');
     } catch (e) {
       setError(e.message || 'Error al cargar descuentos');

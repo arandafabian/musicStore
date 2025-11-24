@@ -1,16 +1,31 @@
 import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
-import { productoService, categoriaService, marcaService } from '../services';
+import { productoService } from '../services';
 import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils';
 import { addToCart, removeFromCart } from '../store/slice/cartSlice';
+import { 
+  fetchCategorias, 
+  fetchMarcas, 
+  setCategory, 
+  setBrand, 
+  setSearchTerm, 
+  clearFilters 
+} from '../store/slice/filtersSlice';
 
 export const ProductCatalog = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { items: carrito } = useSelector((state) => state.cart);
   const { user } = useSelector((state) => state.auth);
+  const { 
+    categorias, 
+    marcas, 
+    selectedCategory, 
+    selectedBrand, 
+    searchTerm 
+  } = useSelector((state) => state.filters);
 
   const valFromPrice = (p) =>
     typeof p === 'number'
@@ -69,23 +84,21 @@ export const ProductCatalog = () => {
   };
 
   const [productos, setProductos] = useState([]);
-  const [categorias, setCategorias] = useState([]);
-  const [marcas, setMarcas] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState('');
-  const [selectedMarca, setSelectedMarca] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetchInitialData();
-  }, []);
+    // Cargar categorías y marcas desde Redux
+    dispatch(fetchCategorias());
+    dispatch(fetchMarcas());
+    fetchInitialProducts();
+  }, [dispatch]);
 
   const fetchProducts = useCallback(async () => {
     try {
       const filtros = {};
       if (selectedCategory) filtros.categoria = parseInt(selectedCategory);
-      if (selectedMarca) filtros.marca = parseInt(selectedMarca);
+      if (selectedBrand) filtros.marca = parseInt(selectedBrand);
 
       const productosData = await productoService.getAll(filtros);
       setProductos(productosData?.content || []);
@@ -99,13 +112,13 @@ export const ProductCatalog = () => {
         setError('🔌 Error de conexión.');
       else setError(`❌ Error: ${error.message}`);
     }
-  }, [selectedCategory, selectedMarca]);
+  }, [selectedCategory, selectedBrand]);
 
   // Filtrado local por búsqueda
   const filteredProducts = productos.filter((producto) => {
-    if (!searchQuery.trim()) return true;
+    if (!searchTerm.trim()) return true;
     
-    const query = searchQuery.toLowerCase();
+    const query = searchTerm.toLowerCase();
     const nombre = (producto.nombre || '').toLowerCase();
     const descripcion = (producto.descripcion || '').toLowerCase();
     const marca = (producto.marcaNombre || '').toLowerCase();
@@ -121,16 +134,10 @@ export const ProductCatalog = () => {
     fetchProducts();
   }, [fetchProducts]);
 
-  const fetchInitialData = async () => {
+  const fetchInitialProducts = async () => {
     try {
       setLoading(true);
-      const [categoriasData, marcasData, productosData] = await Promise.all([
-        categoriaService.getAll(),
-        marcaService.getAll(),
-        productoService.getAll(),
-      ]);
-      setCategorias(categoriasData?.content || []);
-      setMarcas(marcasData?.content || []);
+      const productosData = await productoService.getAll();
       setProductos(productosData?.content || []);
     } catch {
       setError('Error al cargar productos');
@@ -179,14 +186,10 @@ export const ProductCatalog = () => {
         <div className="sidebar-sticky">
           <div className="sidebar-header">
             <h3>🔍 Filtros</h3>
-            {(selectedCategory || selectedMarca || searchQuery) && (
+            {(selectedCategory || selectedBrand || searchTerm) && (
               <button
                 className="clear-filters-btn"
-                onClick={() => {
-                  setSelectedCategory('');
-                  setSelectedMarca('');
-                  setSearchQuery('');
-                }}
+                onClick={() => dispatch(clearFilters())}
               >
                 Limpiar
               </button>
@@ -201,11 +204,11 @@ export const ProductCatalog = () => {
               id="search"
               type="text"
               placeholder="Buscar productos..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              value={searchTerm}
+              onChange={(e) => dispatch(setSearchTerm(e.target.value))}
               className="filter-input"
             />
-            {searchQuery && (
+            {searchTerm && (
               <div className="search-info">
                 {filteredProducts.length} resultado{filteredProducts.length !== 1 ? 's' : ''}
               </div>
@@ -219,7 +222,7 @@ export const ProductCatalog = () => {
             <select
               id="categoria"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
+              onChange={(e) => dispatch(setCategory(e.target.value))}
               className="filter-select"
             >
               <option value="">Todas</option>
@@ -238,8 +241,8 @@ export const ProductCatalog = () => {
             </label>
             <select
               id="marca"
-              value={selectedMarca}
-              onChange={(e) => setSelectedMarca(e.target.value)}
+              value={selectedBrand}
+              onChange={(e) => dispatch(setBrand(e.target.value))}
               className="filter-select"
             >
               <option value="">Todas</option>
@@ -259,7 +262,7 @@ export const ProductCatalog = () => {
           <h2>Catálogo de productos</h2>
           <p className="catalog-subtitle">
             {filteredProducts.length} {filteredProducts.length === 1 ? 'producto' : 'productos'} 
-            {searchQuery && ` encontrado${filteredProducts.length !== 1 ? 's' : ''} para "${searchQuery}"`}
+            {searchTerm && ` encontrado${filteredProducts.length !== 1 ? 's' : ''} para "${searchTerm}"`}
           </p>
         </div>
 
@@ -373,8 +376,8 @@ export const ProductCatalog = () => {
         {Array.isArray(filteredProducts) && filteredProducts.length === 0 && (
           <div className="no-products">
             <p>
-              {searchQuery 
-                ? `No se encontraron productos para "${searchQuery}"` 
+              {searchTerm 
+                ? `No se encontraron productos para "${searchTerm}"` 
                 : 'No hay productos disponibles.'}
             </p>
           </div>
