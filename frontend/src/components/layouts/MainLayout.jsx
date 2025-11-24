@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { Header } from '../Header';
 import { ShoppingCart } from '../ShoppingCart';
-import { fetchCart, addToCart, openCart, closeCart } from '../../store/slice/cartSlice';
+import { fetchCart, openCart, closeCart } from '../../store/slice/cartSlice';
+import { useAuth, useCart } from '../../hooks';
 
 export function MainLayout() {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
-  const { itemCount, isOpen } = useSelector((state) => state.cart);
+  const { user } = useAuth();
+  const { cartCount, isOpen, addProduct } = useCart();
 
   useEffect(() => {
     if (user) {
@@ -17,12 +18,7 @@ export function MainLayout() {
   }, [user, dispatch]);
 
   const handleAddToCart = async (product) => {
-    try {
-      await dispatch(addToCart({ productId: product.id, quantity: 1 })).unwrap();
-    } catch (error) {
-      console.error('Error agregando al carrito:', error);
-      alert('Error al agregar al carrito. Inténtalo de nuevo.');
-    }
+    await addProduct(product.id, 1);
   };
 
   const contextValue = {
@@ -33,7 +29,7 @@ export function MainLayout() {
     <div className="app">
       <Header 
         onCartClick={() => dispatch(openCart())} 
-        cartItemCount={itemCount} 
+        cartItemCount={cartCount} 
       />
       <main className="main-content">
         <Outlet context={contextValue} />

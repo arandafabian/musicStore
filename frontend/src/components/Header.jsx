@@ -1,19 +1,15 @@
-import { useDispatch, useSelector } from 'react-redux';
-import { signOut } from '../store/slice/authSlice';
-import { resetCart } from '../store/slice/cartSlice';
+import { useDispatch } from 'react-redux';
 import { togglePreviewMode } from '../store/slice/uiSlice';
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { ROLES } from '../constants';
-import { hasAnyRole } from '../utils';
+import { useAuth, useUI } from '../hooks';
 
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
-  const { isPreviewMode } = useSelector((state) => state.ui);
+  const { user, isAdmin, logout } = useAuth();
+  const { isPreviewMode } = useUI();
   const location = useLocation();
-  const isAdmin = hasAnyRole(user, ROLES.SOLO_ADMIN);
   const inAdmin = location.pathname.startsWith('/admin');
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const adminMenuRef = useRef(null);
@@ -33,11 +29,6 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [adminMenuOpen]);
-
-  const handleSignOut = async () => {
-    await dispatch(signOut());
-    dispatch(resetCart());
-  };
 
   const handleTogglePreview = () => {
     dispatch(togglePreviewMode());
@@ -119,7 +110,7 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
                 </button>
               )}
 
-              <button className="btn-logout" onClick={handleSignOut}>
+              <button className="btn-logout" onClick={logout}>
                 Cerrar Sesión
               </button>
             </>

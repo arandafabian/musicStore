@@ -1,9 +1,9 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useSelector } from 'react-redux';
 import { hasAnyRole } from '../utils';
+import { useAuth } from '../hooks';
 
 export function ProtectedRoute({ roles }) {
-  const { user } = useSelector((state) => state.auth);
+  const { user } = useAuth();
   
   if (!user) {
     return <Navigate to="/login" replace />;

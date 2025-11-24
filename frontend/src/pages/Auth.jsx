@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { signIn, signUp, clearError } from "../store/slice/authSlice";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks";
 
 export const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);
@@ -12,7 +13,7 @@ export const Auth = () => {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const dispatch = useDispatch();
-  const { loading, error: authError } = useSelector((state) => state.auth);
+  const { loading, error: authError } = useAuth();
   const navigate = useNavigate(); 
 
   const handleSubmit = async (e) => {

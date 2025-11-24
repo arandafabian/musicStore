@@ -1,100 +1,46 @@
-import { useState, useEffect, useCallback } from 'react';
-import PropTypes from 'prop-types';
-import { useDispatch, useSelector } from 'react-redux';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useDispatch } from 'react-redux';
 import { productoService } from '../services';
-import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils';
-import { addToCart, removeFromCart } from '../store/slice/cartSlice';
 import { 
-  fetchCategorias, 
-  fetchMarcas, 
   setCategory, 
   setBrand, 
   setSearchTerm, 
   clearFilters 
 } from '../store/slice/filtersSlice';
 import { Loader } from '../components/ui';
+import { 
+  useAuth, 
+  useCart, 
+  useProductImage, 
+  useProductDiscount, 
+  useDebounce, 
+  useFilters,
+  useUI
+} from '../hooks';
 
 export const ProductCatalog = () => {
-  const navigate = useNavigate();
   const dispatch = useDispatch();
-  const { items: carrito } = useSelector((state) => state.cart);
-  const { user } = useSelector((state) => state.auth);
-  const { isPreviewMode } = useSelector((state) => state.ui);
+  const { isAdmin } = useAuth();
+  const { isInCart, toggleProduct } = useCart();
   const { 
     categorias, 
     marcas, 
     selectedCategory, 
     selectedBrand, 
     searchTerm 
-  } = useSelector((state) => state.filters);
-
-  const valFromPrice = (p) =>
-    typeof p === 'number'
-      ? p
-      : p && typeof p === 'object' && p.parsedValue != null
-      ? Number(p.parsedValue)
-      : Number(p ?? 0);
-
-  const isProductInCart = (productoId) =>
-    Array.isArray(carrito) &&
-    carrito.some((item) => item.id === productoId || item.idProducto === productoId);
-
-  const getImageSrc = (imagen) => {
-    if (!imagen || typeof imagen !== 'string') return '/placeholder-product.png';
-    const trimmed = imagen.trim();
-    if (trimmed.startsWith('data:')) return trimmed;
-    if (trimmed.startsWith('http') || trimmed.startsWith('/')) return trimmed;
-
-    const base64Regex = /^[A-Za-z0-9+/=\s]+$/;
-    if (base64Regex.test(trimmed) && trimmed.length > 100) {
-      let mime = 'image/png';
-      if (trimmed.startsWith('/9j')) mime = 'image/jpeg';
-      else if (trimmed.startsWith('iVBOR')) mime = 'image/png';
-      return `data:${mime};base64,${trimmed}`;
-    }
-    try {
-      const decoded = decodeURIComponent(trimmed);
-      if (decoded.startsWith('data:')) return decoded;
-    } catch {}
-    return '/placeholder-product.png';
-  };
-
-  const getDiscountInfo = (producto) => {
-    const base = valFromPrice(producto?.precio);
-
-    if (producto?.precioFinal != null) {
-      const finalPrice = valFromPrice(producto.precioFinal);
-      const diff = base - finalPrice;
-      const percent = base > 0 ? Math.round((diff / base) * 100) : 0;
-      return {
-        hasDiscount: finalPrice < base,
-        finalPrice,
-        percentOff: percent > 0 ? percent : null,
-        label: percent > 0 ? `-${percent}%` : producto?.descuentoNombre || 'Oferta',
-        name: producto?.descuentoNombre || null,
-      };
-    }
-
-    return {
-      hasDiscount: false,
-      finalPrice: base,
-      percentOff: null,
-      label: null,
-      name: null,
-    };
-  };
+  } = useFilters();
 
   const [productos, setProductos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  
+  // Debounce para el search (evitar requests excesivos)
+  const debouncedSearch = useDebounce(searchTerm, 300);
 
   useEffect(() => {
-    // Cargar categorías y marcas desde Redux
-    dispatch(fetchCategorias());
-    dispatch(fetchMarcas());
     fetchInitialProducts();
-  }, [dispatch]);
+  }, []);
 
   const fetchProducts = useCallback(async () => {
     try {
@@ -116,21 +62,23 @@ export const ProductCatalog = () => {
     }
   }, [selectedCategory, selectedBrand]);
 
-  // Filtrado local por búsqueda
-  const filteredProducts = productos.filter((producto) => {
-    if (!searchTerm.trim()) return true;
+  // Filtrado local por búsqueda (con debounce)
+  const filteredProducts = useMemo(() => {
+    if (!debouncedSearch.trim()) return productos;
     
-    const query = searchTerm.toLowerCase();
-    const nombre = (producto.nombre || '').toLowerCase();
-    const descripcion = (producto.descripcion || '').toLowerCase();
-    const marca = (producto.marcaNombre || '').toLowerCase();
-    const categoria = (producto.categoriaNombre || '').toLowerCase();
-    
-    return nombre.includes(query) || 
-           descripcion.includes(query) || 
-           marca.includes(query) || 
-           categoria.includes(query);
-  });
+    const query = debouncedSearch.toLowerCase();
+    return productos.filter((producto) => {
+      const nombre = (producto.nombre || '').toLowerCase();
+      const descripcion = (producto.descripcion || '').toLowerCase();
+      const marca = (producto.marcaNombre || '').toLowerCase();
+      const categoria = (producto.categoriaNombre || '').toLowerCase();
+      
+      return nombre.includes(query) || 
+             descripcion.includes(query) || 
+             marca.includes(query) || 
+             categoria.includes(query);
+    });
+  }, [productos, debouncedSearch]);
 
   useEffect(() => {
     fetchProducts();
@@ -145,38 +93,6 @@ export const ProductCatalog = () => {
       setError('Error al cargar productos');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleCartAction = async (producto) => {
-    // Admins en modo normal no pueden comprar
-    if (user && user.roles?.includes('ADMIN') && !isPreviewMode) {
-      alert('Los administradores no pueden comprar productos. Activa el "Modo Vista de Cliente" desde el menú Admin para probar la experiencia de compra.');
-      return;
-    }
-
-    if (!user) {
-      const shouldLogin = window.confirm(
-        '¡Necesitas iniciar sesión para agregar productos al carrito!\n\n¿Quieres ir a la página de login?'
-      );
-      if (shouldLogin) navigate('/login');
-      return;
-    }
-    const productInCart = isProductInCart(producto.id);
-    try {
-      if (productInCart) {
-        const cartItem = carrito.find(
-          (item) => item.id === producto.id || item.idProducto === producto.id
-        );
-        const productIdToRemove = cartItem?.idProducto || producto.id;
-        await dispatch(removeFromCart(productIdToRemove)).unwrap();
-      } else {
-        await dispatch(addToCart({ productId: producto.id, quantity: 1 })).unwrap();
-      }
-    } catch (error) {
-      console.error('Error en acción de carrito:', error);
-      const action = productInCart ? 'quitar del' : 'agregar al';
-      alert(`Error al ${action} carrito. Inténtalo de nuevo.`);
     }
   };
 
@@ -275,117 +191,17 @@ export const ProductCatalog = () => {
         </div>
 
         <div className="products-grid">
-          {Array.isArray(filteredProducts) &&
-          filteredProducts.map((producto) => {
-            const d = getDiscountInfo(producto);
-            const base = valFromPrice(producto.precio);
-            const hasDisc = d.hasDiscount && d.finalPrice < base;
-
-            return (
-              <div key={producto.id} className="product-card">
-                <div className="product-image-container">
-                  <img
-                    src={getImageSrc(producto.imagenBase64)}
-                    alt={producto.nombre}
-                    className="product-image"
-                    onError={(e) => {
-                      e.target.src = '/placeholder-product.png';
-                    }}
-                  />
-                  {hasDisc && (
-                    <div className="discount-badge" title={d.name || ''}>
-                      {d.label || d.name || 'Oferta'}
-                    </div>
-                  )}
-                  {(!producto.stock || producto.stock === 0) && (
-                    <div className="out-of-stock-badge">Sin Stock</div>
-                  )}
-                </div>
-
-                <div className="product-content">
-                  <div className="product-header">
-                    <h3 className="product-title">{producto.nombre}</h3>
-
-                    <div className="product-price">
-                      {hasDisc ? (
-                        <>
-                          <span className="price-final">
-                            {formatPrice(d.finalPrice)}
-                          </span>
-                          <span className="price-original">
-                            {formatPrice(base)}
-                          </span>
-                        </>
-                      ) : (
-                        <span className="price-final">
-                          {formatPrice(base)}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <p className="product-description">{producto.descripcion}</p>
-
-                  <div className="product-details">
-                    <div className="product-meta">
-                      <span className="product-category">
-                        <span className="meta-label">📂</span>
-                        {producto.categoriaNombre || 'N/A'}
-                      </span>
-                      <span className="product-brand">
-                        <span className="meta-label">🏷️</span>
-                        {producto.marcaNombre || 'N/A'}
-                      </span>
-                    </div>
-
-                    <div className="product-stock">
-                      <span className="stock-indicator">
-                        {producto.stock > 0 ? '✅' : '❌'}
-                      </span>
-                      <span className="stock-text">
-                        {producto.stock > 0
-                          ? `${producto.stock} disponibles`
-                          : 'Agotado'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="product-actions">
-                    {user && user.roles?.includes('ADMIN') && !isPreviewMode ? (
-                      <div className="admin-notice">
-                        <span>👨‍💼 Admin: Activa "Vista de Cliente" para comprar</span>
-                      </div>
-                    ) : user ? (
-                      <button
-                        className={`btn-add-to-cart ${
-                          !producto.stock || producto.stock === 0
-                            ? 'disabled'
-                            : isProductInCart(producto.id)
-                            ? 'in-cart'
-                            : 'available'
-                        }`}
-                        onClick={() => handleCartAction(producto)}
-                        disabled={!producto.stock || producto.stock === 0}
-                      >
-                        {!producto.stock || producto.stock === 0
-                          ? '❌ Sin Stock'
-                          : isProductInCart(producto.id)
-                          ? '🗑️ Quitar del Carrito'
-                          : '🛒 Agregar al Carrito'}
-                      </button>
-                    ) : (
-                      <div className="login-prompt">
-                        <span>🔒 Inicia sesión para comprar</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {filteredProducts.map((producto) => (
+            <ProductCard 
+              key={producto.id} 
+              producto={producto}
+              isInCart={isInCart(producto.id)}
+              onToggleCart={() => toggleProduct(producto.id)}
+            />
+          ))}
         </div>
 
-        {Array.isArray(filteredProducts) && filteredProducts.length === 0 && (
+        {filteredProducts.length === 0 && (
           <div className="no-products">
             <p>
               {searchTerm 
@@ -399,4 +215,112 @@ export const ProductCatalog = () => {
   );
 };
 
-ProductCatalog.propTypes = {};
+// Componente separado para tarjeta de producto
+const ProductCard = ({ producto, isInCart, onToggleCart }) => {
+  const imageSrc = useProductImage(producto.imagenBase64);
+  const discount = useProductDiscount(producto);
+  const { isPreviewMode } = useUI();
+  const { isAdmin, isAuthenticated } = useAuth();
+
+  return (
+    <div className="product-card">
+      <div className="product-image-container">
+        <img
+          src={imageSrc}
+          alt={producto.nombre}
+          className="product-image"
+          onError={(e) => {
+            e.target.src = '/placeholder-product.png';
+          }}
+        />
+        {discount.hasDiscount && (
+          <div className="discount-badge" title={discount.name || ''}>
+            {discount.label}
+          </div>
+        )}
+        {(!producto.stock || producto.stock === 0) && (
+          <div className="out-of-stock-badge">Sin Stock</div>
+        )}
+      </div>
+
+      <div className="product-content">
+        <div className="product-header">
+          <h3 className="product-title">{producto.nombre}</h3>
+
+          <div className="product-price">
+            {discount.hasDiscount ? (
+              <>
+                <span className="price-final">
+                  {formatPrice(discount.finalPrice)}
+                </span>
+                <span className="price-original">
+                  {formatPrice(discount.basePrice)}
+                </span>
+              </>
+            ) : (
+              <span className="price-final">
+                {formatPrice(discount.basePrice)}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <p className="product-description">{producto.descripcion}</p>
+
+        <div className="product-details">
+          <div className="product-meta">
+            <span className="product-category">
+              <span className="meta-label">📂</span>
+              {producto.categoriaNombre || 'N/A'}
+            </span>
+            <span className="product-brand">
+              <span className="meta-label">🏷️</span>
+              {producto.marcaNombre || 'N/A'}
+            </span>
+          </div>
+
+          <div className="product-stock">
+            <span className="stock-indicator">
+              {producto.stock > 0 ? '✅' : '❌'}
+            </span>
+            <span className="stock-text">
+              {producto.stock > 0
+                ? `${producto.stock} disponibles`
+                : 'Agotado'}
+            </span>
+          </div>
+        </div>
+
+        <div className="product-actions">
+          {isAdmin && !isPreviewMode ? (
+            <div className="admin-notice">
+              <span>👨‍💼 Admin: Activa "Vista de Cliente" para comprar</span>
+            </div>
+          ) : isAuthenticated ? (
+            <button
+              className={`btn-add-to-cart ${
+                !producto.stock || producto.stock === 0
+                  ? 'disabled'
+                  : isInCart
+                  ? 'in-cart'
+                  : 'available'
+              }`}
+              onClick={onToggleCart}
+              disabled={!producto.stock || producto.stock === 0}
+            >
+              {!producto.stock || producto.stock === 0
+                ? '❌ Sin Stock'
+                : isInCart
+                ? '🗑️ Quitar del Carrito'
+                : '🛒 Agregar al Carrito'}
+            </button>
+          ) : (
+            <div className="login-prompt">
+              <span>🔒 Inicia sesión para comprar</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
