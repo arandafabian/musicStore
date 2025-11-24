@@ -158,13 +158,11 @@ export const ProductCatalog = () => {
     );
 
   return (
-    <div className="catalog-container">
-      <div className="catalog-header">
-        <h2>Catálogo de Instrumentos</h2>
-
-        <div className="filters-container">
-          <div className="filters-header">
-            <h3>🔍 Filtrar Productos</h3>
+    <div className="catalog-layout">
+      <aside className="catalog-sidebar">
+        <div className="sidebar-sticky">
+          <div className="sidebar-header">
+            <h3>🔍 Filtros</h3>
             {(selectedCategory || selectedMarca) && (
               <button
                 className="clear-filters-btn"
@@ -173,56 +171,62 @@ export const ProductCatalog = () => {
                   setSelectedMarca('');
                 }}
               >
-                🗑️ Limpiar filtros
+                Limpiar
               </button>
             )}
           </div>
 
-          <div className="filters-row">
-            <div className="filter-group">
-              <label htmlFor="categoria" className="filter-label">
-                📂 Categoría
-              </label>
-              <select
-                id="categoria"
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="filter-select"
-              >
-                <option value="">🔘 Todas las categorías</option>
-                {Array.isArray(categorias) &&
-                  categorias.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nombre}
-                    </option>
-                  ))}
-              </select>
-            </div>
+          <div className="filter-section">
+            <label htmlFor="categoria" className="filter-label">
+              📂 Categoría
+            </label>
+            <select
+              id="categoria"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="filter-select"
+            >
+              <option value="">Todas</option>
+              {Array.isArray(categorias) &&
+                categorias.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}
+                  </option>
+                ))}
+            </select>
+          </div>
 
-            <div className="filter-group">
-              <label htmlFor="marca" className="filter-label">
-                🏷️ Marca
-              </label>
-              <select
-                id="marca"
-                value={selectedMarca}
-                onChange={(e) => setSelectedMarca(e.target.value)}
-                className="filter-select"
-              >
-                <option value="">🔘 Todas las marcas</option>
-                {Array.isArray(marcas) &&
-                  marcas.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.nombre}
-                    </option>
-                  ))}
-              </select>
-            </div>
+          <div className="filter-section">
+            <label htmlFor="marca" className="filter-label">
+              🏷️ Marca
+            </label>
+            <select
+              id="marca"
+              value={selectedMarca}
+              onChange={(e) => setSelectedMarca(e.target.value)}
+              className="filter-select"
+            >
+              <option value="">Todas</option>
+              {Array.isArray(marcas) &&
+                marcas.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nombre}
+                  </option>
+                ))}
+            </select>
           </div>
         </div>
-      </div>
+      </aside>
 
-      <div className="products-grid">
+      <main className="catalog-main">
+        <div className="catalog-header">
+          <h2>Catálogo de Instrumentos</h2>
+          <p className="catalog-subtitle">
+            {productos.length} {productos.length === 1 ? 'producto' : 'productos'} disponibles
+          </p>
+        </div>
+
+        <div className="products-grid">
         {Array.isArray(productos) &&
           productos.map((producto) => {
             const d = getDiscountInfo(producto);
