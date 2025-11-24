@@ -1,5 +1,3 @@
-// Cliente HTTP simplificado con manejo de errores y autenticación
-
 import { storage } from './storage';
 import { isTokenExpired } from './jwt';
 

@@ -61,7 +61,7 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
                     className="dropdown-item"
                     onClick={() => setAdminMenuOpen(false)}
                   >
-                    📂 Catálogo
+                    📂 Filtros
                   </Link>
                   <Link 
                     to="/admin/productos" 

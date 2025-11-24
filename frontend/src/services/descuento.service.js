@@ -1,5 +1,3 @@
-// Servicio de descuentos
-
 import { httpClient } from '../utils/http-client';
 
 export const descuentoService = {

@@ -1,5 +1,3 @@
-// Servicio de marcas
-
 import { httpClient } from '../utils/http-client';
 
 export const marcaService = {

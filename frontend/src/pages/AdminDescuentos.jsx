@@ -37,7 +37,7 @@ export default function AdminDescuentos() {
     try {
       setLoading(true);
       const data = await descuentoService.getAll();
-      setItems(res || []);
+      setItems(data || []);
       setError('');
     } catch (e) {
       setError(e.message || 'Error al cargar descuentos');
@@ -108,8 +108,8 @@ export default function AdminDescuentos() {
         subtitle="Gestioná descuentos por producto, categoría o globales."
         actions={
           <>
-            <Link to="/admin/productos" className="btn btn-secondary btn-sm">Productos</Link>
-            <Link to="/admin/catalogo" className="btn btn-secondary btn-sm">Catálogo</Link>
+            <Link to="/admin/productos" className="btn btn-secondary btn-sm">Ir a Productos</Link>
+            <Link to="/admin/catalogo" className="btn btn-secondary btn-sm">Ir a Filtros</Link>
           </>
         }
       />

@@ -1,5 +1,3 @@
-// Servicio de autenticación
-
 import { httpClient } from '../utils/http-client';
 import { storage } from '../utils/storage';
 import { API_ENDPOINTS } from '../constants';

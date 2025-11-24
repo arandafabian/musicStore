@@ -1,5 +1,3 @@
-// Utilidades de formateo
-
 /**
  * Formatea un número como precio en pesos argentinos (USD)
  * @param {number} price - Precio a formatear

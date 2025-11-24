@@ -256,7 +256,7 @@ export const ProductCatalog = () => {
 
       <main className="catalog-main">
         <div className="catalog-header">
-          <h2>Catálogo de Instrumentos</h2>
+          <h2>Catálogo de productos</h2>
           <p className="catalog-subtitle">
             {filteredProducts.length} {filteredProducts.length === 1 ? 'producto' : 'productos'} 
             {searchQuery && ` encontrado${filteredProducts.length !== 1 ? 's' : ''} para "${searchQuery}"`}
