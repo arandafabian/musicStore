@@ -1,111 +1,162 @@
 @use '../variables' as *;
 @use '../mixins' as *;
 
+// Layout con sidebar
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
 
-.catalog-container {
-    @include card(2rem);
+  @include respond($to: $bp-md) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1rem;
+  }
 }
 
+// Sidebar de filtros
+.catalog-sidebar {
+  @include respond($from: $bp-md) {
+    position: relative;
+  }
 
-.catalog-header {
-    margin-bottom: 2rem;
-
-    h2 {
-        margin: 0 0 1rem 0;
-        color: $indigo-900;
-    }
-}
-
-
-.filters-container {
-    background: linear-gradient(135deg, $gray-50 0%, $gray-100 100%);
-    border-radius: $radius-12;
+  .sidebar-sticky {
+    position: sticky;
+    top: 90px;
+    background: white;
+    border-radius: $radius-8;
     padding: 1.5rem;
-    margin-bottom: 2rem;
-    border: 1px solid $gray-200;
+    box-shadow: $shadow-md;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
 
-
-    .filters-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 1.5rem;
-
-        h3 {
-            margin: 0;
-            color: $gray-700;
-            font-size: 1.2rem;
-            font-weight: 600;
-        }
+    @include respond($to: $bp-md) {
+      position: static;
+      max-height: none;
+      padding: 1rem;
     }
+  }
 
+  .sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid $gray-200;
+
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: $gray-900;
+      margin: 0;
+    }
 
     .clear-filters-btn {
-        @include button-base;
-        background: $red-500;
-        color: white;
-        border-radius: 8px;
-        font-size: .9rem;
-        font-weight: 500;
-        transition: all .2s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: .5rem;
+      padding: .4rem .8rem;
+      font-size: .85rem;
+      background: $red-50;
+      color: $red-600;
+      border: 1px solid $red-200;
+      border-radius: $radius-4;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all .2s ease;
 
-        &:hover {
-            background: $red-600;
-            transform: translateY(-1px);
-        }
+      &:hover {
+        background: $red-100;
+        border-color: $red-300;
+      }
+    }
+  }
+
+  .filter-section {
+    margin-bottom: 1.5rem;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  .filter-label {
+    display: block;
+    font-weight: 600;
+    color: $gray-700;
+    margin-bottom: .5rem;
+    font-size: .95rem;
+  }
+
+  .filter-input,
+  .filter-select {
+    width: 100%;
+    padding: .75rem;
+    border: 2px solid $gray-300;
+    border-radius: $radius-6;
+    font-size: .95rem;
+    background: white;
+    transition: all .2s ease;
+
+    &:hover {
+      border-color: $indigo-400;
     }
 
-
-    .filters-row {
-        display: flex;
-        gap: 2rem;
-        flex-wrap: wrap;
+    &:focus {
+      outline: none;
+      border-color: $indigo-600;
+      box-shadow: 0 0 0 3px rgba($indigo-600, .1);
     }
+  }
 
+  .filter-input {
+    font-family: inherit;
 
-    .filter-group {
-        display: flex;
-        flex-direction: column;
-        gap: .75rem;
-        min-width: 220px;
-        flex: 1;
+    &::placeholder {
+      color: $gray-400;
     }
+  }
 
+  .filter-select {
+    cursor: pointer;
+  }
 
-    .filter-label {
-        font-weight: 600;
-        color: $gray-700;
-        font-size: 1rem;
-        display: flex;
-        align-items: center;
-        gap: .5rem;
-    }
-
-
-    .filter-select {
-        padding: .75rem;
-        border: 2px solid $gray-200;
-        border-radius: 8px;
-        font-size: .95rem;
-        background: white;
-        cursor: pointer;
-        transition: all .3s ease;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
-
-        &:focus {
-            border-color: $blue-500;
-            @include focus-ring($ring-blue);
-        }
-
-        &:hover {
-            border-color: $gray-400;
-        }
-    }
+  .search-info {
+    margin-top: .5rem;
+    font-size: .85rem;
+    color: $indigo-600;
+    font-weight: 600;
+  }
 }
 
+// Main content area
+.catalog-main {
+  min-width: 0;
+}
+
+.catalog-header {
+  margin-bottom: 2rem;
+
+  h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: $gray-900;
+    margin: 0 0 .5rem 0;
+
+    @include respond($to: $bp-md) {
+      font-size: 1.5rem;
+    }
+  }
+
+  .catalog-subtitle {
+    color: $gray-600;
+    font-size: 1rem;
+    margin: 0;
+  }
+}
+
+// Productos grid
 .products-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

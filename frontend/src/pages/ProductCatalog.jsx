@@ -75,6 +75,7 @@ export const ProductCatalog = () => {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedMarca, setSelectedMarca] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -100,6 +101,22 @@ export const ProductCatalog = () => {
       else setError(`❌ Error: ${error.message}`);
     }
   }, [selectedCategory, selectedMarca]);
+
+  // Filtrado local por búsqueda
+  const filteredProducts = productos.filter((producto) => {
+    if (!searchQuery.trim()) return true;
+    
+    const query = searchQuery.toLowerCase();
+    const nombre = (producto.nombre || '').toLowerCase();
+    const descripcion = (producto.descripcion || '').toLowerCase();
+    const marca = (producto.marcaNombre || '').toLowerCase();
+    const categoria = (producto.categoriaNombre || '').toLowerCase();
+    
+    return nombre.includes(query) || 
+           descripcion.includes(query) || 
+           marca.includes(query) || 
+           categoria.includes(query);
+  });
 
   useEffect(() => {
     fetchProducts();
@@ -163,16 +180,36 @@ export const ProductCatalog = () => {
         <div className="sidebar-sticky">
           <div className="sidebar-header">
             <h3>🔍 Filtros</h3>
-            {(selectedCategory || selectedMarca) && (
+            {(selectedCategory || selectedMarca || searchQuery) && (
               <button
                 className="clear-filters-btn"
                 onClick={() => {
                   setSelectedCategory('');
                   setSelectedMarca('');
+                  setSearchQuery('');
                 }}
               >
                 Limpiar
               </button>
+            )}
+          </div>
+
+          <div className="filter-section">
+            <label htmlFor="search" className="filter-label">
+              🔎 Buscar
+            </label>
+            <input
+              id="search"
+              type="text"
+              placeholder="Buscar productos..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="filter-input"
+            />
+            {searchQuery && (
+              <div className="search-info">
+                {filteredProducts.length} resultado{filteredProducts.length !== 1 ? 's' : ''}
+              </div>
             )}
           </div>
 
@@ -222,13 +259,14 @@ export const ProductCatalog = () => {
         <div className="catalog-header">
           <h2>Catálogo de Instrumentos</h2>
           <p className="catalog-subtitle">
-            {productos.length} {productos.length === 1 ? 'producto' : 'productos'} disponibles
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'producto' : 'productos'} 
+            {searchQuery && ` encontrado${filteredProducts.length !== 1 ? 's' : ''} para "${searchQuery}"`}
           </p>
         </div>
 
         <div className="products-grid">
-        {Array.isArray(productos) &&
-          productos.map((producto) => {
+          {Array.isArray(filteredProducts) &&
+          filteredProducts.map((producto) => {
             const d = getDiscountInfo(producto);
             const base = valFromPrice(producto.precio);
             const hasDisc = d.hasDiscount && d.finalPrice < base;
@@ -331,13 +369,18 @@ export const ProductCatalog = () => {
               </div>
             );
           })}
-      </div>
-
-      {Array.isArray(productos) && productos.length === 0 && (
-        <div className="no-products">
-          <p>No hay productos disponibles.</p>
         </div>
-      )}
+
+        {Array.isArray(filteredProducts) && filteredProducts.length === 0 && (
+          <div className="no-products">
+            <p>
+              {searchQuery 
+                ? `No se encontraron productos para "${searchQuery}"` 
+                : 'No hay productos disponibles.'}
+            </p>
+          </div>
+        )}
+      </main>
     </div>
   );
 };
