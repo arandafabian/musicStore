@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { carritoService, pedidoService, usuarioService } from '../services';
+import { useSelector } from 'react-redux';
+import { pedidoService, usuarioService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
 import { formatPrice } from '../utils';
 
@@ -249,8 +250,8 @@ function PaymentModal({ open, onClose, onSuccess }) {
 export default function Checkout() {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const { items: cartItems, total: cartTotal } = useSelector((state) => state.cart);
 
-    const [items, setItems] = useState([]);
     const [direcciones, setDirecciones] = useState([]);
     const [metodos, setMetodos] = useState([]);
     const [idDireccionEnvio, setIdDireccionEnvio] = useState('');
@@ -262,15 +263,13 @@ export default function Checkout() {
     const [showAddress, setShowAddress] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
 
-    const total = items.reduce((s, it) => s + parseFloat(it.subtotal || 0), 0);
+    const items = cartItems;
+    const total = cartTotal;
 
     useEffect(() => {
         (async () => {
             try {
                 setLoading(true);
-                const carrito = await carritoService.get();
-                const list = Array.isArray(carrito) ? carrito : carrito?.items || [];
-                setItems(list);
 
                 const [dirs, pays] = await Promise.all([
                     usuarioService.getDireccionesEnvio(),
@@ -282,7 +281,7 @@ export default function Checkout() {
                 if (Array.isArray(dirs) && dirs.length > 0) setIdDireccionEnvio(String(dirs[0].id));
                 if (Array.isArray(pays) && pays.length > 0) setIdMetodoPago(String(pays[0].id));
 
-                if (!list.length) setError('Tu carrito está vacío.');
+                if (!items.length) setError('Tu carrito está vacío.');
             } catch (e) {
                 console.error(e);
                 setError('No se pudo cargar la información para el checkout.');
@@ -290,7 +289,7 @@ export default function Checkout() {
                 setLoading(false);
             }
         })();
-    }, []);
+    }, [items]);
 
     const onSubmit = async (e) => {
         e.preventDefault();

@@ -16,7 +16,7 @@ export const fetchCart = createAsyncThunk(
   'cart/fetchCart',
   async (_, { rejectWithValue }) => {
     try {
-      const data = await carritoService.get();
+      const carritoData = await carritoService.get();
       const items = Array.isArray(carritoData) 
         ? carritoData 
         : (carritoData?.items || []);
@@ -33,7 +33,7 @@ export const fetchCart = createAsyncThunk(
 
 export const addToCart = createAsyncThunk(
   'cart/addToCart',
-  async ({ productId, quantity }, { rejectWithValue }) => {
+  async ({ productId, quantity }, { dispatch, rejectWithValue }) => {
     try {
       await carritoService.addItem(productId, quantity);
       await dispatch(fetchCart());
@@ -67,7 +67,7 @@ export const updateCartItemQuantity = createAsyncThunk(
 
 export const removeFromCart = createAsyncThunk(
   'cart/removeFromCart',
-  async (productId, { rejectWithValue }) => {
+  async (productId, { dispatch, rejectWithValue }) => {
     try {
       await carritoService.removeItem(productId);
       await dispatch(fetchCart());

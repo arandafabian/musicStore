@@ -1,15 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { productoService, categoriaService, marcaService, carritoService } from '../services';
+import { useDispatch, useSelector } from 'react-redux';
+import { productoService, categoriaService, marcaService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils';
+import { addToCart, removeFromCart } from '../store/slice/cartSlice';
 
-export const ProductCatalog = ({ onAddToCart }) => {
+export const ProductCatalog = () => {
   const navigate = useNavigate();
-  const outletContext = useOutletContext() || {};
-  const addToCartFunction = onAddToCart || outletContext?.onAddToCart;
-  const carrito = outletContext?.carrito || [];
+  const dispatch = useDispatch();
+  const { items: carrito } = useSelector((state) => state.cart);
   const { user } = useAuth();
 
   const valFromPrice = (p) =>
@@ -137,13 +138,12 @@ export const ProductCatalog = ({ onAddToCart }) => {
           (item) => item.id === producto.id || item.idProducto === producto.id
         );
         const productIdToRemove = cartItem?.idProducto || producto.id;
-        await carritoService.removeItem(productIdToRemove);
+        await dispatch(removeFromCart(productIdToRemove)).unwrap();
       } else {
-        if (addToCartFunction) await addToCartFunction(producto);
-        else await carritoService.addItem(producto.id, 1);
+        await dispatch(addToCart({ productId: producto.id, quantity: 1 })).unwrap();
       }
-      if (outletContext?.updateCartCount) await outletContext.updateCartCount();
-    } catch {
+    } catch (error) {
+      console.error('Error en acción de carrito:', error);
       const action = productInCart ? 'quitar del' : 'agregar al';
       alert(`Error al ${action} carrito. Inténtalo de nuevo.`);
     }
@@ -338,6 +338,4 @@ export const ProductCatalog = ({ onAddToCart }) => {
   );
 };
 
-ProductCatalog.propTypes = {
-  onAddToCart: PropTypes.func,
-};
+ProductCatalog.propTypes = {};

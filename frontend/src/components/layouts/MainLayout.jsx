@@ -1,46 +1,25 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../../contexts/AuthContext';
 import { Header } from '../Header';
 import { ShoppingCart } from '../ShoppingCart';
-import { carritoService } from '../../services';
+import { fetchCart, addToCart, openCart, closeCart } from '../../store/slice/cartSlice';
 
 export function MainLayout() {
   const { user } = useAuth();
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartItemCount, setCartItemCount] = useState(0);
-  const [cartUpdated, setCartUpdated] = useState(0);
-  const [carrito, setCarrito] = useState([]);
-
-  const updateCartCount = useCallback(async () => {
-    if (!user) {
-      setCartItemCount(0);
-      setCarrito([]);
-      return;
-    }
-
-    try {
-      const carritoData = await carritoService.get();
-      const items = carritoData?.items || [];
-      const total = items.reduce((sum, item) => sum + (item.cantidad || 0), 0);
-      setCartItemCount(total);
-      setCarrito(items);
-    } catch (error) {
-      console.error('Error actualizando carrito:', error);
-      setCartItemCount(0);
-      setCarrito([]);
-    }
-  }, [user]);
+  const dispatch = useDispatch();
+  const { itemCount, isOpen } = useSelector((state) => state.cart);
 
   useEffect(() => {
-    updateCartCount();
-  }, [updateCartCount]);
+    if (user) {
+      dispatch(fetchCart());
+    }
+  }, [user, dispatch]);
 
   const handleAddToCart = async (product) => {
     try {
-      await carritoService.addItem(product.id, 1);
-      setCartUpdated((prev) => prev + 1);
-      await updateCartCount();
+      await dispatch(addToCart({ productId: product.id, quantity: 1 })).unwrap();
     } catch (error) {
       console.error('Error agregando al carrito:', error);
       alert('Error al agregar al carrito. Inténtalo de nuevo.');
@@ -49,21 +28,20 @@ export function MainLayout() {
 
   const contextValue = {
     onAddToCart: handleAddToCart,
-    carrito,
-    updateCartCount,
   };
 
   return (
     <div className="app">
-      <Header onCartClick={() => setIsCartOpen(true)} cartItemCount={cartItemCount} />
+      <Header 
+        onCartClick={() => dispatch(openCart())} 
+        cartItemCount={itemCount} 
+      />
       <main className="main-content">
         <Outlet context={contextValue} />
       </main>
       <ShoppingCart
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        cartUpdated={cartUpdated}
-        onCartUpdate={updateCartCount}
+        isOpen={isOpen}
+        onClose={() => dispatch(closeCart())}
       />
     </div>
   );
