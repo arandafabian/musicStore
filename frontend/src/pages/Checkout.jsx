@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { pedidoService, usuarioService } from '../services';
-import { useAuth } from '../contexts/AuthContext';
 import { formatPrice } from '../utils';
 
 function AddressModal({ open, onClose, onSuccess }) {
@@ -248,7 +247,7 @@ function PaymentModal({ open, onClose, onSuccess }) {
 }
 
 export default function Checkout() {
-    const { user } = useAuth();
+    const { user } = useSelector((state) => state.auth);
     const navigate = useNavigate();
     const { items: cartItems, total: cartTotal } = useSelector((state) => state.cart);
 

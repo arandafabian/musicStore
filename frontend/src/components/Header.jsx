@@ -1,4 +1,6 @@
-import { useAuth } from '../contexts/AuthContext';
+import { useDispatch, useSelector } from 'react-redux';
+import { signOut } from '../store/slice/authSlice';
+import { resetCart } from '../store/slice/cartSlice';
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
@@ -6,7 +8,8 @@ import { ROLES } from '../constants';
 import { hasAnyRole } from '../utils';
 
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
-  const { user, signOut } = useAuth();
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.auth);
   const location = useLocation();
   const isAdmin = hasAnyRole(user, ROLES.SOLO_ADMIN);
   const inAdmin = location.pathname.startsWith('/admin');
@@ -30,7 +33,8 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   }, [adminMenuOpen]);
 
   const handleSignOut = async () => {
-    await signOut();
+    await dispatch(signOut());
+    dispatch(resetCart());
   };
 
   return (

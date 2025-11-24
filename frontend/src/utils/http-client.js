@@ -30,8 +30,8 @@ class HttpClient {
       if (isTokenExpired(token)) {
         console.warn('Token expirado, removiendo del storage');
         storage.removeToken();
-        // Opcional: Redirigir al login o dispatch logout
-        window.dispatchEvent(new CustomEvent('token-expired'));
+        // Disparar evento para que Redux maneje el logout
+        window.dispatchEvent(new CustomEvent('auth:token-expired'));
       } else {
         headers['Authorization'] = `Bearer ${token}`;
       }

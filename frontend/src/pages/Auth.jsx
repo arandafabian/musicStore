@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useAuth } from "../contexts/AuthContext";
+import { useDispatch, useSelector } from "react-redux";
+import { signIn, signUp, clearError } from "../store/slice/authSlice";
 import { useNavigate } from "react-router-dom"; 
 
 export const Auth = () => {
@@ -10,53 +11,37 @@ export const Auth = () => {
   const [apellido, setApellido] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-  const [loading, setLoading] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const dispatch = useDispatch();
+  const { loading, error: authError } = useSelector((state) => state.auth);
   const navigate = useNavigate(); 
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setSuccess("");
-    setLoading(true);
+    dispatch(clearError());
 
     try {
-      const { error, data } = isLogin
-        ? await signIn(email, password)
-        : await signUp(nombre, apellido, email, password);
+      const result = isLogin
+        ? await dispatch(signIn({ email, password })).unwrap()
+        : await dispatch(signUp({ nombre, apellido, email, password })).unwrap();
 
-      if (error) {
-        setError(error.message);
-      } else if (!isLogin) {
-        console.log("🎉 Registro exitoso! Data recibida:", data);
-
-        if (data?.token || data?.user) {
+      if (result) {
+        if (!isLogin) {
+          console.log("🎉 Registro exitoso! Data recibida:", result);
           setSuccess("¡Registro exitoso! Entrando a la aplicación...");
-
           setEmail("");
           setPassword("");
           setNombre("");
           setApellido("");
         } else {
-
-          setSuccess("¡Registro exitoso! Ahora puedes iniciar sesión.");
-          setTimeout(() => {
-            setIsLogin(true);
-            setSuccess("");
-          }, 2000);
+          console.log("✅ Login exitoso");
+          navigate('/catalogo');
         }
-      } else {
-
-        console.log("✅ Login exitoso");
-
-
-        navigate('/catalogo');
       }
     } catch (err) {
       console.error(err);
-      setError("Ocurrió un error. Por favor intenta de nuevo.");
-    } finally {
-      setLoading(false);
+      setError(err || "Ocurrió un error. Por favor intenta de nuevo.");
     }
   };
 

@@ -1,5 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { checkAuth, signOut } from './store/slice/authSlice';
+import { resetCart } from './store/slice/cartSlice';
 import { PublicLayout } from './components/layouts/PublicLayout';
 import { MainLayout } from './components/layouts/MainLayout';
 import { AdminLayout } from './components/layouts/AdminLayout';
@@ -8,6 +11,7 @@ import { ROLES, ROUTES } from './constants';
 import { Auth } from './pages/Auth';
 import { Home } from './pages/Home';
 import { ProductCatalog } from './pages/ProductCatalog';
+import { NotFound } from './pages/NotFound';
 import Checkout from './pages/Checkout';
 import PedidoConfirmacion from './pages/PedidoConfirmacion';
 import AdminCatalogo from './pages/AdminCatalogo';
@@ -19,7 +23,31 @@ import AdminDescuentos from './pages/AdminDescuentos';
 import './styles/main.scss';
 
 function AppContent() {
-  const { loading, user } = useAuth();
+  const dispatch = useDispatch();
+  const { user, loading } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    // Verificar autenticación solo una vez al montar
+    dispatch(checkAuth());
+
+    // Escuchar evento de token expirado
+    const handleTokenExpired = () => {
+      console.warn('Token expirado detectado por http-client');
+      // Hacer logout en Redux y limpiar carrito
+      dispatch(signOut());
+      dispatch(resetCart());
+      // Redirigir al login si no está en página pública
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/' && window.location.pathname !== '/catalogo') {
+        window.location.href = '/login';
+      }
+    };
+
+    window.addEventListener('auth:token-expired', handleTokenExpired);
+
+    return () => {
+      window.removeEventListener('auth:token-expired', handleTokenExpired);
+    };
+  }, [dispatch]);
 
   if (loading) {
     return (
@@ -60,18 +88,14 @@ function AppContent() {
       {/* Ruta de autenticación */}
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Auth />} />
 
-      {/* Redirección para rutas no encontradas */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Página 404 para rutas no encontradas */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
 
 function App() {
-  return (
-    <AuthProvider>
-      <AppContent />
-    </AuthProvider>
-  );
+  return <AppContent />;
 }
 
 export default App;

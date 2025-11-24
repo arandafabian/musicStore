@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { productoService, categoriaService, marcaService } from '../services';
-import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils';
 import { addToCart, removeFromCart } from '../store/slice/cartSlice';
@@ -11,7 +10,7 @@ export const ProductCatalog = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { items: carrito } = useSelector((state) => state.cart);
-  const { user } = useAuth();
+  const { user } = useSelector((state) => state.auth);
 
   const valFromPrice = (p) =>
     typeof p === 'number'

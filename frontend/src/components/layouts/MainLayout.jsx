@@ -1,14 +1,13 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { useAuth } from '../../contexts/AuthContext';
 import { Header } from '../Header';
 import { ShoppingCart } from '../ShoppingCart';
 import { fetchCart, addToCart, openCart, closeCart } from '../../store/slice/cartSlice';
 
 export function MainLayout() {
-  const { user } = useAuth();
   const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.auth);
   const { itemCount, isOpen } = useSelector((state) => state.cart);
 
   useEffect(() => {
