@@ -272,8 +272,8 @@ export default function Checkout() {
                 setLoading(true);
 
                 const [dirs, pays] = await Promise.all([
-                    usuarioService.getDireccionesEnvio(),
-                    usuarioService.getMetodosPago(),
+                    usuarioService.direcciones.getAll(),
+                    usuarioService.MetodosDePago.getAll(),
                 ]);
                 setDirecciones(Array.isArray(dirs) ? dirs : []);
                 setMetodos(Array.isArray(pays) ? pays : []);
