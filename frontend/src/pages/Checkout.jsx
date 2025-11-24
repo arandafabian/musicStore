@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { apiService } from '../lib/api';
+import { useSelector } from 'react-redux';
+import { pedidoService, usuarioService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
+import { formatPrice } from '../utils';
 
 function AddressModal({ open, onClose, onSuccess }) {
     const [form, setForm] = useState({
@@ -21,7 +23,7 @@ function AddressModal({ open, onClose, onSuccess }) {
         e.preventDefault();
         try {
             setSaving(true);
-            const created = await apiService.agregarDireccionEnvio({
+            const created = await usuarioService.agregarDireccionEnvio({
                 calle: form.calle.trim(),
                 numero: form.numero.trim(),
                 ciudad: form.ciudad.trim(),
@@ -110,7 +112,7 @@ function PaymentModal({ open, onClose, onSuccess }) {
                     cvv: card.cvv
                 };
             }
-            const created = await apiService.agregarMetodoPago(payload);
+            const created = await usuarioService.agregarMetodoPago(payload);
             onSuccess(created);
             onClose();
         } catch (err) {
@@ -248,8 +250,8 @@ function PaymentModal({ open, onClose, onSuccess }) {
 export default function Checkout() {
     const { user } = useAuth();
     const navigate = useNavigate();
+    const { items: cartItems, total: cartTotal } = useSelector((state) => state.cart);
 
-    const [items, setItems] = useState([]);
     const [direcciones, setDirecciones] = useState([]);
     const [metodos, setMetodos] = useState([]);
     const [idDireccionEnvio, setIdDireccionEnvio] = useState('');
@@ -261,27 +263,17 @@ export default function Checkout() {
     const [showAddress, setShowAddress] = useState(false);
     const [showPayment, setShowPayment] = useState(false);
 
-    const formatPrice = (price) =>
-        new Intl.NumberFormat('es-AR', {
-            style: 'currency',
-            currency: 'USD',
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-        }).format(Number(price || 0));
-
-    const total = items.reduce((s, it) => s + parseFloat(it.subtotal || 0), 0);
+    const items = cartItems;
+    const total = cartTotal;
 
     useEffect(() => {
         (async () => {
             try {
                 setLoading(true);
-                const carrito = await apiService.getCarrito();
-                const list = Array.isArray(carrito) ? carrito : carrito?.items || [];
-                setItems(list);
 
                 const [dirs, pays] = await Promise.all([
-                    apiService.getDireccionesEnvio(),
-                    apiService.getMetodosPago(),
+                    usuarioService.getDireccionesEnvio(),
+                    usuarioService.getMetodosPago(),
                 ]);
                 setDirecciones(Array.isArray(dirs) ? dirs : []);
                 setMetodos(Array.isArray(pays) ? pays : []);
@@ -289,7 +281,7 @@ export default function Checkout() {
                 if (Array.isArray(dirs) && dirs.length > 0) setIdDireccionEnvio(String(dirs[0].id));
                 if (Array.isArray(pays) && pays.length > 0) setIdMetodoPago(String(pays[0].id));
 
-                if (!list.length) setError('Tu carrito está vacío.');
+                if (!items.length) setError('Tu carrito está vacío.');
             } catch (e) {
                 console.error(e);
                 setError('No se pudo cargar la información para el checkout.');
@@ -297,7 +289,7 @@ export default function Checkout() {
                 setLoading(false);
             }
         })();
-    }, []);
+    }, [items]);
 
     const onSubmit = async (e) => {
         e.preventDefault();
@@ -313,7 +305,7 @@ export default function Checkout() {
                 idDireccionEnvio: Number(idDireccionEnvio),
                 idMetodoPago: Number(idMetodoPago),
             };
-            const pedido = await apiService.crearPedido(payload);
+            const pedido = await pedidoService.create(payload);
             navigate(`/pedido/${pedido?.id ?? 'ok'}`, { state: { pedido } });
         } catch (e) {
             console.error(e);

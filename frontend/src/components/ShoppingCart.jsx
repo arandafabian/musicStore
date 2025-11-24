@@ -1,91 +1,43 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { apiService } from '../lib/api';
+import { useDispatch, useSelector } from 'react-redux';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { formatPrice } from '../utils';
+import { 
+  fetchCart, 
+  updateCartItemQuantity, 
+  removeFromCart 
+} from '../store/slice/cartSlice';
 
-export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => {
-  const [cartItems, setCartItems] = useState([]);
-  const [loading, setLoading] = useState(false);
+export const ShoppingCart = ({ isOpen, onClose }) => {
+  const dispatch = useDispatch();
+  const { items: cartItems, loading, total } = useSelector((state) => state.cart);
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const formatPrice = (price) =>
-    new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(price || 0));
-
   useEffect(() => {
     if (user && isOpen) {
-      fetchCartItems();
+      dispatch(fetchCart());
     }
-  }, [user, isOpen, cartUpdated]);
-
-  const fetchCartItems = async () => {
-    setLoading(true);
-    try {
-      const carritoData = await apiService.getCarrito();
-      const newItems = Array.isArray(carritoData) ? carritoData : (carritoData?.items || []);
-      setCartItems((prevItems) => {
-        if (prevItems.length === 0) return newItems;
-        const existingOrderMap = new Map();
-        prevItems.forEach((item, index) => existingOrderMap.set(item.idProducto, index));
-        const sortedNewItems = [...newItems].sort((a, b) => {
-          const orderA = existingOrderMap.get(a.idProducto) ?? 999999;
-          const orderB = existingOrderMap.get(b.idProducto) ?? 999999;
-          return orderA - orderB;
-        });
-        return sortedNewItems;
-      });
-    } catch {
-      setCartItems([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }, [user, isOpen, dispatch]);
 
   const updateQuantity = async (productoId, newQuantity) => {
-    if (newQuantity < 1) {
-      await removeItem(productoId);
-      return;
-    }
     try {
-      setCartItems((prev) =>
-        prev.map((it) =>
-          it.idProducto === productoId
-            ? {
-                ...it,
-                cantidad: newQuantity,
-                subtotal: (parseFloat(it.precioUnitario || it.precio || 0) * newQuantity).toFixed(2),
-              }
-            : it
-        )
-      );
-      await apiService.eliminarDelCarrito(productoId);
-      await apiService.agregarAlCarrito(productoId, newQuantity);
-      if (onCartUpdate) await onCartUpdate();
-    } catch (e) {
-      console.error(e);
-      await fetchCartItems();
+      await dispatch(updateCartItemQuantity({ productId: productoId, newQuantity })).unwrap();
+    } catch (error) {
+      console.error('Error actualizando cantidad:', error);
       alert('Error al actualizar cantidad. Inténtalo de nuevo.');
     }
   };
 
   const removeItem = async (productoId) => {
     try {
-      setCartItems((prev) => prev.filter((it) => it.idProducto !== productoId));
-      await apiService.eliminarDelCarrito(productoId);
-      if (onCartUpdate) await onCartUpdate();
-    } catch (e) {
-      console.error(e);
-      await fetchCartItems();
+      await dispatch(removeFromCart(productoId)).unwrap();
+    } catch (error) {
+      console.error('Error eliminando producto:', error);
     }
   };
-
-  const total = cartItems.reduce((sum, it) => sum + parseFloat(it.subtotal || 0), 0);
 
   if (!isOpen) return null;
 
@@ -179,6 +131,4 @@ export const ShoppingCart = ({ isOpen, onClose, cartUpdated, onCartUpdate }) => 
 ShoppingCart.propTypes = {
   isOpen: PropTypes.bool.isRequired,
   onClose: PropTypes.func.isRequired,
-  cartUpdated: PropTypes.number,
-  onCartUpdate: PropTypes.func,
 };

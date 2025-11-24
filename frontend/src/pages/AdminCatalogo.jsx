@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { apiService } from '../lib/api';
+import { categoriaService, marcaService } from '../services';
 import CategoryForm from '../components/admin/CategoryForm';
 import BrandForm from '../components/admin/BrandForm';
 import CategoryTable from '../components/admin/CategoryTable';
@@ -18,8 +18,8 @@ export default function AdminCatalogo() {
     try {
       setLoading(true);
       const [c, m] = await Promise.all([
-        apiService.getCategorias(),
-        apiService.getMarcas()
+        categoriaService.getAll(),
+        marcaService.getAll()
       ]);
       setCategorias(c?.content || c || []);
       setMarcas(m?.content || m || []);
@@ -34,28 +34,28 @@ export default function AdminCatalogo() {
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
   const onSaveCategoria = async (payload, id) => {
-    if (id) await apiService.actualizarCategoria(id, payload);
-    else await apiService.crearCategoria(payload);
+    if (id) await categoriaService.update(id, payload);
+    else await categoriaService.create(payload);
     setEditingCategoria(null);
     await fetchAll();
   };
 
   const onSaveMarca = async (payload, id) => {
-    if (id) await apiService.actualizarMarca(id, payload);
-    else await apiService.crearMarca(payload);
+    if (id) await marcaService.update(id, payload);
+    else await marcaService.create(payload);
     setEditingMarca(null);
     await fetchAll();
   };
 
-  const onDeleteCategoria = async (cat) => {
-    if (!confirm(`¿Eliminar categoría "${cat.nombre}"?`)) return;
-    await apiService.eliminarCategoria(cat.id);
+  const onDeleteCategoria = async (c) => {
+    if (!confirm(`¿Eliminar categoría "${c.nombre}"?`)) return;
+    await categoriaService.delete(c.id);
     await fetchAll();
   };
 
   const onDeleteMarca = async (m) => {
     if (!confirm(`¿Eliminar marca "${m.nombre}"?`)) return;
-    await apiService.eliminarMarca(m.id);
+    await marcaService.delete(m.id);
     await fetchAll();
   };
 

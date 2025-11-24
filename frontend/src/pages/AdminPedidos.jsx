@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { apiService } from '../lib/api';
+import { pedidoService } from '../services';
 import OrdersTableAdmin from '../components/admin/OrdersTableAdmin';
+import { LoadingCard, ErrorAlert, PageHeader } from '../components/ui';
 
 export default function AdminPedidos() {
   const [pedidos, setPedidos] = useState([]);
@@ -13,8 +14,8 @@ export default function AdminPedidos() {
   const fetchPedidos = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await apiService.getAdminPedidos();
-      setPedidos(res?.content || res || []);
+      const data = await pedidoService.admin.getAll();
+      setPedidos(data?.content || data || []);
       setError('');
     } catch (e) {
       setError(e.message || 'No se pudieron cargar los pedidos.');
@@ -50,17 +51,24 @@ export default function AdminPedidos() {
     return list;
   }, [pedidos, estado, q]);
 
-  if (loading) return <div className="admin-wrapper"><div className="skeleton-card h-56" /></div>;
-  if (error)   return <div className="admin-wrapper"><div className="alert error">{error}</div></div>;
+  if (loading) return (
+    <div className="admin-wrapper">
+      <LoadingCard />
+    </div>
+  );
+  
+  if (error) return (
+    <div className="admin-wrapper">
+      <ErrorAlert message={error} onRetry={fetchPedidos} />
+    </div>
+  );
 
   return (
     <div className="admin-wrapper">
-      <header className="admin-header">
-        <div>
-          <h2 className="title">Administración de Pedidos</h2>
-          <p className="muted">Listado de pedidos recientes y su estado.</p>
-        </div>
-      </header>
+      <PageHeader
+        title="Administración de Pedidos"
+        subtitle="Listado de pedidos recientes y su estado."
+      />
 
       <section className="admin-filters card">
         <div className="filters-grid">

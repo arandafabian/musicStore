@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { apiService } from '../lib/api';
+import { descuentoService } from '../services';
 import { Link } from 'react-router-dom';
+import { LoadingCard, ErrorAlert, PageHeader, Badge } from '../components/ui';
 
 const Tipos = [
   { value: 'PERCENT', label: 'Porcentaje (%)' },
@@ -35,8 +36,8 @@ export default function AdminDescuentos() {
   const load = async () => {
     try {
       setLoading(true);
-      const res = await apiService.getDescuentos();
-      setItems(res || []);
+      const data = await descuentoService.getAll();
+      setItems(data || []);
       setError('');
     } catch (e) {
       setError(e.message || 'Error al cargar descuentos');
@@ -85,8 +86,8 @@ export default function AdminDescuentos() {
       categoria: form.idCategoria ? { id: Number(form.idCategoria) } : null,
     };
     try {
-      if (edit) await apiService.actualizarDescuento(edit, payload);
-      else await apiService.crearDescuento(payload);
+      if (edit) await descuentoService.update(edit, payload);
+      else await descuentoService.create(payload);
       await load();
       startCreate();
     } catch (e) {
@@ -96,22 +97,22 @@ export default function AdminDescuentos() {
 
   const remove = async (d) => {
     if (!confirm(`Eliminar descuento "${d.nombre}"?`)) return;
-    await apiService.eliminarDescuento(d.id);
+    await descuentoService.delete(d.id);
     await load();
   };
 
   return (
     <div className="admin-wrapper">
-      <header className="admin-header">
-        <div>
-          <h2 className="title">Descuentos</h2>
-        <p className="muted">Gestioná descuentos por producto, categoría o globales.</p>
-        </div>
-        <div className="admin-actions">
-          <Link to="/admin/productos" className="btn btn-secondary btn-sm">Productos</Link>
-          <Link to="/admin/catalogo" className="btn btn-secondary btn-sm">Catálogo</Link>
-        </div>
-      </header>
+      <PageHeader
+        title="Descuentos"
+        subtitle="Gestioná descuentos por producto, categoría o globales."
+        actions={
+          <>
+            <Link to="/admin/productos" className="btn btn-secondary btn-sm">Ir a Productos</Link>
+            <Link to="/admin/catalogo" className="btn btn-secondary btn-sm">Ir a Filtros</Link>
+          </>
+        }
+      />
 
       <div className="grid-2">
         <section className="panel">
@@ -255,9 +256,9 @@ export default function AdminDescuentos() {
           <div className="panel-head"><h3>Listado</h3></div>
           <div className="panel-body">
             {loading ? (
-              <div className="skeleton-card h-56" />
+              <LoadingCard />
             ) : error ? (
-              <div className="alert error">{error}</div>
+              <ErrorAlert message={error} onRetry={load} />
             ) : (
               <div className="table-responsive">
                 <table className="table table-hover">
@@ -289,7 +290,7 @@ export default function AdminDescuentos() {
                         </td>
                         <td>
                           {d.esGlobal ? (
-                            <span className="badge">Global</span>
+                            <Badge variant="neutral">Global</Badge>
                           ) : d.producto ? (
                             <>Producto #{d.producto.id}</>
                           ) : d.categoria ? (
@@ -303,9 +304,9 @@ export default function AdminDescuentos() {
                         </td>
                         <td>
                           {d.activo ? (
-                            <span className="badge badge-success">Sí</span>
+                            <Badge variant="success">Sí</Badge>
                           ) : (
-                            <span className="badge badge-neutral">No</span>
+                            <Badge variant="neutral">No</Badge>
                           )}
                         </td>
                         <td className="row-actions">

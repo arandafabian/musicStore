@@ -1,0 +1,36 @@
+@use '../variables' as *;
+
+// Base badge
+.badge {
+    display: inline-block;
+    padding: .25rem .5rem;
+    border-radius: .5rem;
+    font-size: .85rem;
+    font-weight: 500;
+}
+
+// Badge variants
+.badge-warning {
+    background: #fff7ed;
+    color: #9a3412;
+}
+
+.badge-success {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.badge-danger {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
+.badge-info {
+    background: #eff6ff;
+    color: #1e40af;
+}
+
+.badge-neutral {
+    background: #f3f4f6;
+    color: #374151;
+}

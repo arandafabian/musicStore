@@ -1,19 +1,33 @@
 import { useAuth } from '../contexts/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
+import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
-
-const hasAnyRole = (user, roles = []) => {
-  if (!user) return false;
-  if (user.rol && roles.includes(user.rol)) return true;
-  if (Array.isArray(user.roles)) return user.roles.some(r => roles.includes(r));
-  return false;
-};
+import { ROLES } from '../constants';
+import { hasAnyRole } from '../utils';
 
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const { user, signOut } = useAuth();
   const location = useLocation();
-  const isAdmin = hasAnyRole(user, ['ADMIN']);
+  const isAdmin = hasAnyRole(user, ROLES.SOLO_ADMIN);
   const inAdmin = location.pathname.startsWith('/admin');
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+  const adminMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (adminMenuRef.current && !adminMenuRef.current.contains(event.target)) {
+        setAdminMenuOpen(false);
+      }
+    };
+
+    if (adminMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [adminMenuOpen]);
 
   const handleSignOut = async () => {
     await signOut();
@@ -29,12 +43,46 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
           <Link to="/catalogo" className="nav-link">Catálogo</Link>
 
           {isAdmin && (
-            <>
-              <Link to="/admin/catalogo" className="nav-link">Admin Catálogo</Link>
-              <Link to="/admin/productos" className="nav-link">Admin Productos</Link>
-              <Link to="/admin/pedidos" className="nav-link">Admin Pedidos</Link>
-              <Link to="/admin/descuentos" className="nav-link">Admin Descuentos</Link>
-            </>
+            <div className="dropdown" ref={adminMenuRef}>
+              <button 
+                className="nav-link dropdown-toggle" 
+                onClick={() => setAdminMenuOpen(!adminMenuOpen)}
+              >
+                Admin ▾
+              </button>
+              {adminMenuOpen && (
+                <div className="dropdown-menu">
+                  <Link 
+                    to="/admin/catalogo" 
+                    className="dropdown-item"
+                    onClick={() => setAdminMenuOpen(false)}
+                  >
+                    📂 Filtros
+                  </Link>
+                  <Link 
+                    to="/admin/productos" 
+                    className="dropdown-item"
+                    onClick={() => setAdminMenuOpen(false)}
+                  >
+                    📦 Productos
+                  </Link>
+                  <Link 
+                    to="/admin/pedidos" 
+                    className="dropdown-item"
+                    onClick={() => setAdminMenuOpen(false)}
+                  >
+                    📋 Pedidos
+                  </Link>
+                  <Link 
+                    to="/admin/descuentos" 
+                    className="dropdown-item"
+                    onClick={() => setAdminMenuOpen(false)}
+                  >
+                    🏷️ Descuentos
+                  </Link>
+                </div>
+              )}
+            </div>
           )}
 
           {user ? (

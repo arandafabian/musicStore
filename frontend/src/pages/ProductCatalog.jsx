@@ -1,23 +1,17 @@
 import { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
-import { apiService } from '../lib/api';
+import { useDispatch, useSelector } from 'react-redux';
+import { productoService, categoriaService, marcaService } from '../services';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate, useOutletContext } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { formatPrice } from '../utils';
+import { addToCart, removeFromCart } from '../store/slice/cartSlice';
 
-export const ProductCatalog = ({ onAddToCart }) => {
+export const ProductCatalog = () => {
   const navigate = useNavigate();
-  const outletContext = useOutletContext() || {};
-  const addToCartFunction = onAddToCart || outletContext?.onAddToCart;
-  const carrito = outletContext?.carrito || [];
+  const dispatch = useDispatch();
+  const { items: carrito } = useSelector((state) => state.cart);
   const { user } = useAuth();
-
-  const formatPrice = (price) =>
-    new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(Number(price || 0));
 
   const valFromPrice = (p) =>
     typeof p === 'number'
@@ -81,6 +75,7 @@ export const ProductCatalog = ({ onAddToCart }) => {
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedMarca, setSelectedMarca] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -93,7 +88,7 @@ export const ProductCatalog = ({ onAddToCart }) => {
       if (selectedCategory) filtros.categoria = parseInt(selectedCategory);
       if (selectedMarca) filtros.marca = parseInt(selectedMarca);
 
-      const productosData = await apiService.getProductos(filtros);
+      const productosData = await productoService.getAll(filtros);
       setProductos(productosData?.content || []);
       setError('');
     } catch (error) {
@@ -107,6 +102,22 @@ export const ProductCatalog = ({ onAddToCart }) => {
     }
   }, [selectedCategory, selectedMarca]);
 
+  // Filtrado local por búsqueda
+  const filteredProducts = productos.filter((producto) => {
+    if (!searchQuery.trim()) return true;
+    
+    const query = searchQuery.toLowerCase();
+    const nombre = (producto.nombre || '').toLowerCase();
+    const descripcion = (producto.descripcion || '').toLowerCase();
+    const marca = (producto.marcaNombre || '').toLowerCase();
+    const categoria = (producto.categoriaNombre || '').toLowerCase();
+    
+    return nombre.includes(query) || 
+           descripcion.includes(query) || 
+           marca.includes(query) || 
+           categoria.includes(query);
+  });
+
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
@@ -115,9 +126,9 @@ export const ProductCatalog = ({ onAddToCart }) => {
     try {
       setLoading(true);
       const [categoriasData, marcasData, productosData] = await Promise.all([
-        apiService.getCategorias(),
-        apiService.getMarcas(),
-        apiService.getProductos(),
+        categoriaService.getAll(),
+        marcaService.getAll(),
+        productoService.getAll(),
       ]);
       setCategorias(categoriasData?.content || []);
       setMarcas(marcasData?.content || []);
@@ -144,13 +155,12 @@ export const ProductCatalog = ({ onAddToCart }) => {
           (item) => item.id === producto.id || item.idProducto === producto.id
         );
         const productIdToRemove = cartItem?.idProducto || producto.id;
-        await apiService.eliminarDelCarrito(productIdToRemove);
+        await dispatch(removeFromCart(productIdToRemove)).unwrap();
       } else {
-        if (addToCartFunction) await addToCartFunction(producto);
-        else await apiService.agregarAlCarrito(producto.id, 1);
+        await dispatch(addToCart({ productId: producto.id, quantity: 1 })).unwrap();
       }
-      if (outletContext?.updateCartCount) await outletContext.updateCartCount();
-    } catch {
+    } catch (error) {
+      console.error('Error en acción de carrito:', error);
       const action = productInCart ? 'quitar del' : 'agregar al';
       alert(`Error al ${action} carrito. Inténtalo de nuevo.`);
     }
@@ -165,73 +175,98 @@ export const ProductCatalog = ({ onAddToCart }) => {
     );
 
   return (
-    <div className="catalog-container">
-      <div className="catalog-header">
-        <h2>Catálogo de Instrumentos</h2>
-
-        <div className="filters-container">
-          <div className="filters-header">
-            <h3>🔍 Filtrar Productos</h3>
-            {(selectedCategory || selectedMarca) && (
+    <div className="catalog-layout">
+      <aside className="catalog-sidebar">
+        <div className="sidebar-sticky">
+          <div className="sidebar-header">
+            <h3>🔍 Filtros</h3>
+            {(selectedCategory || selectedMarca || searchQuery) && (
               <button
                 className="clear-filters-btn"
                 onClick={() => {
                   setSelectedCategory('');
                   setSelectedMarca('');
+                  setSearchQuery('');
                 }}
               >
-                🗑️ Limpiar filtros
+                Limpiar
               </button>
             )}
           </div>
 
-          <div className="filters-row">
-            <div className="filter-group">
-              <label htmlFor="categoria" className="filter-label">
-                📂 Categoría
-              </label>
-              <select
-                id="categoria"
-                value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="filter-select"
-              >
-                <option value="">🔘 Todas las categorías</option>
-                {Array.isArray(categorias) &&
-                  categorias.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nombre}
-                    </option>
-                  ))}
-              </select>
-            </div>
+          <div className="filter-section">
+            <label htmlFor="search" className="filter-label">
+              🔎 Buscar
+            </label>
+            <input
+              id="search"
+              type="text"
+              placeholder="Buscar productos..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="filter-input"
+            />
+            {searchQuery && (
+              <div className="search-info">
+                {filteredProducts.length} resultado{filteredProducts.length !== 1 ? 's' : ''}
+              </div>
+            )}
+          </div>
 
-            <div className="filter-group">
-              <label htmlFor="marca" className="filter-label">
-                🏷️ Marca
-              </label>
-              <select
-                id="marca"
-                value={selectedMarca}
-                onChange={(e) => setSelectedMarca(e.target.value)}
-                className="filter-select"
-              >
-                <option value="">🔘 Todas las marcas</option>
-                {Array.isArray(marcas) &&
-                  marcas.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.nombre}
-                    </option>
-                  ))}
-              </select>
-            </div>
+          <div className="filter-section">
+            <label htmlFor="categoria" className="filter-label">
+              📂 Categoría
+            </label>
+            <select
+              id="categoria"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="filter-select"
+            >
+              <option value="">Todas</option>
+              {Array.isArray(categorias) &&
+                categorias.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}
+                  </option>
+                ))}
+            </select>
+          </div>
+
+          <div className="filter-section">
+            <label htmlFor="marca" className="filter-label">
+              🏷️ Marca
+            </label>
+            <select
+              id="marca"
+              value={selectedMarca}
+              onChange={(e) => setSelectedMarca(e.target.value)}
+              className="filter-select"
+            >
+              <option value="">Todas</option>
+              {Array.isArray(marcas) &&
+                marcas.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nombre}
+                  </option>
+                ))}
+            </select>
           </div>
         </div>
-      </div>
+      </aside>
 
-      <div className="products-grid">
-        {Array.isArray(productos) &&
-          productos.map((producto) => {
+      <main className="catalog-main">
+        <div className="catalog-header">
+          <h2>Catálogo de productos</h2>
+          <p className="catalog-subtitle">
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'producto' : 'productos'} 
+            {searchQuery && ` encontrado${filteredProducts.length !== 1 ? 's' : ''} para "${searchQuery}"`}
+          </p>
+        </div>
+
+        <div className="products-grid">
+          {Array.isArray(filteredProducts) &&
+          filteredProducts.map((producto) => {
             const d = getDiscountInfo(producto);
             const base = valFromPrice(producto.precio);
             const hasDisc = d.hasDiscount && d.finalPrice < base;
@@ -334,17 +369,20 @@ export const ProductCatalog = ({ onAddToCart }) => {
               </div>
             );
           })}
-      </div>
-
-      {Array.isArray(productos) && productos.length === 0 && (
-        <div className="no-products">
-          <p>No hay productos disponibles.</p>
         </div>
-      )}
+
+        {Array.isArray(filteredProducts) && filteredProducts.length === 0 && (
+          <div className="no-products">
+            <p>
+              {searchQuery 
+                ? `No se encontraron productos para "${searchQuery}"` 
+                : 'No hay productos disponibles.'}
+            </p>
+          </div>
+        )}
+      </main>
     </div>
   );
 };
 
-ProductCatalog.propTypes = {
-  onAddToCart: PropTypes.func,
-};
+ProductCatalog.propTypes = {};
