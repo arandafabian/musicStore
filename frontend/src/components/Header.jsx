@@ -1,6 +1,7 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { signOut } from '../store/slice/authSlice';
 import { resetCart } from '../store/slice/cartSlice';
+import { togglePreviewMode } from '../store/slice/uiSlice';
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
@@ -10,6 +11,7 @@ import { hasAnyRole } from '../utils';
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
+  const { isPreviewMode } = useSelector((state) => state.ui);
   const location = useLocation();
   const isAdmin = hasAnyRole(user, ROLES.SOLO_ADMIN);
   const inAdmin = location.pathname.startsWith('/admin');
@@ -37,10 +39,17 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
     dispatch(resetCart());
   };
 
+  const handleTogglePreview = () => {
+    dispatch(togglePreviewMode());
+  };
+
   return (
     <header className="header">
       <div className="header-container">
-        <Link to="/" className="logo">MusicStore</Link>
+        <Link to="/" className="logo">
+          MusicStore
+          {isAdmin && isPreviewMode && <span className="preview-badge">Vista Cliente</span>}
+        </Link>
 
         <nav className="nav">
           <Link to="/" className="nav-link">Inicio</Link>
@@ -84,6 +93,16 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
                   >
                     🏷️ Descuentos
                   </Link>
+                  <div className="dropdown-divider"></div>
+                  <button 
+                    className="dropdown-item preview-toggle"
+                    onClick={() => {
+                      handleTogglePreview();
+                      setAdminMenuOpen(false);
+                    }}
+                  >
+                    {isPreviewMode ? '👨‍💼 Volver a Admin' : '👤 Vista de Cliente'}
+                  </button>
                 </div>
               )}
             </div>
@@ -93,7 +112,7 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
             <>
               <span className="user-email">{user.email}</span>
 
-              {!inAdmin && (
+              {(!inAdmin || (isAdmin && isPreviewMode)) && (
                 <button className="cart-btn" onClick={onCartClick}>
                   Carrito {cartItemCount > 0 && `(${cartItemCount})`}
                 </button>

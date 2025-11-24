@@ -19,6 +19,7 @@ export const ProductCatalog = () => {
   const dispatch = useDispatch();
   const { items: carrito } = useSelector((state) => state.cart);
   const { user } = useSelector((state) => state.auth);
+  const { isPreviewMode } = useSelector((state) => state.ui);
   const { 
     categorias, 
     marcas, 
@@ -147,6 +148,12 @@ export const ProductCatalog = () => {
   };
 
   const handleCartAction = async (producto) => {
+    // Admins en modo normal no pueden comprar
+    if (user && user.roles?.includes('ADMIN') && !isPreviewMode) {
+      alert('Los administradores no pueden comprar productos. Activa el "Modo Vista de Cliente" desde el menú Admin para probar la experiencia de compra.');
+      return;
+    }
+
     if (!user) {
       const shouldLogin = window.confirm(
         '¡Necesitas iniciar sesión para agregar productos al carrito!\n\n¿Quieres ir a la página de login?'
@@ -343,7 +350,11 @@ export const ProductCatalog = () => {
                   </div>
 
                   <div className="product-actions">
-                    {user ? (
+                    {user && user.roles?.includes('ADMIN') && !isPreviewMode ? (
+                      <div className="admin-notice">
+                        <span>👨‍💼 Admin: Activa "Vista de Cliente" para comprar</span>
+                      </div>
+                    ) : user ? (
                       <button
                         className={`btn-add-to-cart ${
                           !producto.stock || producto.stock === 0
