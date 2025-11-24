@@ -15,7 +15,7 @@ export default function AdminPedidos() {
     try {
       setLoading(true);
       const data = await pedidoService.admin.getAll();
-      setPedidos(res?.content || res || []);
+      setPedidos(data?.content || data || []);
       setError('');
     } catch (e) {
       setError(e.message || 'No se pudieron cargar los pedidos.');

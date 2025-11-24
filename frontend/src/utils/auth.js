@@ -1,5 +1,3 @@
-// Utilidades de autorización
-
 /**
  * Verifica si un usuario tiene al menos uno de los roles especificados
  * @param {Object} user - Usuario con roles

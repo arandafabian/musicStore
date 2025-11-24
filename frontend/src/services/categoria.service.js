@@ -1,5 +1,3 @@
-// Servicio de categorías
-
 import { httpClient } from '../utils/http-client';
 
 export const categoriaService = {

@@ -1,5 +1,3 @@
-// Servicio de pedidos
-
 import { httpClient } from '../utils/http-client';
 import { API_ENDPOINTS } from '../constants';
 

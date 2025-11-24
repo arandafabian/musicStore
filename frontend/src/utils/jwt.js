@@ -1,5 +1,3 @@
-// utils/jwt.js
-
 /**
  * Decodifica un token JWT y retorna el payload
  * @param {string} token - Token JWT a decodificar

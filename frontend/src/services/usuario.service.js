@@ -1,5 +1,3 @@
-// Servicio de usuario (direcciones y métodos de pago)
-
 import { httpClient } from '../utils/http-client';
 
 export const usuarioService = {

@@ -1,5 +1,3 @@
-// Gestión centralizada de localStorage
-
 const TOKEN_KEY = 'token';
 
 export const storage = {

@@ -1,5 +1,3 @@
-// Export centralizado de todos los servicios
-
 export { authService } from './auth.service';
 export { productoService } from './producto.service';
 export { carritoService } from './carrito.service';

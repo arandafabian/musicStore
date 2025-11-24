@@ -1,4 +1,3 @@
-// Exportar todas las utilidades
 export * from './auth';
 export * from './formatters';
 export * from './http-client';
