@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import { categoriaService, marcaService } from '../services';
 import { fetchCategorias, fetchMarcas } from '../store/slice/filtersSlice';
 import { useFilters } from '../hooks';
+import { Loader } from '../components/ui';
 import CategoryForm from '../components/admin/CategoryForm';
 import BrandForm from '../components/admin/BrandForm';
 import CategoryTable from '../components/admin/CategoryTable';
@@ -83,7 +84,10 @@ export default function AdminCatalogo() {
     }
   };
 
-  if (filtersLoading && categorias.length === 0) return <div className="admin-wrapper"><div className="skeleton-card h-32" /></div>;
+  if (filtersLoading && categorias.length === 0) {
+    return <Loader variant="spinner" size="lg" text="Cargando catálogo..." fullScreen />;
+  }
+  
   if (error) return (
     <div className="admin-wrapper">
       <div className="alert error">{error}</div>

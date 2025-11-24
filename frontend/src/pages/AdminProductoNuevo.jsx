@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import ProductFormAdmin from '../components/admin/ProductFormAdmin';
 import { categoriaService, marcaService } from '../services';
 import { useEffect, useState } from 'react';
+import { Loader } from '../components/ui';
 
 export default function AdminProductoNuevo() {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ export default function AdminProductoNuevo() {
 
   const handleSaved = () => navigate('/admin/productos');
 
-  if (loading) return <div className="admin-wrapper"><div className="skeleton-card h-56" /></div>;
+  if (loading) return <Loader variant="pulse" size="lg" text="Cargando formulario..." fullScreen />;
 
   return (
     <div className="admin-wrapper">

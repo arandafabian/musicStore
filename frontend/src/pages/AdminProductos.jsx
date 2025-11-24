@@ -3,7 +3,7 @@ import { productoService, categoriaService, marcaService } from '../services';
 import { useNavigate } from 'react-router-dom';
 import ProductsTableAdmin from '../components/admin/ProductsTableAdmin';
 import ProductFormAdmin from '../components/admin/ProductFormAdmin';
-import { LoadingCard, ErrorAlert, PageHeader, Modal } from '../components/ui';
+import { LoadingCard, ErrorAlert, PageHeader, Modal, Loader } from '../components/ui';
 
 export default function AdminProductos() {
   const navigate = useNavigate();
@@ -68,11 +68,7 @@ export default function AdminProductos() {
   const clearFilters = () => { setSelectedCategory(''); setSelectedMarca(''); };
 
   if (loading) {
-    return (
-      <div className="admin-wrapper">
-        <LoadingCard />
-      </div>
-    );
+    return <Loader variant="spinner" size="lg" text="Cargando productos..." fullScreen />;
   }
 
   if (error) {

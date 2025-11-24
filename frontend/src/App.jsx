@@ -20,6 +20,7 @@ import AdminProductoNuevo from './pages/AdminProductoNuevo';
 import AdminPedidos from './pages/AdminPedidos';
 import AdminPedidoDetalle from './pages/AdminPedidoDetalle';
 import AdminDescuentos from './pages/AdminDescuentos';
+import { Loader } from './components/ui';
 import './styles/main.scss';
 
 function AppContent() {
@@ -50,11 +51,7 @@ function AppContent() {
   }, [dispatch]);
 
   if (loading) {
-    return (
-      <div className="loading">
-        <p>Cargando...</p>
-      </div>
-    );
+    return <Loader variant="spinner" size="xl" text="Inicializando aplicación..." fullScreen />;
   }
 
   return (

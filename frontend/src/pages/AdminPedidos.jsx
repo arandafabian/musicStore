@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { pedidoService } from '../services';
 import OrdersTableAdmin from '../components/admin/OrdersTableAdmin';
-import { LoadingCard, ErrorAlert, PageHeader } from '../components/ui';
+import { LoadingCard, ErrorAlert, PageHeader, Loader } from '../components/ui';
 
 export default function AdminPedidos() {
   const [pedidos, setPedidos] = useState([]);
@@ -51,11 +51,7 @@ export default function AdminPedidos() {
     return list;
   }, [pedidos, estado, q]);
 
-  if (loading) return (
-    <div className="admin-wrapper">
-      <LoadingCard />
-    </div>
-  );
+  if (loading) return <Loader variant="spinner" size="lg" text="Cargando pedidos..." fullScreen />;
   
   if (error) return (
     <div className="admin-wrapper">

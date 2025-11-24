@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { pedidoService, usuarioService } from '../services';
 import { formatPrice } from '../utils';
+import { Loader } from '../components/ui';
 
 function AddressModal({ open, onClose, onSuccess }) {
     const [form, setForm] = useState({
@@ -315,12 +316,7 @@ export default function Checkout() {
     };
 
     if (loading) {
-        return (
-            <div className="page-container">
-                <h2>Checkout</h2>
-                <div className="loading">Cargando…</div>
-            </div>
-        );
+        return <Loader variant="spinner" size="lg" text="Cargando checkout..." fullScreen />;
     }
 
     if (error) {

@@ -172,7 +172,7 @@ export const ProductCatalog = () => {
     }
   };
 
-  if (loading) return <div className="loading">Cargando catálogo...</div>;
+  if (loading) return <Loader variant="spinner" size="lg" text="Cargando catálogo..." fullScreen />;
   if (error)
     return (
       <div className="catalog-container">

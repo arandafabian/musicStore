@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { descuentoService } from '../services';
 import { useFilters } from '../hooks';
 import { Link } from 'react-router-dom';
-import { LoadingCard, ErrorAlert, PageHeader, Badge } from '../components/ui';
+import { LoadingCard, ErrorAlert, PageHeader, Badge, Loader } from '../components/ui';
 
 const Tipos = [
   { value: 'PERCENT', label: 'Porcentaje (%)' },

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils';
+import { Loader } from './ui';
 import { 
   fetchCart, 
   updateCartItemQuantity, 
@@ -51,7 +52,7 @@ export const ShoppingCart = ({ isOpen, onClose }) => {
 
         <div className="cart-content">
           {loading ? (
-            <div className="loading">Cargando...</div>
+            <Loader variant="dots" size="md" text="Cargando carrito..." />
           ) : cartItems.length === 0 ? (
             <div className="empty-cart">Tu carrito está vacío</div>
           ) : (

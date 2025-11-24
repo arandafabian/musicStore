@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { pedidoService } from '../services';
 import { formatPrice, formatDate } from '../utils';
+import { Loader } from '../components/ui';
 
 export default function AdminPedidoDetalle() {
     const { id } = useParams();
@@ -28,11 +29,7 @@ export default function AdminPedidoDetalle() {
     }, [id]);
 
     if (loading) {
-        return (
-            <div className="admin-wrapper">
-                <div className="skeleton-card h-56" />
-            </div>
-        );
+        return <Loader variant="bars" size="lg" text="Cargando detalles del pedido..." fullScreen />;
     }
 
     if (error || !pedido) {
