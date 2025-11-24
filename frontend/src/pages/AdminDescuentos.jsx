@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { descuentoService } from '../services';
+import { useFilters } from '../hooks';
 import { Link } from 'react-router-dom';
-import { LoadingCard, ErrorAlert, PageHeader, Badge } from '../components/ui';
+import { LoadingCard, ErrorAlert, PageHeader, Badge, Loader } from '../components/ui';
 
 const Tipos = [
   { value: 'PERCENT', label: 'Porcentaje (%)' },
@@ -14,6 +15,8 @@ const formatMoney = (n) =>
   toNumber(n).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function AdminDescuentos() {
+  const { categorias, marcas } = useFilters();
+  
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [edit, setEdit] = useState(null);
@@ -27,7 +30,7 @@ export default function AdminDescuentos() {
     fechaFin: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().slice(0, 16),
     activo: true,
     esGlobal: true,
-    idProducto: '',
+    idMarca: '',
     idCategoria: '',
     minCompra: '',
   };
@@ -65,7 +68,7 @@ export default function AdminDescuentos() {
       fechaFin: (d.fechaFin || '').slice(0, 16),
       activo: !!d.activo,
       esGlobal: !!d.esGlobal,
-      idProducto: d.producto?.id || '',
+      idMarca: d.marca?.id || '',
       idCategoria: d.categoria?.id || '',
       minCompra: d.minCompra ?? '',
     });
@@ -82,7 +85,7 @@ export default function AdminDescuentos() {
       activo: !!form.activo,
       esGlobal: !!form.esGlobal,
       minCompra: form.minCompra ? toNumber(form.minCompra) : null,
-      producto: form.idProducto ? { id: Number(form.idProducto) } : null,
+      marca: form.idMarca ? { id: Number(form.idMarca) } : null,
       categoria: form.idCategoria ? { id: Number(form.idCategoria) } : null,
     };
     try {
@@ -196,32 +199,44 @@ export default function AdminDescuentos() {
                   Alcance (elegí <b>uno</b>):
                 </p>
                 <div className="grid-3">
-                  <label className="label">Producto (ID)</label>
-                  <input
-                    className="input"
-                    placeholder="ej: 101"
-                    value={form.idProducto}
+                  <label className="label">Marca</label>
+                  <select
+                    className="select"
+                    value={form.idMarca}
                     onChange={(e) =>
-                      setForm({ ...form, idProducto: e.target.value, idCategoria: '', esGlobal: false })
+                      setForm({ ...form, idMarca: e.target.value, idCategoria: '', esGlobal: false })
                     }
-                  />
+                  >
+                    <option value="">Seleccionar marca</option>
+                    {marcas.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.nombre}
+                      </option>
+                    ))}
+                  </select>
                   <div />
-                  <label className="label">Categoría (ID)</label>
-                  <input
-                    className="input"
-                    placeholder="ej: 5"
+                  <label className="label">Categoría</label>
+                  <select
+                    className="select"
                     value={form.idCategoria}
                     onChange={(e) =>
-                      setForm({ ...form, idCategoria: e.target.value, idProducto: '', esGlobal: false })
+                      setForm({ ...form, idCategoria: e.target.value, idMarca: '', esGlobal: false })
                     }
-                  />
+                  >
+                    <option value="">Seleccionar categoría</option>
+                    {categorias.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre}
+                      </option>
+                    ))}
+                  </select>
                   <div />
                   <label className="label">Global</label>
                   <input
                     type="checkbox"
                     checked={form.esGlobal}
                     onChange={(e) =>
-                      setForm({ ...form, esGlobal: e.target.checked, idProducto: '', idCategoria: '' })
+                      setForm({ ...form, esGlobal: e.target.checked, idMarca: '', idCategoria: '' })
                     }
                   />
                 </div>
@@ -291,10 +306,10 @@ export default function AdminDescuentos() {
                         <td>
                           {d.esGlobal ? (
                             <Badge variant="neutral">Global</Badge>
-                          ) : d.producto ? (
-                            <>Producto #{d.producto.id}</>
+                          ) : d.marca ? (
+                            <>Marca: {d.marca.nombre}</>
                           ) : d.categoria ? (
-                            <>Categoría #{d.categoria.id}</>
+                            <>Categoría: {d.categoria.nombre}</>
                           ) : (
                             '—'
                           )}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { pedidoService } from '../services';
 import { formatPrice, formatDate } from '../utils';
+import { Loader } from '../components/ui';
 
 export default function PedidoConfirmacion() {
   const { id } = useParams();
@@ -32,12 +33,7 @@ export default function PedidoConfirmacion() {
   const items = useMemo(() => Array.isArray(pedido?.detalles) ? pedido.detalles : [], [pedido]);
 
   if (loading) {
-    return (
-      <div className="page-container">
-        <h2>Pedido confirmado</h2>
-        <div className="loading">Cargando…</div>
-      </div>
-    );
+    return <Loader variant="pulse" size="lg" text="Cargando confirmación..." fullScreen />;
   }
 
   if (error || !pedido) {

@@ -71,11 +71,11 @@
 .select,
 .textarea {
     @include form-field;
-    line-height: 1.2;
 }
 
 .textarea {
     resize: vertical;
+    min-height: 100px;
 }
 
 /* Botones - now use centralized button styles */

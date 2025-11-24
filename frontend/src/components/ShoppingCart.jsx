@@ -1,18 +1,19 @@
 import { useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils';
+import { Loader } from './ui';
+import { useAuth, useCart } from '../hooks';
 import { 
   fetchCart, 
-  updateCartItemQuantity, 
-  removeFromCart 
+  updateCartItemQuantity
 } from '../store/slice/cartSlice';
 
 export const ShoppingCart = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
-  const { items: cartItems, loading, total } = useSelector((state) => state.cart);
-  const { user } = useSelector((state) => state.auth);
+  const { user } = useAuth();
+  const { items: cartItems, loading, total, removeProduct } = useCart();
   const navigate = useNavigate();
 
   // Solo refetch cuando se abre el carrito, no al montar
@@ -20,7 +21,7 @@ export const ShoppingCart = ({ isOpen, onClose }) => {
     if (user && isOpen && cartItems.length === 0) {
       dispatch(fetchCart());
     }
-  }, [isOpen, user, dispatch]);
+  }, [isOpen, user, dispatch, cartItems.length]);
 
   const updateQuantity = async (productoId, newQuantity) => {
     try {
@@ -32,11 +33,7 @@ export const ShoppingCart = ({ isOpen, onClose }) => {
   };
 
   const removeItem = async (productoId) => {
-    try {
-      await dispatch(removeFromCart(productoId)).unwrap();
-    } catch (error) {
-      console.error('Error eliminando producto:', error);
-    }
+    await removeProduct(productoId);
   };
 
   if (!isOpen) return null;
@@ -51,7 +48,7 @@ export const ShoppingCart = ({ isOpen, onClose }) => {
 
         <div className="cart-content">
           {loading ? (
-            <div className="loading">Cargando...</div>
+            <Loader variant="dots" size="md" text="Cargando carrito..." />
           ) : cartItems.length === 0 ? (
             <div className="empty-cart">Tu carrito está vacío</div>
           ) : (

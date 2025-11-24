@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
 import { pedidoService, usuarioService } from '../services';
 import { formatPrice } from '../utils';
+import { Loader } from '../components/ui';
+import { useAuth, useCart } from '../hooks';
 
 function AddressModal({ open, onClose, onSuccess }) {
     const [form, setForm] = useState({
@@ -247,9 +248,9 @@ function PaymentModal({ open, onClose, onSuccess }) {
 }
 
 export default function Checkout() {
-    const { user } = useSelector((state) => state.auth);
+    const { user } = useAuth();
     const navigate = useNavigate();
-    const { items: cartItems, total: cartTotal } = useSelector((state) => state.cart);
+    const { items: cartItems, total: cartTotal } = useCart();
 
     const [direcciones, setDirecciones] = useState([]);
     const [metodos, setMetodos] = useState([]);
@@ -315,12 +316,7 @@ export default function Checkout() {
     };
 
     if (loading) {
-        return (
-            <div className="page-container">
-                <h2>Checkout</h2>
-                <div className="loading">Cargando…</div>
-            </div>
-        );
+        return <Loader variant="spinner" size="lg" text="Cargando checkout..." fullScreen />;
     }
 
     if (error) {

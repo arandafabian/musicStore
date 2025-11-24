@@ -1,65 +1,93 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { categoriaService, marcaService } from '../services';
+import { fetchCategorias, fetchMarcas } from '../store/slice/filtersSlice';
+import { useFilters } from '../hooks';
+import { Loader } from '../components/ui';
 import CategoryForm from '../components/admin/CategoryForm';
 import BrandForm from '../components/admin/BrandForm';
 import CategoryTable from '../components/admin/CategoryTable';
 import BrandTable from '../components/admin/BrandTable';
 
 export default function AdminCatalogo() {
-  const [categorias, setCategorias] = useState([]);
-  const [marcas, setMarcas] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const { categorias, marcas, loading: filtersLoading } = useFilters();
+  
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   const [editingCategoria, setEditingCategoria] = useState(null);
   const [editingMarca, setEditingMarca] = useState(null);
 
-  const fetchAll = useCallback(async () => {
+  const refreshFilters = async () => {
+    await Promise.all([
+      dispatch(fetchCategorias()),
+      dispatch(fetchMarcas())
+    ]);
+  };
+
+  const onSaveCategoria = async (payload, id) => {
     try {
       setLoading(true);
-      const [c, m] = await Promise.all([
-        categoriaService.getAll(),
-        marcaService.getAll()
-      ]);
-      setCategorias(c?.content || c || []);
-      setMarcas(m?.content || m || []);
+      if (id) await categoriaService.update(id, payload);
+      else await categoriaService.create(payload);
+      setEditingCategoria(null);
+      await refreshFilters();
       setError('');
-    } catch {
-      setError('No se pudieron cargar el catálogo (categorías y marcas).');
+    } catch (e) {
+      setError(e.message || 'Error al guardar categoría');
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  useEffect(() => { fetchAll(); }, [fetchAll]);
-
-  const onSaveCategoria = async (payload, id) => {
-    if (id) await categoriaService.update(id, payload);
-    else await categoriaService.create(payload);
-    setEditingCategoria(null);
-    await fetchAll();
   };
 
   const onSaveMarca = async (payload, id) => {
-    if (id) await marcaService.update(id, payload);
-    else await marcaService.create(payload);
-    setEditingMarca(null);
-    await fetchAll();
+    try {
+      setLoading(true);
+      if (id) await marcaService.update(id, payload);
+      else await marcaService.create(payload);
+      setEditingMarca(null);
+      await refreshFilters();
+      setError('');
+    } catch (e) {
+      setError(e.message || 'Error al guardar marca');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onDeleteCategoria = async (c) => {
     if (!confirm(`¿Eliminar categoría "${c.nombre}"?`)) return;
-    await categoriaService.delete(c.id);
-    await fetchAll();
+    try {
+      setLoading(true);
+      await categoriaService.delete(c.id);
+      await refreshFilters();
+      setError('');
+    } catch (e) {
+      setError(e.message || 'Error al eliminar categoría');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onDeleteMarca = async (m) => {
     if (!confirm(`¿Eliminar marca "${m.nombre}"?`)) return;
-    await marcaService.delete(m.id);
-    await fetchAll();
+    try {
+      setLoading(true);
+      await marcaService.delete(m.id);
+      await refreshFilters();
+      setError('');
+    } catch (e) {
+      setError(e.message || 'Error al eliminar marca');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  if (loading) return <div className="admin-wrapper"><div className="skeleton-card h-32" /></div>;
+  if (filtersLoading && categorias.length === 0) {
+    return <Loader variant="spinner" size="lg" text="Cargando catálogo..." fullScreen />;
+  }
+  
   if (error) return (
     <div className="admin-wrapper">
       <div className="alert error">{error}</div>

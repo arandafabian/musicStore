@@ -1,13 +1,12 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { checkAuth, signOut } from './store/slice/authSlice';
-import { resetCart } from './store/slice/cartSlice';
+import { useDispatch } from 'react-redux';
+import { checkAuth } from './store/slice/authSlice';
 import { PublicLayout } from './components/layouts/PublicLayout';
 import { MainLayout } from './components/layouts/MainLayout';
 import { AdminLayout } from './components/layouts/AdminLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { ROLES, ROUTES } from './constants';
+import { ROLES } from './constants';
 import { Auth } from './pages/Auth';
 import { Home } from './pages/Home';
 import { ProductCatalog } from './pages/ProductCatalog';
@@ -20,11 +19,13 @@ import AdminProductoNuevo from './pages/AdminProductoNuevo';
 import AdminPedidos from './pages/AdminPedidos';
 import AdminPedidoDetalle from './pages/AdminPedidoDetalle';
 import AdminDescuentos from './pages/AdminDescuentos';
+import { Loader } from './components/ui';
+import { useAuth } from './hooks';
 import './styles/main.scss';
 
 function AppContent() {
   const dispatch = useDispatch();
-  const { user, loading } = useSelector((state) => state.auth);
+  const { user, loading, logout } = useAuth();
 
   useEffect(() => {
     // Verificar autenticación solo una vez al montar
@@ -33,9 +34,8 @@ function AppContent() {
     // Escuchar evento de token expirado
     const handleTokenExpired = () => {
       console.warn('Token expirado detectado por http-client');
-      // Hacer logout en Redux y limpiar carrito
-      dispatch(signOut());
-      dispatch(resetCart());
+      // Hacer logout usando el hook
+      logout();
       // Redirigir al login si no está en página pública
       if (window.location.pathname !== '/login' && window.location.pathname !== '/' && window.location.pathname !== '/catalogo') {
         window.location.href = '/login';
@@ -50,11 +50,7 @@ function AppContent() {
   }, [dispatch]);
 
   if (loading) {
-    return (
-      <div className="loading">
-        <p>Cargando...</p>
-      </div>
-    );
+    return <Loader variant="spinner" size="xl" text="Inicializando aplicación..." fullScreen />;
   }
 
   return (

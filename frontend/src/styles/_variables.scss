@@ -8,6 +8,8 @@ $indigo-50: #eef2ff;
 $blue-600: #2563eb;
 $blue-500: #3b82f6;
 $blue-400: #60a5fa;
+$blue-100: #dbeafe;
+$blue-50: #eff6ff;
 $sky-100: #f0f9ff;
 $green-600: #059669;
 $green-500: #10b981;
@@ -47,6 +49,14 @@ $ring-blue: rgba($blue-500, .10);
 $ring-gray: rgba($gray-400, .20);
 $font-stack: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
 $container: 1200px;
+
+// Loader colors
+$primary-color: $indigo-600;
+$secondary-color: $blue-500;
+$accent-color: $amber-500;
+$text-secondary: $gray-600;
+$skeleton-base: $gray-100;
+$skeleton-shine: $gray-200;
 
 
 // Gradientes

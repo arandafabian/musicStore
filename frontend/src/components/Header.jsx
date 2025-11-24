@@ -1,17 +1,15 @@
-import { useDispatch, useSelector } from 'react-redux';
-import { signOut } from '../store/slice/authSlice';
-import { resetCart } from '../store/slice/cartSlice';
+import { useDispatch } from 'react-redux';
+import { togglePreviewMode } from '../store/slice/uiSlice';
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { ROLES } from '../constants';
-import { hasAnyRole } from '../utils';
+import { useAuth, useUI } from '../hooks';
 
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const dispatch = useDispatch();
-  const { user } = useSelector((state) => state.auth);
+  const { user, isAdmin, logout } = useAuth();
+  const { isPreviewMode } = useUI();
   const location = useLocation();
-  const isAdmin = hasAnyRole(user, ROLES.SOLO_ADMIN);
   const inAdmin = location.pathname.startsWith('/admin');
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const adminMenuRef = useRef(null);
@@ -32,15 +30,17 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
     };
   }, [adminMenuOpen]);
 
-  const handleSignOut = async () => {
-    await dispatch(signOut());
-    dispatch(resetCart());
+  const handleTogglePreview = () => {
+    dispatch(togglePreviewMode());
   };
 
   return (
     <header className="header">
       <div className="header-container">
-        <Link to="/" className="logo">MusicStore</Link>
+        <Link to="/" className="logo">
+          MusicStore
+          {isAdmin && isPreviewMode && <span className="preview-badge">Vista Cliente</span>}
+        </Link>
 
         <nav className="nav">
           <Link to="/" className="nav-link">Inicio</Link>
@@ -84,6 +84,16 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
                   >
                     🏷️ Descuentos
                   </Link>
+                  <div className="dropdown-divider"></div>
+                  <button 
+                    className="dropdown-item preview-toggle"
+                    onClick={() => {
+                      handleTogglePreview();
+                      setAdminMenuOpen(false);
+                    }}
+                  >
+                    {isPreviewMode ? '👨‍💼 Volver a Admin' : '👤 Vista de Cliente'}
+                  </button>
                 </div>
               )}
             </div>
@@ -93,13 +103,14 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
             <>
               <span className="user-email">{user.email}</span>
 
-              {!inAdmin && (
+              {/* Mostrar carrito solo si: no es admin O (es admin Y está en preview Y no está en ruta /admin) */}
+              {(!isAdmin || (isAdmin && isPreviewMode && !inAdmin)) && (
                 <button className="cart-btn" onClick={onCartClick}>
                   Carrito {cartItemCount > 0 && `(${cartItemCount})`}
                 </button>
               )}
 
-              <button className="btn-logout" onClick={handleSignOut}>
+              <button className="btn-logout" onClick={logout}>
                 Cerrar Sesión
               </button>
             </>

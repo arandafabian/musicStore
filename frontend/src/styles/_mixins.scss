@@ -46,11 +46,14 @@
 // Form field styles
 @mixin form-field {
     width: 100%;
+    min-height: 42px;
+    height: auto;
     border: 1px solid $gray-300;
     border-radius: $radius-10;
-    padding: .65rem .75rem;
+    padding: 0.75rem 1rem;
     font-family: $font-stack;
-    font-size: .95rem;
+    font-size: 1rem;
+    line-height: 1.5;
     color: $text;
     background: #fff;
     transition: border-color .2s ease, box-shadow .2s ease;
@@ -62,6 +65,17 @@
     &:focus {
         @include focus-ring($ring-blue);
         border-color: $blue-400;
+    }
+
+    // Para select, asegurar que el texto no se corte
+    &[type="select"],
+    select & {
+        padding-right: 2.5rem;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23374151' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        background-size: 12px;
     }
 }
 
