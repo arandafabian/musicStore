@@ -13,6 +13,7 @@ import {
   setSearchTerm, 
   clearFilters 
 } from '../store/slice/filtersSlice';
+import { Loader } from '../components/ui';
 
 export const ProductCatalog = () => {
   const navigate = useNavigate();
