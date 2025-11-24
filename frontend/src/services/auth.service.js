@@ -2,10 +2,11 @@
 
 import { httpClient } from '../utils/http-client';
 import { storage } from '../utils/storage';
+import { API_ENDPOINTS } from '../constants';
 
 export const authService = {
   async login(email, contrasena) {
-    const data = await httpClient.post('/api/auth/login', { email, contrasena });
+    const data = await httpClient.post(API_ENDPOINTS.AUTH.LOGIN, { email, contrasena });
     
     if (data.token) {
       storage.setToken(data.token);
@@ -15,7 +16,7 @@ export const authService = {
   },
 
   async register(nombre, apellido, email, contrasena) {
-    const data = await httpClient.post('/api/auth/registrar', { 
+    const data = await httpClient.post(API_ENDPOINTS.AUTH.REGISTER, { 
       nombre, 
       apellido, 
       email, 
@@ -42,7 +43,7 @@ export const authService = {
     if (!token) return null;
     
     try {
-      return await httpClient.get('/api/auth/me');
+      return await httpClient.get(API_ENDPOINTS.AUTH.ME);
     } catch (error) {
       this.logout();
       return null;

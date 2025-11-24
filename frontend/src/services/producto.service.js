@@ -1,6 +1,7 @@
 // Servicio de productos
 
 import { httpClient } from '../utils/http-client';
+import { API_ENDPOINTS } from '../constants';
 
 export const productoService = {
   getAll(filtros = {}) {
@@ -13,24 +14,26 @@ export const productoService = {
     });
     
     const queryString = params.toString();
-    const endpoint = queryString ? `/api/productos?${queryString}` : '/api/productos';
+    const endpoint = queryString 
+      ? `${API_ENDPOINTS.PRODUCTOS.BASE}?${queryString}` 
+      : API_ENDPOINTS.PRODUCTOS.BASE;
     
     return httpClient.get(endpoint);
   },
 
   getById(id) {
-    return httpClient.get(`/api/productos/${id}`);
+    return httpClient.get(API_ENDPOINTS.PRODUCTOS.BY_ID(id));
   },
 
   create(producto) {
-    return httpClient.post('/api/admin/productos', producto);
+    return httpClient.post(API_ENDPOINTS.PRODUCTOS.ADMIN_BASE, producto);
   },
 
   update(id, producto) {
-    return httpClient.put(`/api/admin/productos/${id}`, producto);
+    return httpClient.put(API_ENDPOINTS.PRODUCTOS.ADMIN_BY_ID(id), producto);
   },
 
   delete(id) {
-    return httpClient.delete(`/api/admin/productos/${id}`);
+    return httpClient.delete(API_ENDPOINTS.PRODUCTOS.ADMIN_BY_ID(id));
   },
 };

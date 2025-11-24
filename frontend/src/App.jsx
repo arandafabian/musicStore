@@ -1,162 +1,67 @@
-import { useState, useEffect, useCallback } from 'react';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { PublicLayout } from './components/layouts/PublicLayout';
+import { MainLayout } from './components/layouts/MainLayout';
+import { AdminLayout } from './components/layouts/AdminLayout';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { ROLES, ROUTES } from './constants';
 import { Auth } from './pages/Auth';
-import { Header } from './components/Header';
 import { Home } from './pages/Home';
 import { ProductCatalog } from './pages/ProductCatalog';
-import { ShoppingCart } from './components/ShoppingCart';
+import Checkout from './pages/Checkout';
+import PedidoConfirmacion from './pages/PedidoConfirmacion';
 import AdminCatalogo from './pages/AdminCatalogo';
 import AdminProductos from './pages/AdminProductos';
 import AdminProductoNuevo from './pages/AdminProductoNuevo';
 import AdminPedidos from './pages/AdminPedidos';
-import AdminDescuentos from './pages/AdminDescuentos';
-import Checkout from './pages/Checkout';
-import PedidoConfirmacion from './pages/PedidoConfirmacion';
 import AdminPedidoDetalle from './pages/AdminPedidoDetalle';
-import { carritoService } from './services';
-import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import AdminDescuentos from './pages/AdminDescuentos';
 import './styles/main.scss';
-
-const hasAnyRole = (user, roles = []) => {
-  if (!user) return false;
-  if (user.rol && roles.includes(user.rol)) return true;
-  if (Array.isArray(user.roles)) return user.roles.some(r => roles.includes(r));
-  return false;
-};
-
-function RequireRole({ roles }) {
-  const { user } = useAuth();
-  if (!user) return <Navigate to="/login" replace />;
-  if (!hasAnyRole(user, roles)) return <Navigate to="/" replace />;
-  return <Outlet />;
-}
-
-function SmartLayout() {
-  const { user } = useAuth();
-
-  if (user) return <AppLayout />;
-
-  return (
-    <div className="app">
-      <Header onCartClick={() => { }} cartItemCount={0} />
-      <main className="main-content">
-        <Outlet context={{ onAddToCart: null }} />
-      </main>
-    </div>
-  );
-}
-
-function AppLayout() {
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [cartItemCount, setCartItemCount] = useState(0);
-  const [cartUpdated, setCartUpdated] = useState(0);
-  const [carrito, setCarrito] = useState([]);
-  const { user } = useAuth();
-
-  const updateCartCount = useCallback(async () => {
-    if (!user) {
-      setCartItemCount(0);
-      setCarrito([]);
-      return;
-    }
-    try {
-      const carritoData = await carritoService.get();
-      const items = carritoData?.items || [];
-      const total = items.reduce((sum, item) => sum + (item.cantidad || 0), 0);
-      setCartItemCount(total);
-      setCarrito(items);
-    } catch (error) {
-      console.error('❌ Error actualizando contador del carrito:', error);
-      setCartItemCount(0);
-      setCarrito([]);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    updateCartCount();
-  }, [updateCartCount]);
-
-  const handleAddToCart = async (product) => {
-    try {
-      await carritoService.addItem(product.id, 1);
-      setCartUpdated((prev) => prev + 1);
-      await updateCartCount(); 
-    } catch (error) {
-      console.error('❌ Error agregando al carrito:', error);
-      alert('Error al agregar al carrito. Inténtalo de nuevo.');
-    }
-  };
-
-  return (
-    <div className="app">
-      <Header
-        onCartClick={() => setIsCartOpen(true)}
-        cartItemCount={cartItemCount}
-      />
-      <main className="main-content">
-        <Outlet context={{
-          onAddToCart: handleAddToCart,
-          carrito: carrito,
-          updateCartCount: updateCartCount
-        }} />
-      </main>
-      <ShoppingCart
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        cartUpdated={cartUpdated}
-        onCartUpdate={updateCartCount}
-      />
-    </div>
-  );
-}
-
-function AdminLayout() {
-  return (
-    <div className="app">
-      <Header onCartClick={() => { }} cartItemCount={0} />
-      <main className="main-content">
-        <Outlet />
-      </main>
-    </div>
-  );
-}
-
 
 function AppContent() {
   const { loading, user } = useAuth();
 
-  if (loading) return <div className="loading">Cargando...</div>;
+  if (loading) {
+    return (
+      <div className="loading">
+        <p>Cargando...</p>
+      </div>
+    );
+  }
 
   return (
     <Routes>
-      <Route element={<SmartLayout />}>
+      {/* Rutas públicas */}
+      <Route element={user ? <MainLayout /> : <PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/catalogo" element={<ProductCatalog />} />
       </Route>
 
-      <Route element={<RequireRole roles={['COMPRADOR', 'ADMIN']} />}>
-        <Route element={<SmartLayout />}>
+      {/* Rutas protegidas para compradores */}
+      <Route element={<ProtectedRoute roles={ROLES.BUYER_AND_ADMIN} />}>
+        <Route element={<MainLayout />}>
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/pedido/:id" element={<PedidoConfirmacion />} />
         </Route>
       </Route>
 
-      <Route element={<RequireRole roles={['ADMIN']} />}>
+      {/* Rutas protegidas para administradores */}
+      <Route element={<ProtectedRoute roles={ROLES.ADMIN_ONLY} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin/catalogo" element={<AdminCatalogo />} />
           <Route path="/admin/productos" element={<AdminProductos />} />
           <Route path="/admin/productos/nuevo" element={<AdminProductoNuevo />} />
           <Route path="/admin/pedidos" element={<AdminPedidos />} />
-          <Route path="/admin/descuentos" element={<AdminDescuentos />} />
           <Route path="/admin/pedidos/:id" element={<AdminPedidoDetalle />} />
+          <Route path="/admin/descuentos" element={<AdminDescuentos />} />
         </Route>
       </Route>
 
-      {/* Ruta de login */}
-      <Route path="/login" element={user ? <Navigate to="/" /> : <Auth />} />
+      {/* Ruta de autenticación */}
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Auth />} />
 
-      {/* Redirección por defecto */}
-      <Route path="*" element={<Navigate to="/" />} />
+      {/* Redirección para rutas no encontradas */}
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }

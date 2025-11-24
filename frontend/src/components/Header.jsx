@@ -1,6 +1,7 @@
 import { useAuth } from '../contexts/AuthContext';
 import { Link, useLocation } from 'react-router-dom';
 import PropTypes from 'prop-types';
+import { ROLES } from '../constants';
 
 const hasAnyRole = (user, roles = []) => {
   if (!user) return false;
@@ -12,7 +13,7 @@ const hasAnyRole = (user, roles = []) => {
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const { user, signOut } = useAuth();
   const location = useLocation();
-  const isAdmin = hasAnyRole(user, ['ADMIN']);
+  const isAdmin = hasAnyRole(user, ROLES.ADMIN_ONLY);
   const inAdmin = location.pathname.startsWith('/admin');
 
   const handleSignOut = async () => {

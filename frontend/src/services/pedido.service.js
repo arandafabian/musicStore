@@ -1,6 +1,7 @@
 // Servicio de pedidos
 
 import { httpClient } from '../utils/http-client';
+import { API_ENDPOINTS } from '../constants';
 
 export const pedidoService = {
   // Pedidos de usuario
@@ -9,11 +10,11 @@ export const pedidoService = {
   },
 
   getById(id) {
-    return httpClient.get(`/api/pedidos/${id}`);
+    return httpClient.get(API_ENDPOINTS.PEDIDOS.BY_ID(id));
   },
 
   create({ idDireccionEnvio, idMetodoPago }) {
-    return httpClient.post('/api/pedidos', { idDireccionEnvio, idMetodoPago });
+    return httpClient.post(API_ENDPOINTS.PEDIDOS.BASE, { idDireccionEnvio, idMetodoPago });
   },
 
   // Pedidos de admin
