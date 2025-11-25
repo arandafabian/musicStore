@@ -19,6 +19,7 @@ import AdminProductoNuevo from './pages/AdminProductoNuevo';
 import AdminPedidos from './pages/AdminPedidos';
 import AdminPedidoDetalle from './pages/AdminPedidoDetalle';
 import AdminDescuentos from './pages/AdminDescuentos';
+import { UserProfile } from './pages/UserProfile';
 import { Loader } from './components/ui';
 import { useAuth } from './hooks';
 import './styles/main.scss';
@@ -66,6 +67,7 @@ function AppContent() {
         <Route element={<MainLayout />}>
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/pedido/:id" element={<PedidoConfirmacion />} />
+          <Route path="/perfil" element={<UserProfile />} />
         </Route>
       </Route>
 

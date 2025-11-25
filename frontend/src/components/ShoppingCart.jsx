@@ -4,11 +4,68 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { formatPrice } from '../utils';
 import { Loader } from './ui';
-import { useAuth, useCart } from '../hooks';
+import { useAuth, useCart, useProductImage } from '../hooks';
 import { 
   fetchCart, 
   updateCartItemQuantity
 } from '../store/slice/cartSlice';
+
+const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
+  const imageSrc = useProductImage(item.imagenBase64 || item.imagen);
+
+  return (
+    <div className="cart-item">
+      <div className="cart-item-image-container">
+        <img
+          src={imageSrc}
+          alt={item.nombreProducto || 'Producto'}
+          className="cart-item-image"
+          onError={(e) => { e.target.src = '/placeholder-product.png'; }}
+        />
+      </div>
+      <div className="cart-item-info">
+        <div className="cart-item-details">
+          <h4 className="cart-item-name">{item.nombreProducto || 'Producto'}</h4>
+          <p className="cart-item-price">{formatPrice(item.precio || 0)}</p>
+          <p className="cart-item-subtotal">Subtotal: {formatPrice(item.subtotal || 0)}</p>
+        </div>
+        <div className="cart-item-controls">
+          <div className="quantity-controls">
+            <button
+              className="quantity-btn quantity-btn-minus"
+              onClick={() => onUpdateQuantity(item.idProducto, (item.cantidad || 1) - 1)}
+              aria-label="Disminuir cantidad"
+            >−</button>
+            <span className="quantity-display">{item.cantidad}</span>
+            <button
+              className="quantity-btn quantity-btn-plus"
+              onClick={() => onUpdateQuantity(item.idProducto, (item.cantidad || 1) + 1)}
+              aria-label="Aumentar cantidad"
+            >+</button>
+          </div>
+          <button
+            className="remove-btn"
+            onClick={() => onRemove(item.idProducto)}
+            aria-label="Eliminar producto"
+          >🗑️ Eliminar</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+CartItem.propTypes = {
+  item: PropTypes.shape({
+    idProducto: PropTypes.number,
+    nombreProducto: PropTypes.string,
+    precio: PropTypes.number,
+    subtotal: PropTypes.number,
+    cantidad: PropTypes.number,
+    imagenBase64: PropTypes.string,
+  }).isRequired,
+  onUpdateQuantity: PropTypes.func.isRequired,
+  onRemove: PropTypes.func.isRequired,
+};
 
 export const ShoppingCart = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
@@ -55,43 +112,12 @@ export const ShoppingCart = ({ isOpen, onClose }) => {
             <>
               <div className="cart-items">
                 {cartItems.map((item) => (
-                  <div key={item.idProducto} className="cart-item">
-                    <div className="cart-item-image-container">
-                      <img
-                        src="/placeholder-product.png"
-                        alt={item.nombreProducto || 'Producto'}
-                        className="cart-item-image"
-                        onError={(e) => { e.target.src = '/placeholder-product.png'; }}
-                      />
-                    </div>
-                    <div className="cart-item-info">
-                      <div className="cart-item-details">
-                        <h4 className="cart-item-name">{item.nombreProducto || 'Producto'}</h4>
-                        <p className="cart-item-price">{formatPrice(item.precio || 0)}</p>
-                        <p className="cart-item-subtotal">Subtotal: {formatPrice(item.subtotal || 0)}</p>
-                      </div>
-                      <div className="cart-item-controls">
-                        <div className="quantity-controls">
-                          <button
-                            className="quantity-btn quantity-btn-minus"
-                            onClick={() => updateQuantity(item.idProducto, (item.cantidad || 1) - 1)}
-                            aria-label="Disminuir cantidad"
-                          >−</button>
-                          <span className="quantity-display">{item.cantidad}</span>
-                          <button
-                            className="quantity-btn quantity-btn-plus"
-                            onClick={() => updateQuantity(item.idProducto, (item.cantidad || 1) + 1)}
-                            aria-label="Aumentar cantidad"
-                          >+</button>
-                        </div>
-                        <button
-                          className="remove-btn"
-                          onClick={() => removeItem(item.idProducto)}
-                          aria-label="Eliminar producto"
-                        >🗑️ Eliminar</button>
-                      </div>
-                    </div>
-                  </div>
+                  <CartItem 
+                    key={item.idProducto} 
+                    item={item} 
+                    onUpdateQuantity={updateQuantity} 
+                    onRemove={removeItem} 
+                  />
                 ))}
               </div>
 

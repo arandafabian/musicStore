@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { productoService } from '../../services';
+import { useProductImage } from '../../hooks';
 
 export default function ProductFormAdmin({ producto, categorias, marcas, onSaved, onCancel }) {
   const [form, setForm] = useState({
@@ -10,8 +11,10 @@ export default function ProductFormAdmin({ producto, categorias, marcas, onSaved
     stock: '',
     categoriaId: '',
     marcaId: '',
-    imagenBase64: ''
+    imagen: ''
   });
+
+  const imagePreview = useProductImage(form.imagen);
 
   useEffect(() => {
     setForm({
@@ -21,7 +24,7 @@ export default function ProductFormAdmin({ producto, categorias, marcas, onSaved
       stock: producto?.stock ?? '',
       categoriaId: producto?.categoria?.id || '',
       marcaId: producto?.marca?.id || '',
-      imagenBase64: '' // no precargamos
+      imagen: producto?.imagenBase64 || ''
     });
   }, [producto]);
 
@@ -36,7 +39,7 @@ export default function ProductFormAdmin({ producto, categorias, marcas, onSaved
       stock: Number(form.stock),
       categoriaId: Number(form.categoriaId),
       marcaId: Number(form.marcaId),
-      imagenBase64: form.imagenBase64 || undefined
+      imagen: form.imagen || undefined
     };
 
     if (producto?.id) {
@@ -50,8 +53,20 @@ export default function ProductFormAdmin({ producto, categorias, marcas, onSaved
   const handleImage = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (file.type !== 'image/png') {
+      alert('Solo se permiten imágenes PNG');
+      e.target.value = ''; // Limpiar input
+      return;
+    }
+
     const reader = new FileReader();
-    reader.onload = () => set('imagenBase64', String(reader.result));
+    reader.onload = () => {
+      const result = String(reader.result);
+      // Extraer solo la parte base64 (después de la coma)
+      const rawBase64 = result.split(',')[1];
+      set('imagen', rawBase64);
+    };
     reader.readAsDataURL(file);
   };
 
@@ -99,7 +114,22 @@ export default function ProductFormAdmin({ producto, categorias, marcas, onSaved
 
         <div className="form-row">
           <label className="label">Imagen (opcional)</label>
-          <input className="input" type="file" accept="image/*" onChange={handleImage} />
+          <input className="input" type="file" accept="image/png" onChange={handleImage} />
+          {form.imagen && (
+            <div style={{ marginTop: '0.5rem' }}>
+              <img 
+                src={imagePreview} 
+                alt="Vista previa" 
+                style={{ 
+                  maxWidth: '100%', 
+                  maxHeight: '200px', 
+                  objectFit: 'contain',
+                  borderRadius: '4px',
+                  border: '1px solid #ddd'
+                }} 
+              />
+            </div>
+          )}
         </div>
       </div>
 

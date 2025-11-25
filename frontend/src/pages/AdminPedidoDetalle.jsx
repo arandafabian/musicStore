@@ -10,15 +10,28 @@ export default function AdminPedidoDetalle() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    const items = useMemo(() => Array.isArray(pedido?.detalles) ? pedido.detalles : [], [pedido]);
+    const items = useMemo(() => {
+        if (!pedido) return [];
+        if (Array.isArray(pedido.detalles)) return pedido.detalles;
+        if (Array.isArray(pedido.items)) return pedido.items;
+        return [];
+    }, [pedido]);
 
     useEffect(() => {
         (async () => {
             try {
                 setLoading(true);
                 setError('');
-                const data = await pedidoService.admin.getById(id);
-                setPedido(data);
+                // Workaround: Fetch all orders and filter locally because getById is restricted
+                const response = await pedidoService.admin.getAll();
+                const allOrders = response?.content || response || [];
+                const found = allOrders.find(p => String(p.id || p.pedidoId) === String(id));
+                
+                if (found) {
+                    setPedido(found);
+                } else {
+                    throw new Error('Pedido no encontrado en el listado.');
+                }
             } catch (e) {
                 console.error(e);
                 setError(e?.message || 'No se pudo cargar el pedido.');
@@ -79,11 +92,11 @@ export default function AdminPedidoDetalle() {
                         <h4>Cliente</h4>
                         <div className="kv">
                             <span className="k">Usuario ID</span>
-                            <span className="v">{pedido?.usuario?.id ?? '-'}</span>
+                            <span className="v">{pedido?.usuario?.id ?? pedido?.idUsuario ?? '-'}</span>
                         </div>
                         <div className="kv">
                             <span className="k">Email</span>
-                            <span className="v">{pedido?.usuario?.email ?? '-'}</span>
+                            <span className="v">{pedido?.usuario?.email ?? pedido?.emailUsuario ?? pedido?.cliente?.email ?? '-'}</span>
                         </div>
 
                         <div className="divider" />
@@ -95,12 +108,12 @@ export default function AdminPedidoDetalle() {
                                 pedido?.direccionEnvio?.numero,
                                 pedido?.direccionEnvio?.ciudad,
                                 pedido?.direccionEnvio?.cp ? `(${pedido.direccionEnvio.cp})` : null,
-                            ].filter(Boolean).join(' ')}
+                            ].filter(Boolean).join(' ') || 'Información de envío no disponible'}
                         </p>
 
                         <h4 className="mt-3">Pago</h4>
                         <p className="muted">
-                            {pedido?.metodoPago?.tipo}
+                            {pedido?.metodoPago?.tipo ?? 'Método de pago no especificado'}
                             {pedido?.metodoPago?.proveedor ? ` — ${pedido.metodoPago.proveedor}` : ''}
                         </p>
                     </section>

@@ -20,7 +20,7 @@ export const checkAuth = createAsyncThunk(
 
       const payload = decodeJwt(token);
       const expMs = (payload.exp ?? 0) * 1000;
-      
+
       if (Date.now() >= expMs) {
         authService.logout();
         return null;
@@ -48,11 +48,11 @@ export const signUp = createAsyncThunk(
     try {
       const data = await authService.register(nombre, apellido, email, password);
       const token = data.token;
-      
+
       if (token) {
         const payload = decodeJwt(token);
         const rol = payload.role || null;
-        
+
         return {
           id: data.id ?? null,
           email: data.email ?? payload.sub ?? email,
@@ -61,7 +61,7 @@ export const signUp = createAsyncThunk(
           token,
         };
       }
-      
+
       return rejectWithValue('No se recibió token');
     } catch (error) {
       return rejectWithValue(error.message);
@@ -75,11 +75,11 @@ export const signIn = createAsyncThunk(
     try {
       const data = await authService.login(email, password);
       const token = data.token;
-      
+
       if (token) {
         const payload = decodeJwt(token);
         const rol = payload.role || null;
-        
+
         return {
           id: data.id ?? null,
           email: data.email ?? payload.sub ?? email,
@@ -88,7 +88,7 @@ export const signIn = createAsyncThunk(
           token,
         };
       }
-      
+
       return rejectWithValue('No se recibió token');
     } catch (error) {
       return rejectWithValue(error.message);
@@ -102,6 +102,29 @@ export const signOut = createAsyncThunk(
     try {
       authService.logout();
       return null;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+export const refreshUser = createAsyncThunk(
+  'auth/refreshUser',
+  async (_, { rejectWithValue }) => {
+    try {
+      const user = await authService.getCurrentUser();
+      if (!user) return rejectWithValue('No user found');
+
+      const token = authService.getToken();
+      const payload = decodeJwt(token);
+      const rol = payload.role || null;
+
+      return {
+        ...user,
+        rol,
+        roles: rol ? [rol] : [],
+        token,
+      };
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -194,6 +217,13 @@ const authSlice = createSlice({
       .addCase(signOut.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      });
+
+    // Refresh User
+    builder
+      .addCase(refreshUser.fulfilled, (state, action) => {
+        state.user = action.payload;
+        state.isAuthenticated = true;
       });
   },
 });

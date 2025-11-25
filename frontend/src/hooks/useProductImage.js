@@ -7,9 +7,9 @@ import { useMemo } from 'react';
 export const useProductImage = (imagen) => {
   return useMemo(() => {
     if (!imagen || typeof imagen !== 'string') return '/placeholder-product.png';
-    
+
     const trimmed = imagen.trim();
-    
+
     // Ya es una data URI o URL completa
     if (trimmed.startsWith('data:')) return trimmed;
     if (trimmed.startsWith('http') || trimmed.startsWith('/')) return trimmed;
@@ -22,7 +22,8 @@ export const useProductImage = (imagen) => {
       if (trimmed.startsWith('/9j')) mime = 'image/jpeg';
       else if (trimmed.startsWith('iVBOR')) mime = 'image/png';
       else if (trimmed.startsWith('R0lGOD')) mime = 'image/gif';
-      
+      else if (trimmed.startsWith('UklGR')) mime = 'image/webp';
+
       return `data:${mime};base64,${trimmed}`;
     }
 
@@ -30,7 +31,7 @@ export const useProductImage = (imagen) => {
     try {
       const decoded = decodeURIComponent(trimmed);
       if (decoded.startsWith('data:')) return decoded;
-    } catch {}
+    } catch { }
 
     // Fallback a placeholder
     return '/placeholder-product.png';

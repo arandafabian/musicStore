@@ -12,6 +12,15 @@ export const usuarioService = {
     },
   },
 
+  // Perfil
+  actualizarPerfil(datos) {
+    return httpClient.put('/api/usuarios/perfil', datos);
+  },
+
+  cambiarContrasena(actual, nueva) {
+    return httpClient.post('/api/usuarios/password', { actual, nueva });
+  },
+
   // Métodos de pago
   MetodosDePago: {
     getAll() {

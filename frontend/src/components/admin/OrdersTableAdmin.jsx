@@ -45,7 +45,9 @@ export default function OrdersTableAdmin({ items = [], className = '' }) {
             const fecha = p?.fecha ?? p?.fechaCreacion ?? p?.createdAt;
             const total = p?.total ?? p?.montoTotal ?? 0;
             const estado = p?.estado ?? p?.status ?? '—';
-            const cliente = p?.usuario?.email || p?.emailUsuario || p?.cliente?.email || '—';
+            const cliente = p?.usuario?.email || p?.emailUsuario || p?.cliente?.email || 
+                            (p?.usuario?.nombre ? `${p.usuario.nombre} ${p.usuario.apellido || ''}` : null) ||
+                            (p?.idUsuario ? `User #${p.idUsuario}` : '—');
             const itemsCount = Array.isArray(p?.items) ? p.items.reduce((n, it) => n + (it?.cantidad || 0), 0) : (p?.cantidadItems ?? '—');
 
             return (

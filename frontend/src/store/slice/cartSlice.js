@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { carritoService } from '../../services';
+import { carritoService, productoService } from '../../services';
 
 // Estado inicial
 const initialState = {
@@ -17,14 +17,39 @@ export const fetchCart = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const carritoData = await carritoService.get();
-      const items = Array.isArray(carritoData) 
-        ? carritoData 
+      let items = Array.isArray(carritoData)
+        ? carritoData
         : (carritoData?.items || []);
-      
-      const itemCount = items.reduce((sum, item) => sum + (item.cantidad || 0), 0);
-      const total = items.reduce((sum, item) => sum + parseFloat(item.subtotal || 0), 0);
-      
-      return { items, itemCount, total };
+
+      // Enriquecer items con detalles del producto (imágenes)
+      const itemsWithImages = await Promise.all(items.map(async (item) => {
+        try {
+          const productDetails = await productoService.getById(item.idProducto);
+          return {
+            ...item,
+            imagenBase64: productDetails.imagenBase64 || productDetails.imagen
+          };
+        } catch (e) {
+          console.error(`Error al cargar detalles del producto ${item.idProducto}`, e);
+          return item;
+        }
+      }));
+
+      const itemsFinal = itemsWithImages;
+      console.log('DEBUG: itemsFinal', JSON.stringify(itemsFinal, null, 2));
+
+      const itemCount = itemsFinal.reduce((sum, item) => sum + (item.cantidad || 0), 0);
+      const total = itemsFinal.reduce((sum, item) => {
+        const price = Number(item.precio || 0);
+        const qty = Number(item.cantidad || 0);
+        const sub = Number(item.subtotal) || (price * qty);
+
+        console.log(`DEBUG: item ${item.idProducto} sub: ${item.subtotal} calculated: ${price * qty} used: ${sub}`);
+        return sum + sub;
+      }, 0);
+      console.log('DEBUG: calculated total', total);
+
+      return { items: itemsFinal, itemCount, total };
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -56,7 +81,7 @@ export const updateCartItemQuantity = createAsyncThunk(
         await carritoService.removeItem(productId);
         await carritoService.addItem(productId, newQuantity);
       }
-      
+
       await dispatch(fetchCart());
       return { productId, newQuantity };
     } catch (error) {
@@ -83,12 +108,12 @@ export const clearCart = createAsyncThunk(
   async (_, { getState, dispatch, rejectWithValue }) => {
     try {
       const { items } = getState().cart;
-      
+
       // Eliminar todos los items
       await Promise.all(
         items.map(item => carritoService.removeItem(item.idProducto))
       );
-      
+
       await dispatch(fetchCart());
       return null;
     } catch (error) {

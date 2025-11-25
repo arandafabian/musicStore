@@ -23,7 +23,7 @@ function AddressModal({ open, onClose, onSuccess }) {
         e.preventDefault();
         try {
             setSaving(true);
-            const created = await usuarioService.agregarDireccionEnvio({
+            const created = await usuarioService.direcciones.create({
                 calle: form.calle.trim(),
                 numero: form.numero.trim(),
                 ciudad: form.ciudad.trim(),
@@ -112,7 +112,7 @@ function PaymentModal({ open, onClose, onSuccess }) {
                     cvv: card.cvv
                 };
             }
-            const created = await usuarioService.agregarMetodoPago(payload);
+            const created = await usuarioService.MetodosDePago.create(payload);
             onSuccess(created);
             onClose();
         } catch (err) {

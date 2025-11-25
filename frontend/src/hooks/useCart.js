@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 export const useCart = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { items, loading, error, isOpen } = useSelector((state) => state.cart);
+  const { items, loading, error, isOpen, total } = useSelector((state) => state.cart);
   const { isPreviewMode } = useSelector((state) => state.ui);
   const { user, isAuthenticated, isAdmin } = useAuth();
 
@@ -76,6 +76,7 @@ export const useCart = () => {
     loading,
     error,
     isOpen,
+    total,
     cartCount,
     isInCart,
     addProduct,

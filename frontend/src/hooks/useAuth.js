@@ -1,5 +1,5 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { signOut } from '../store/slice/authSlice';
+import { signOut, refreshUser } from '../store/slice/authSlice';
 import { resetCart } from '../store/slice/cartSlice';
 import { ROLES } from '../constants';
 import { hasAnyRole } from '../utils';
@@ -29,5 +29,7 @@ export const useAuth = () => {
     isAdmin,
     isUser,
     logout,
+    refreshUser: () => dispatch(refreshUser()),
+    checkAuthStatus: () => dispatch(refreshUser()), // Alias for compatibility
   };
 };
