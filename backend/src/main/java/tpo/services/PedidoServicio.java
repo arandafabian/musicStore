@@ -60,8 +60,8 @@ public class PedidoServicio implements IPedidoServicio {
         // 7) Descontar stock + armar detalles
         List<DetallePedido> detalles = crearDetallesYDescontarStock(pedido, carrito, productosPorId);
 
-        // 8) Persistir stock y detalles (forzar flush para asegurar que se guarde el stock)
-        productoRepo.saveAllAndFlush(new ArrayList<>(productosPorId.values()));
+        // 8) Persistir stock y detalles
+        productoRepo.saveAll(productosPorId.values());
         detallePedidoRepo.saveAll(detalles);
         pedido.setDetalles(detalles);
 
@@ -249,14 +249,8 @@ public class PedidoServicio implements IPedidoServicio {
         for (ItemCarrito item : carrito.getItems()) {
             Producto p = productosPorId.get(item.getProducto().getId());
 
-            // Descuento de inventario - CRÍTICO: restar antes de guardar
-            Integer stockActual = p.getStock();
-            Integer stockNuevo = stockActual - item.getCantidad();
-            p.setStock(stockNuevo);
-            
-            // Log para debug (opcional, comentar en producción)
-            System.out.println(String.format("Producto ID=%d: Stock %d -> %d (vendidos: %d)", 
-                p.getId(), stockActual, stockNuevo, item.getCantidad()));
+            // Descuento de inventario
+            p.setStock(p.getStock() - item.getCantidad());
 
             BigDecimal precioUnit = p.getPrecio();
             BigDecimal subtotal = precioUnit.multiply(BigDecimal.valueOf(item.getCantidad()));
