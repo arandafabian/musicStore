@@ -20,23 +20,27 @@ export default function AdminProductos() {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedMarca, setSelectedMarca] = useState('');
 
-  const fetchBase = useCallback(async () => {
-    try {
-      setLoading(true);
-      const [c, m] = await Promise.all([
-        categoriaService.getAll(),
-        marcaService.getAll(),
-      ]);
-      setCategorias(c?.content || c || []);
-      setMarcas(m?.content || m || []);
-      setError('');
-    } catch {
-      setError('No se pudieron cargar categorías/marcas.');
-    } finally {
-      setLoading(false);
-    }
+  // Cargar categorías y marcas una sola vez al montar
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoading(true);
+        const [c, m] = await Promise.all([
+          categoriaService.getAll(),
+          marcaService.getAll(),
+        ]);
+        setCategorias(c?.content || c || []);
+        setMarcas(m?.content || m || []);
+        setError('');
+      } catch {
+        setError('No se pudieron cargar categorías/marcas.');
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
+  // Cargar productos cuando cambien los filtros
   const fetchProductos = useCallback(async () => {
     try {
       const filtros = {};
@@ -61,7 +65,6 @@ export default function AdminProductos() {
     }
   }, [selectedCategory, selectedMarca, searchTerm]);
 
-  useEffect(() => { fetchBase(); }, [fetchBase]);
   useEffect(() => { fetchProductos(); }, [fetchProductos]);
 
   // Acciones
@@ -91,7 +94,7 @@ export default function AdminProductos() {
   if (error) {
     return (
       <div className="admin-wrapper">
-        <ErrorAlert message={error} onRetry={fetchBase} />
+        <ErrorAlert message={error} onRetry={() => window.location.reload()} />
       </div>
     );
   }

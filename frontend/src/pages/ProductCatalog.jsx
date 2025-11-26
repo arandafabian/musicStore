@@ -13,7 +13,6 @@ import {
   useAuth, 
   useCart, 
   useProductImage, 
-  useProductDiscount, 
   useDebounce, 
   useFilters,
   useUI
@@ -38,12 +37,10 @@ export const ProductCatalog = () => {
   // Debounce para el search (evitar requests excesivos)
   const debouncedSearch = useDebounce(searchTerm, 300);
 
-  useEffect(() => {
-    fetchInitialProducts();
-  }, []);
-
+  // Función unificada para cargar productos (inicial + con filtros)
   const fetchProducts = useCallback(async () => {
     try {
+      setLoading(true);
       const filtros = {};
       if (selectedCategory) filtros.categoria = parseInt(selectedCategory);
       if (selectedBrand) filtros.marca = parseInt(selectedBrand);
@@ -59,6 +56,8 @@ export const ProductCatalog = () => {
       else if (String(error.message).includes('Failed to fetch'))
         setError('🔌 Error de conexión.');
       else setError(`❌ Error: ${error.message}`);
+    } finally {
+      setLoading(false);
     }
   }, [selectedCategory, selectedBrand]);
 
@@ -80,21 +79,10 @@ export const ProductCatalog = () => {
     });
   }, [productos, debouncedSearch]);
 
+  // Cargar productos al montar y cuando cambien los filtros
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
-
-  const fetchInitialProducts = async () => {
-    try {
-      setLoading(true);
-      const productosData = await productoService.getAll();
-      setProductos(productosData?.content || []);
-    } catch {
-      setError('Error al cargar productos');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   if (loading) return <Loader variant="spinner" size="lg" text="Cargando catálogo..." fullScreen />;
   if (error)
@@ -218,9 +206,15 @@ export const ProductCatalog = () => {
 // Componente separado para tarjeta de producto
 const ProductCard = ({ producto, isInCart, onToggleCart }) => {
   const imageSrc = useProductImage(producto.imagenBase64);
-  const discount = useProductDiscount(producto);
   const { isPreviewMode } = useUI();
   const { isAdmin, isAuthenticated } = useAuth();
+
+  // Usar datos de descuento del backend
+  const hasDiscount = producto.precioFinal && producto.precio > producto.precioFinal;
+  const discountPercentage = hasDiscount 
+    ? Math.round(((producto.precio - producto.precioFinal) / producto.precio) * 100)
+    : 0;
+  const discountLabel = hasDiscount ? `-${discountPercentage}%` : null;
 
   return (
     <div className="product-card">
@@ -233,9 +227,9 @@ const ProductCard = ({ producto, isInCart, onToggleCart }) => {
             e.target.src = '/placeholder-product.png';
           }}
         />
-        {discount.hasDiscount && (
-          <div className="discount-badge" title={discount.name || ''}>
-            {discount.label}
+        {hasDiscount && (
+          <div className="discount-badge" title={producto.descuentoNombre || 'Descuento'}>
+            {discountLabel}
           </div>
         )}
         {(!producto.stock || producto.stock === 0) && (
@@ -248,18 +242,18 @@ const ProductCard = ({ producto, isInCart, onToggleCart }) => {
           <h3 className="product-title">{producto.nombre}</h3>
 
           <div className="product-price">
-            {discount.hasDiscount ? (
+            {hasDiscount ? (
               <>
                 <span className="price-final">
-                  {formatPrice(discount.finalPrice)}
+                  {formatPrice(producto.precioFinal)}
                 </span>
                 <span className="price-original">
-                  {formatPrice(discount.basePrice)}
+                  {formatPrice(producto.precio)}
                 </span>
               </>
             ) : (
               <span className="price-final">
-                {formatPrice(discount.basePrice)}
+                {formatPrice(producto.precio)}
               </span>
             )}
           </div>

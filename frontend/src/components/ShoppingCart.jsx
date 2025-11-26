@@ -73,12 +73,12 @@ export const ShoppingCart = ({ isOpen, onClose }) => {
   const { items: cartItems, loading, total, removeProduct } = useCart();
   const navigate = useNavigate();
 
-  // Solo refetch cuando se abre el carrito, no al montar
+  // Cargar carrito cuando se abra el sidebar
   useEffect(() => {
-    if (user && isOpen && cartItems.length === 0) {
+    if (user && isOpen) {
       dispatch(fetchCart());
     }
-  }, [isOpen, user, dispatch, cartItems.length]);
+  }, [isOpen, user, dispatch]);
 
   const updateQuantity = async (productoId, newQuantity) => {
     try {

@@ -1,9 +1,8 @@
-import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { Header } from '../Header';
 import { ShoppingCart } from '../ShoppingCart';
-import { fetchCart, openCart, closeCart } from '../../store/slice/cartSlice';
+import { openCart, closeCart } from '../../store/slice/cartSlice';
 import { useAuth, useCart } from '../../hooks';
 
 export function MainLayout() {
@@ -11,11 +10,8 @@ export function MainLayout() {
   const { user } = useAuth();
   const { cartCount, isOpen, addProduct } = useCart();
 
-  useEffect(() => {
-    if (user) {
-      dispatch(fetchCart());
-    }
-  }, [user, dispatch]);
+  // No cargamos el carrito aquí para evitar llamadas duplicadas
+  // ShoppingCart lo cargará cuando el usuario lo abra
 
   const handleAddToCart = async (product) => {
     await addProduct(product.id, 1);
