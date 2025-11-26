@@ -9,6 +9,7 @@ export default function PedidoConfirmacion() {
   const { id } = useParams();
   const { state } = useLocation();
   const pedidoState = state?.pedido; 
+  const isDummy = state?.isDummy || pedidoState?.isDummy;
 
   const [pedido, setPedido] = useState(pedidoState || null);
   const [loading, setLoading] = useState(!pedidoState);
@@ -201,6 +202,20 @@ export default function PedidoConfirmacion() {
 
   return (
     <div className="page-container pedido-confirmacion">
+      {isDummy && (
+        <div className="alert alert-warning" style={{ 
+          marginBottom: '1.5rem', 
+          padding: '1rem', 
+          backgroundColor: '#fef3c7', 
+          border: '2px solid #f59e0b',
+          borderRadius: '0.5rem',
+          textAlign: 'center',
+          fontWeight: 'bold'
+        }}>
+          ⚠️ Esta es una orden de prueba (Vista Cliente de Administrador). No se realizó ningún pedido real.
+        </div>
+      )}
+      
       <div className="panel success-panel">
         <div className="panel-head">
           <h2>{esDesdeCheckout ? '🎉 ¡Gracias por tu compra!' : '📦 Detalle del Pedido'}</h2>

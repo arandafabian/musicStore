@@ -159,6 +159,17 @@ export default function AdminDescuentos() {
             </div>
 
             <div>
+              <label className="label">Mínimo compra (opcional)</label>
+              <input
+                type="number"
+                step="0.01"
+                className="input"
+                value={form.minCompra}
+                onChange={(e) => setForm({ ...form, minCompra: e.target.value })}
+              />
+            </div>
+
+            <div>
               <label className="label">Desde</label>
               <input
                 type="datetime-local"
@@ -180,7 +191,7 @@ export default function AdminDescuentos() {
               />
             </div>
 
-            <div>
+            <div className="col-span-2">
               <label className="label">
                 <input
                   type="checkbox"
@@ -193,65 +204,58 @@ export default function AdminDescuentos() {
             </div>
 
             <div className="col-span-2">
-              <p className="muted">
-                Alcance (elegí <b>uno</b>):
-              </p>
-              <div className="grid-3">
-                <label className="label">Marca</label>
-                <select
-                  className="select"
-                  value={form.idMarca}
-                  onChange={(e) =>
-                    setForm({ ...form, idMarca: e.target.value, idCategoria: '', esGlobal: false })
-                  }
-                >
-                  <option value="">Seleccionar marca</option>
-                  {marcas.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.nombre}
-                    </option>
-                  ))}
-                </select>
-                <div />
-                <label className="label">Categoría</label>
-                <select
-                  className="select"
-                  value={form.idCategoria}
-                  onChange={(e) =>
-                    setForm({ ...form, idCategoria: e.target.value, idMarca: '', esGlobal: false })
-                  }
-                >
-                  <option value="">Seleccionar categoría</option>
-                  {categorias.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nombre}
-                    </option>
-                  ))}
-                </select>
-                <div />
-                <label className="label">Global</label>
-                <input
-                  type="checkbox"
-                  checked={form.esGlobal}
-                  onChange={(e) =>
-                    setForm({ ...form, esGlobal: e.target.checked, idMarca: '', idCategoria: '' })
-                  }
-                />
+              <label className="label">Alcance (elegí uno)</label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginTop: '8px' }}>
+                <div>
+                  <label className="label" style={{ fontSize: '0.875rem' }}>Marca</label>
+                  <select
+                    className="select"
+                    value={form.idMarca}
+                    onChange={(e) =>
+                      setForm({ ...form, idMarca: e.target.value, idCategoria: '', esGlobal: false })
+                    }
+                  >
+                    <option value="">—</option>
+                    {marcas.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label" style={{ fontSize: '0.875rem' }}>Categoría</label>
+                  <select
+                    className="select"
+                    value={form.idCategoria}
+                    onChange={(e) =>
+                      setForm({ ...form, idCategoria: e.target.value, idMarca: '', esGlobal: false })
+                    }
+                  >
+                    <option value="">—</option>
+                    {categorias.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label" style={{ fontSize: '0.875rem' }}>Global</label>
+                  <div style={{ marginTop: '8px' }}>
+                    <input
+                      type="checkbox"
+                      checked={form.esGlobal}
+                      onChange={(e) =>
+                        setForm({ ...form, esGlobal: e.target.checked, idMarca: '', idCategoria: '' })
+                      }
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div>
-              <label className="label">Mínimo compra (opcional)</label>
-              <input
-                type="number"
-                step="0.01"
-                className="input"
-                value={form.minCompra}
-                onChange={(e) => setForm({ ...form, minCompra: e.target.value })}
-              />
-            </div>
-
-            <div className="form-actions">
+            <div className="col-span-2 form-actions">
               <button type="submit" className="btn btn-primary">
                 {edit ? 'Guardar' : 'Crear'}
               </button>

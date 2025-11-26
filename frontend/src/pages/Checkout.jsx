@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { pedidoService, usuarioService } from '../services';
 import { formatPrice } from '../utils';
 import { Loader } from '../components/ui';
-import { useAuth, useCart } from '../hooks';
+import { useAuth, useCart, useUI } from '../hooks';
 
 function AddressModal({ open, onClose, onSuccess }) {
     const [form, setForm] = useState({
@@ -266,7 +266,8 @@ function PaymentModal({ open, onClose, onSuccess }) {
 }
 
 export default function Checkout() {
-    const { user } = useAuth();
+    const { user, isAdmin } = useAuth();
+    const { isPreviewMode } = useUI();
     const navigate = useNavigate();
     const { items: cartItems, total: cartTotal } = useCart();
 
@@ -319,6 +320,33 @@ export default function Checkout() {
 
         try {
             setSubmitting(true);
+            
+            // Si es admin en modo preview, no hacer request real
+            if (isAdmin && isPreviewMode) {
+                const direccionSeleccionada = direcciones.find(d => d.id === Number(idDireccionEnvio));
+                const metodoPagoSeleccionado = metodos.find(m => m.id === Number(idMetodoPago));
+                
+                const dummyPedido = {
+                    id: `PREVIEW-${Date.now()}`,
+                    fecha: new Date().toISOString(),
+                    total: total,
+                    estado: 'PENDIENTE',
+                    detalles: items.map(item => ({
+                        productoNombre: item.nombre,
+                        cantidad: item.cantidad,
+                        precioUnitario: item.precio,
+                        subtotal: item.precio * item.cantidad
+                    })),
+                    direccionEnvio: direccionSeleccionada,
+                    metodoPago: metodoPagoSeleccionado,
+                    isDummy: true
+                };
+                
+                navigate(`/pedido/${dummyPedido.id}`, { state: { pedido: dummyPedido, isDummy: true } });
+                return;
+            }
+            
+            // Flujo normal para usuarios regulares
             const payload = {
                 idDireccionEnvio: Number(idDireccionEnvio),
                 idMetodoPago: Number(idMetodoPago),

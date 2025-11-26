@@ -178,6 +178,18 @@
 .table td {
     padding: 12px 10px;
     border-bottom: 1px solid #eef0f4;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.table th:first-child,
+.table td:first-child {
+    text-align: left;
+}
+
+.table th:last-child,
+.table td:last-child {
+    text-align: right;
 }
 
 .table-striped tbody tr:nth-child(odd) {
