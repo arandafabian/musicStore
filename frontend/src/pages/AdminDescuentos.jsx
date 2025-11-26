@@ -68,8 +68,8 @@ export default function AdminDescuentos() {
       fechaFin: (d.fechaFin || '').slice(0, 16),
       activo: !!d.activo,
       esGlobal: !!d.esGlobal,
-      idMarca: d.idMarca || '',
-      idCategoria: d.idCategoria || '',
+      idMarca: d.idMarca ? String(d.idMarca) : '',
+      idCategoria: d.idCategoria ? String(d.idCategoria) : '',
       minCompra: d.minCompra ?? '',
     });
   };

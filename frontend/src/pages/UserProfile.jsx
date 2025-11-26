@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../hooks/useAuth";
+import { useUI } from "../hooks/useUI";
 import { useModal } from "../hooks/useModal";
 import { usuarioService, pedidoService } from "../services";
 import { formatPrice, formatDate } from "../utils";
@@ -7,6 +8,7 @@ import { Link } from "react-router-dom";
 
 export const UserProfile = () => {
   const { user, loading: authLoading, checkAuthStatus, isAdmin } = useAuth();
+  const { isPreviewMode } = useUI();
   
   // Modales
   const direccionModal = useModal();
@@ -71,8 +73,8 @@ export const UserProfile = () => {
         email: user.email || "",
       });
 
-      // No cargar direcciones ni métodos de pago si es admin
-      if (!isAdmin) {
+      // Cargar direcciones y métodos de pago si NO es admin, o si es admin en modo preview
+      if (!isAdmin || (isAdmin && isPreviewMode)) {
         try {
           const [direccionesData, metodosPagoData] = await Promise.all([
             usuarioService.direcciones.getAll(),
@@ -110,7 +112,7 @@ export const UserProfile = () => {
     if (!authLoading) {
       loadProfileData();
     }
-  }, [user, authLoading]);
+  }, [user, authLoading, isPreviewMode]);
 
   // --- Handlers ---
   const handleDireccionChange = (e) =>
@@ -471,8 +473,8 @@ export const UserProfile = () => {
         )}
       </div>
 
-      {/* Direcciones - Solo para usuarios no admin */}
-      {!isAdmin && (
+      {/* Direcciones - Solo para usuarios no admin, o admin en modo preview */}
+      {(!isAdmin || (isAdmin && isPreviewMode)) && (
         <div className="profile-section">
           <h3>Direcciones de Envío</h3>
           {loadingData ? (
@@ -539,8 +541,8 @@ export const UserProfile = () => {
         </div>
       )}
 
-      {/* Métodos de Pago - Solo para usuarios no admin */}
-      {!isAdmin && (
+      {/* Métodos de Pago - Solo para usuarios no admin, o admin en modo preview */}
+      {(!isAdmin || (isAdmin && isPreviewMode)) && (
         <div className="profile-section">
         <h3>Métodos de Pago</h3>
         {loadingData ? (
