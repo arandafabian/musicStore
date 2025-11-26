@@ -196,9 +196,11 @@ public class PedidoServicio implements IPedidoServicio {
         if (cantPorProducto.isEmpty()) return Collections.emptyMap();
 
         List<Long> ids = new ArrayList<>(cantPorProducto.keySet());
-        List<Producto> bloqueados = productoRepo.findAllByIdForUpdate(ids); // lock PESSIMISTIC_WRITE
+        
+        // Usar findAllById que es el método estándar de JpaRepository
+        List<Producto> productos = productoRepo.findAllById(ids);
 
-        Map<Long, Producto> porId = bloqueados.stream()
+        Map<Long, Producto> porId = productos.stream()
                 .collect(Collectors.toMap(Producto::getId, p -> p));
 
         for (Map.Entry<Long, Integer> e : cantPorProducto.entrySet()) {
