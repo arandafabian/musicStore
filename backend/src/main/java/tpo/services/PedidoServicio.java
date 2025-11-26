@@ -196,7 +196,7 @@ public class PedidoServicio implements IPedidoServicio {
         if (cantPorProducto.isEmpty()) return Collections.emptyMap();
 
         List<Long> ids = new ArrayList<>(cantPorProducto.keySet());
-        List<Producto> bloqueados = productoRepo.findAllByIdForUpdate(ids); // lock PESSIMISTIC_WRITE
+        List<Producto> bloqueados = productoRepo.findAllById(ids); // lock PESSIMISTIC_WRITE
 
         Map<Long, Producto> porId = bloqueados.stream()
                 .collect(Collectors.toMap(Producto::getId, p -> p));
