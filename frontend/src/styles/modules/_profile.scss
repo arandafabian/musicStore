@@ -226,13 +226,10 @@ input {
 
   .order-actions {
     display: flex;
+    justify-content: center;
     gap: 0.75rem;
-    margin-top: 0.5rem;
-
-    @media (min-width: 768px) {
-      margin-top: 0;
-      margin-left: auto;
-    }
+    margin-top: 0.75rem;
+    width: 100%;
   }
 
   .btn-view-order {
