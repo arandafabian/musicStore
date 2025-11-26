@@ -16,6 +16,7 @@ export default function AdminProductos() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
 
+  const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedMarca, setSelectedMarca] = useState('');
 
@@ -42,11 +43,23 @@ export default function AdminProductos() {
       if (selectedCategory) filtros.categoria = Number(selectedCategory);
       if (selectedMarca) filtros.marca = Number(selectedMarca);
       const res = await productoService.getAll(filtros);
-      setProductos(res?.content || res || []);
+      const allProducts = res?.content || res || [];
+      
+      // Filtrar localmente por el término de búsqueda
+      if (searchTerm.trim()) {
+        const term = searchTerm.toLowerCase().trim();
+        const filtered = allProducts.filter(p => 
+          p.nombre?.toLowerCase().includes(term) ||
+          p.descripcion?.toLowerCase().includes(term)
+        );
+        setProductos(filtered);
+      } else {
+        setProductos(allProducts);
+      }
     } catch (e) {
       setError(e.message || 'Error al cargar productos');
     }
-  }, [selectedCategory, selectedMarca]);
+  }, [selectedCategory, selectedMarca, searchTerm]);
 
   useEffect(() => { fetchBase(); }, [fetchBase]);
   useEffect(() => { fetchProductos(); }, [fetchProductos]);
@@ -65,7 +78,11 @@ export default function AdminProductos() {
     await fetchProductos();
   };
 
-  const clearFilters = () => { setSelectedCategory(''); setSelectedMarca(''); };
+  const clearFilters = () => { 
+    setSearchTerm('');
+    setSelectedCategory(''); 
+    setSelectedMarca(''); 
+  };
 
   if (loading) {
     return <Loader variant="spinner" size="lg" text="Cargando productos..." fullScreen />;
@@ -97,10 +114,18 @@ export default function AdminProductos() {
       <section className="admin-filters card">
         <div className="filters-grid">
           <div className="filter">
-            <div className="label-row">
-              <span className="icon">📁</span>
-              <label className="label">Categoría</label>
-            </div>
+            <label className="label-row">Buscar</label>
+            <input
+              type="text"
+              className="input"
+              placeholder="Por nombre o descripción..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+
+          <div className="filter">
+            <label className="label-row">Categoría</label>
             <select
               className="select"
               value={selectedCategory}
@@ -114,10 +139,7 @@ export default function AdminProductos() {
           </div>
 
           <div className="filter">
-            <div className="label-row">
-              <span className="icon">🏷️</span>
-              <label className="label">Marca</label>
-            </div>
+            <label className="label-row">Marca</label>
             <select
               className="select"
               value={selectedMarca}
@@ -130,7 +152,7 @@ export default function AdminProductos() {
             </select>
           </div>
 
-          {(selectedCategory || selectedMarca) && (
+          {(searchTerm || selectedCategory || selectedMarca) && (
             <div className="filter actions">
               <button className="btn btn-secondary" onClick={clearFilters}>
                 Limpiar filtros

@@ -17,15 +17,39 @@ export default function ProductFormAdmin({ producto, categorias, marcas, onSaved
   const imagePreview = useProductImage(form.imagen);
 
   useEffect(() => {
-    setForm({
-      nombre: producto?.nombre || '',
-      descripcion: producto?.descripcion || '',
-      precio: producto?.precio ?? '',
-      stock: producto?.stock ?? '',
-      categoriaId: producto?.categoria?.id || '',
-      marcaId: producto?.marca?.id || '',
-      imagen: producto?.imagenBase64 || ''
-    });
+    if (producto) {
+      // Manejar diferentes estructuras que puede tener el producto
+      const categoriaId = producto?.categoriaId 
+        || producto?.categoria?.id 
+        || producto?.idCategoria 
+        || '';
+      
+      const marcaId = producto?.marcaId 
+        || producto?.marca?.id 
+        || producto?.idMarca 
+        || '';
+
+      setForm({
+        nombre: producto?.nombre || '',
+        descripcion: producto?.descripcion || '',
+        precio: producto?.precio ?? '',
+        stock: producto?.stock ?? '',
+        categoriaId: String(categoriaId),
+        marcaId: String(marcaId),
+        imagen: producto?.imagenBase64 || ''
+      });
+    } else {
+      // Reset form cuando no hay producto (crear nuevo)
+      setForm({
+        nombre: '',
+        descripcion: '',
+        precio: '',
+        stock: '',
+        categoriaId: '',
+        marcaId: '',
+        imagen: ''
+      });
+    }
   }, [producto]);
 
   const set = (k, v) => setForm(prev => ({ ...prev, [k]: v }));

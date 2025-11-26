@@ -22,16 +22,8 @@ export default function AdminPedidoDetalle() {
             try {
                 setLoading(true);
                 setError('');
-                // Workaround: Fetch all orders and filter locally because getById is restricted
-                const response = await pedidoService.admin.getAll();
-                const allOrders = response?.content || response || [];
-                const found = allOrders.find(p => String(p.id || p.pedidoId) === String(id));
-                
-                if (found) {
-                    setPedido(found);
-                } else {
-                    throw new Error('Pedido no encontrado en el listado.');
-                }
+                const fetched = await pedidoService.getById(id);
+                setPedido(fetched);
             } catch (e) {
                 console.error(e);
                 setError(e?.message || 'No se pudo cargar el pedido.');
@@ -92,11 +84,21 @@ export default function AdminPedidoDetalle() {
                         <h4>Cliente</h4>
                         <div className="kv">
                             <span className="k">Usuario ID</span>
-                            <span className="v">{pedido?.usuario?.id ?? pedido?.idUsuario ?? '-'}</span>
+                            <span className="v">{pedido?.usuarioId ?? pedido?.usuario?.id ?? pedido?.idUsuario ?? '-'}</span>
+                        </div>
+                        <div className="kv">
+                            <span className="k">Nombre</span>
+                            <span className="v">
+                                {pedido?.usuarioNombre && pedido?.usuarioApellido 
+                                    ? `${pedido.usuarioNombre} ${pedido.usuarioApellido}`
+                                    : pedido?.usuario?.nombre 
+                                    ? `${pedido.usuario.nombre} ${pedido.usuario.apellido || ''}`
+                                    : '-'}
+                            </span>
                         </div>
                         <div className="kv">
                             <span className="k">Email</span>
-                            <span className="v">{pedido?.usuario?.email ?? pedido?.emailUsuario ?? pedido?.cliente?.email ?? '-'}</span>
+                            <span className="v">{pedido?.usuarioEmail ?? pedido?.usuario?.email ?? pedido?.emailUsuario ?? pedido?.cliente?.email ?? '-'}</span>
                         </div>
 
                         <div className="divider" />
@@ -119,7 +121,7 @@ export default function AdminPedidoDetalle() {
                     </section>
 
                     <section className="box">
-                        <h3>Ítems</h3>
+                        <h3>Productos</h3>
                         <ul className="summary-items">
                             {items.map((it, i) => (
                                 <li key={i} className="summary-item">

@@ -3,21 +3,19 @@ import PropTypes from 'prop-types';
 
 export default function BrandForm({ marca, onSave, onCancel }) {
   const [nombre, setNombre] = useState('');
-  const [descripcion, setDescripcion] = useState('');
 
   useEffect(() => {
     setNombre(marca?.nombre || '');
-    setDescripcion(marca?.descripcion || '');
   }, [marca]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onSave({ nombre, descripcion }, marca?.id);
+    onSave({ nombre }, marca?.id);
   };
 
   return (
     <form className="form" onSubmit={handleSubmit}>
-      <div className="form-grid">
+      <div className="form-col">
         <div className="form-row">
           <label className="label">Nombre</label>
           <input
@@ -26,17 +24,6 @@ export default function BrandForm({ marca, onSave, onCancel }) {
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Ej: Fender"
             required
-          />
-        </div>
-
-        <div className="form-row">
-          <label className="label">Descripción</label>
-          <textarea
-            className="textarea"
-            value={descripcion}
-            onChange={(e) => setDescripcion(e.target.value)}
-            placeholder="Opcional"
-            rows={3}
           />
         </div>
       </div>
