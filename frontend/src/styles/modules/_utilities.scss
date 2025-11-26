@@ -36,6 +36,38 @@
     font-size: .9rem;
 }
 
+// Alert styles
+.alert {
+    border-radius: $radius-8;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border: 1px solid;
+    
+    &.error {
+        background-color: #fee;
+        border-color: #fcc;
+        color: #c33;
+    }
+    
+    &.success {
+        background-color: #efe;
+        border-color: #cfc;
+        color: #3c3;
+    }
+    
+    &.warning {
+        background-color: #ffe;
+        border-color: #ffc;
+        color: #cc3;
+    }
+    
+    &.info {
+        background-color: #eef;
+        border-color: #ccf;
+        color: #33c;
+    }
+}
+
 // Grid layouts
 .grid-2 {
     display: grid;
