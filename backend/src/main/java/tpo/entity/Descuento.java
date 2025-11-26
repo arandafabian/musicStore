@@ -32,11 +32,11 @@ public class Descuento {
     private boolean activo = true;
 
     // Alcance
-    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="id_producto")
-    private Producto producto; // opcional
-
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="id_categoria")
     private Categoria categoria; // opcional
+
+    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="id_marca")
+    private Marca marca; // opcional
 
     @Column(name="es_global", nullable=false)
     private boolean esGlobal = false;

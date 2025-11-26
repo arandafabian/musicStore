@@ -48,11 +48,11 @@ public class DescuentosServicio implements IDescuentoServicio {
     }
 
     private void normalizarAlcance(Descuento d) {
-        int n = (d.getProducto() != null ? 1 : 0)
-                + (d.getCategoria() != null ? 1 : 0)
+        int n = (d.getCategoria() != null ? 1 : 0)
+                + (d.getMarca() != null ? 1 : 0)
                 + (d.isEsGlobal() ? 1 : 0);
         if (n != 1) {
-            throw new IllegalArgumentException("Definí exactamente un alcance: producto, categoría o global.");
+            throw new IllegalArgumentException("Definí exactamente un alcance: categoría, marca o global.");
         }
     }
 
@@ -67,10 +67,10 @@ public class DescuentosServicio implements IDescuentoServicio {
                 d.getTipo() != null ? d.getTipo().name() : null,
                 d.getValor(),
                 d.isEsGlobal(),
-                d.getProducto() != null ? d.getProducto().getId() : null,
-                d.getProducto() != null ? d.getProducto().getNombre() : null,
                 d.getCategoria() != null ? d.getCategoria().getId() : null,
-                d.getCategoria() != null ? d.getCategoria().getNombre() : null
+                d.getCategoria() != null ? d.getCategoria().getNombre() : null,
+                d.getMarca() != null ? d.getMarca().getId() : null,
+                d.getMarca() != null ? d.getMarca().getNombre() : null
         );
     }
 }

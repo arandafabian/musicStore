@@ -15,7 +15,7 @@ public interface IDescuentoRepositorio extends JpaRepository<Descuento, Long> {
           and :now between d.fechaInicio and d.fechaFin
           and (d.esGlobal = true
                or (d.categoria.id = :idCategoria)
-               or (d.producto.id = :idProducto))
+               or (d.marca.id = :idMarca))
     """)
-    List<Descuento> findVigentesFor(LocalDateTime now, Long idCategoria, Long idProducto);
+    List<Descuento> findVigentesFor(LocalDateTime now, Long idCategoria, Long idMarca);
 }
