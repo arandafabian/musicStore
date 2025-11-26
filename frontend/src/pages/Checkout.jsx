@@ -290,15 +290,18 @@ export default function Checkout() {
             try {
                 setLoading(true);
 
-                const [dirs, pays] = await Promise.all([
-                    usuarioService.direcciones.getAll(),
-                    usuarioService.MetodosDePago.getAll(),
-                ]);
-                setDirecciones(Array.isArray(dirs) ? dirs : []);
-                setMetodos(Array.isArray(pays) ? pays : []);
+                // Si es admin, no cargar direcciones ni métodos de pago
+                if (!isAdmin) {
+                    const [dirs, pays] = await Promise.all([
+                        usuarioService.direcciones.getAll(),
+                        usuarioService.MetodosDePago.getAll(),
+                    ]);
+                    setDirecciones(Array.isArray(dirs) ? dirs : []);
+                    setMetodos(Array.isArray(pays) ? pays : []);
 
-                if (Array.isArray(dirs) && dirs.length > 0) setIdDireccionEnvio(String(dirs[0].id));
-                if (Array.isArray(pays) && pays.length > 0) setIdMetodoPago(String(pays[0].id));
+                    if (Array.isArray(dirs) && dirs.length > 0) setIdDireccionEnvio(String(dirs[0].id));
+                    if (Array.isArray(pays) && pays.length > 0) setIdMetodoPago(String(pays[0].id));
+                }
 
                 if (!items.length) setError('Tu carrito está vacío.');
             } catch (e) {
@@ -308,7 +311,7 @@ export default function Checkout() {
                 setLoading(false);
             }
         })();
-    }, [items]);
+    }, [items, isAdmin]);
 
     const onSubmit = async (e) => {
         e.preventDefault();
