@@ -2,6 +2,7 @@
 package tpo.services;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -81,7 +82,21 @@ public class MarcaServicio implements IMarcaServicio {
         if (!repo.existsById(id)) {
             throw new ResponseStatusException(NOT_FOUND, "Marca no encontrada");
         }
-        repo.deleteById(id);
+
+        try {
+            repo.deleteById(id);
+            repo.flush();
+        } catch (Exception e) {
+            if (e.getCause() instanceof org.hibernate.exception.ConstraintViolationException
+                    || e instanceof org.springframework.dao.DataIntegrityViolationException) {
+
+                throw new ResponseStatusException(
+                        CONFLICT,
+                        "No se puede eliminar la marca porque está siendo utilizada por productos."
+                );
+            }
+            throw e;
+        }
     }
 
     private MarcaResponse toResponse(Marca m) {
