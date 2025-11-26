@@ -32,6 +32,60 @@ export default function PedidoConfirmacion() {
 
   const items = useMemo(() => Array.isArray(pedido?.detalles) ? pedido.detalles : [], [pedido]);
 
+  const handleDescargarPedido = () => {
+    if (!pedido) return;
+
+    const contenido = `
+╔════════════════════════════════════════╗
+║       CONFIRMACIÓN DE PEDIDO          ║
+╚════════════════════════════════════════╝
+
+N° de Pedido: #${pedido.id}
+Fecha: ${formatDate(pedido.fecha)}
+Estado: ${pedido.estado}
+
+────────────────────────────────────────
+DATOS DE ENVÍO
+────────────────────────────────────────
+${[
+  pedido?.direccionEnvio?.calle,
+  pedido?.direccionEnvio?.numero,
+  pedido?.direccionEnvio?.ciudad,
+  pedido?.direccionEnvio?.cp ? `(CP: ${pedido.direccionEnvio.cp})` : null,
+].filter(Boolean).join(' ')}
+
+────────────────────────────────────────
+MÉTODO DE PAGO
+────────────────────────────────────────
+${pedido?.metodoPago?.tipo || 'No especificado'}${pedido?.metodoPago?.proveedor ? ` - ${pedido.metodoPago.proveedor}` : ''}
+
+────────────────────────────────────────
+PRODUCTOS
+────────────────────────────────────────
+${items.map(it => `
+• ${it.nombreProducto}
+  Cantidad: ${it.cantidad}
+  Subtotal: ${formatPrice(it.subtotal ?? (Number(it.precioUnitario) * Number(it.cantidad)))}
+`).join('')}
+────────────────────────────────────────
+TOTAL: ${formatPrice(pedido.total)}
+════════════════════════════════════════
+
+¡Gracias por tu compra!
+Si tenés dudas, escribinos con el N° de pedido #${pedido.id}
+    `.trim();
+
+    const blob = new Blob([contenido], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `pedido-${pedido.id}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (loading) {
     return <Loader variant="pulse" size="lg" text="Cargando confirmación..." fullScreen />;
   }
@@ -97,10 +151,10 @@ export default function PedidoConfirmacion() {
             </div>
 
             <div className="actions mt-3">
-              <button className="btn btn-secondary" onClick={() => window.print()}>
-                Imprimir / Guardar PDF
-              </button>
               <Link to="/catalogo" className="btn btn-primary">Seguir comprando</Link>
+              <button className="btn btn-secondary" onClick={handleDescargarPedido}>
+                📥 Descargar pedido
+              </button>
             </div>
           </section>
 

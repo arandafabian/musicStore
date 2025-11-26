@@ -135,8 +135,12 @@
             gap: 1rem;
         }
 
-        .btn-secondary {
+        .btn,
+        .btn-secondary,
+        .btn-primary {
             flex: 0 0 auto;
+            width: auto;
+            min-width: 140px;
         }
 
         /* CTA rojo (#ff5252) compacto */
@@ -146,7 +150,6 @@
             background-size: 200% auto;
             color: #fff;
             box-shadow: 0 8px 18px rgba(255, 82, 82, .35);
-            flex: 0 0 auto;
             padding: .7rem 1.5rem;
 
             &:hover:enabled {
@@ -169,38 +172,219 @@
    CONFIRMATION PAGE STYLES
    =========================== */
 .pedido-confirmacion {
+    .success-panel {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .panel-head {
+        text-align: center;
+        padding: 2rem;
+        background: linear-gradient(135deg, $green-500 0%, $green-600 100%);
+        color: white;
+        border-radius: 12px 12px 0 0;
+
+        h2 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.95);
+            margin: 0;
+            font-size: 1.1rem;
+        }
+    }
+
+    .panel-body {
+        padding: 2rem;
+    }
+
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+
+        @include respond($to: $bp-md) {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+    }
+
     .box {
         background: #fff;
         border-radius: 12px;
-        padding: 1rem;
+        padding: 1.5rem;
+        border: 1px solid $gray-200;
+        box-shadow: $shadow-sm;
+
+        h3 {
+            margin: 0 0 1.5rem 0;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: $gray-900;
+            border-bottom: 2px solid $gray-200;
+            padding-bottom: 0.75rem;
+        }
+
+        h4 {
+            margin: 1.5rem 0 0.5rem 0;
+            font-size: 1rem;
+            font-weight: 600;
+            color: $gray-700;
+        }
     }
 
     .kv {
         display: flex;
         justify-content: space-between;
-        margin: .25rem 0;
+        align-items: center;
+        margin: 0.75rem 0;
+        padding: 0.5rem 0;
 
         .k {
-            color: $gray-500;
+            color: $gray-600;
+            font-size: 0.95rem;
+            font-weight: 500;
         }
 
         .v {
-            font-weight: 500;
+            font-weight: 600;
+            color: $gray-900;
+            font-size: 1rem;
         }
+    }
+
+    .divider {
+        height: 1px;
+        background: $gray-200;
+        margin: 1.5rem 0;
+    }
+
+    .muted {
+        color: $gray-600;
+        margin: 0.5rem 0;
+        line-height: 1.5;
     }
 
     .total-line {
         display: flex;
         justify-content: space-between;
-        font-size: 1.15rem;
+        align-items: center;
+        font-size: 1.3rem;
+        padding: 1rem 0;
+        margin-top: 1rem;
+        border-top: 2px solid $gray-300;
+        
+        span {
+            font-weight: 700;
+            color: $gray-800;
+        }
+
+        strong {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: $green-600;
+        }
     }
 
-    .subtitle {
-        color: $gray-500;
-        margin-top: .25rem;
+    .summary-items {
+        list-style: none;
+        padding: 0;
+        margin: 1.5rem 0 0 0;
+        border-top: 2px solid $gray-200;
+        padding-top: 1.5rem;
+
+        .summary-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid $gray-100;
+
+            &:last-child {
+                border-bottom: none;
+            }
+
+            .summary-line {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 0.25rem;
+
+                &:last-child {
+                    margin-bottom: 0;
+                }
+            }
+
+            .summary-name {
+                font-weight: 600;
+                color: $gray-900;
+                font-size: 1rem;
+            }
+
+            .summary-qty {
+                color: $gray-500;
+                font-size: 0.9rem;
+                font-weight: 500;
+            }
+
+            .summary-price {
+                color: $gray-700;
+                font-weight: 600;
+                font-size: 1rem;
+            }
+        }
     }
 
-    .hint {
-        margin-left: 3rem;
+    .actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 2rem;
+
+        @include respond($to: $bp-md) {
+            flex-direction: column;
+        }
+
+        .btn {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 180px;
+
+            @include respond($to: $bp-md) {
+                width: 100%;
+            }
+        }
+    }
+
+    .panel-foot {
+        padding: 1.5rem 2rem;
+        background: $gray-50;
+        border-radius: 0 0 12px 12px;
+        text-align: center;
+        border-top: 1px solid $gray-200;
+
+        .hint {
+            margin: 0;
+            color: $gray-600;
+            line-height: 1.6;
+            font-size: 0.95rem;
+
+            strong {
+                color: $gray-900;
+            }
+        }
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: $green-100;
+        color: $green-700;
     }
 }

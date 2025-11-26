@@ -137,8 +137,16 @@
 .modal-actions {
     padding: 1rem 1.25rem;
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 1rem;
     border-top: 1px solid $gray-200;
     background: #fff;
+
+    .btn,
+    .btn-primary,
+    .btn-secondary {
+        width: auto;
+        flex: 0 0 auto;
+        min-width: 120px;
+    }
 }
