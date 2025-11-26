@@ -203,7 +203,7 @@ export default function AdminDescuentos() {
                   type="checkbox"
                   checked={form.activo}
                   onChange={(e) => setForm({ ...form, activo: e.target.checked })}
-                  style={{ marginRight: '8px' }}
+                  style={{ marginRight: '8px', width: '2%'}}
                 />
                 Activo
               </label>
@@ -262,6 +262,7 @@ export default function AdminDescuentos() {
                     <input
                       type="checkbox"
                       checked={form.esGlobal}
+                      style={{ width: '10%' }}
                       onChange={(e) =>
                         setForm({ ...form, esGlobal: e.target.checked, idMarca: '', idCategoria: '' })
                       }
