@@ -43,8 +43,4 @@ public class ProductoControlador {
         return servicio.detalle(id);
     }
 
-    @GetMapping("/{id}/reviews")
-    public List<ResenaResponse> obtenerResenas(@PathVariable Long id) {
-        return resenaServicio.obtenerResenasPorProducto(id);
-    }
 }
