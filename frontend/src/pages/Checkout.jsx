@@ -106,11 +106,6 @@ function PaymentModal({ open, onClose, onSuccess }) {
                     tipo: 'CONTRAENTREGA',
                     proveedor: 'Contraentrega'
                 };
-            } else if (tipo === 'MERCADOPAGO') {
-                payload = { 
-                    tipo: 'MERCADOPAGO',
-                    proveedor: 'MercadoPago'
-                };
             } else if (tipo === 'TARJETA') {
                 payload = {
                     tipo: 'TARJETA',
@@ -160,16 +155,6 @@ function PaymentModal({ open, onClose, onSuccess }) {
                                 <input
                                     type="radio"
                                     name="tipoPago"
-                                    value="MERCADOPAGO"
-                                    checked={tipo === 'MERCADOPAGO'}
-                                    onChange={() => setTipo('MERCADOPAGO')}
-                                />
-                                <span>MercadoPago</span>
-                            </label>
-                            <label className="radio">
-                                <input
-                                    type="radio"
-                                    name="tipoPago"
                                     value="TARJETA"
                                     checked={tipo === 'TARJETA'}
                                     onChange={() => setTipo('TARJETA')}
@@ -183,12 +168,6 @@ function PaymentModal({ open, onClose, onSuccess }) {
                         <div className="form-row">
                             <p className="hint">
                                 Pagarás en efectivo al momento de recibir tu pedido.
-                            </p>
-                        </div>
-                    ) : tipo === 'MERCADOPAGO' ? (
-                        <div className="form-row">
-                            <p className="hint">
-                                Serás redirigido a MercadoPago para completar el pago de forma segura.
                             </p>
                         </div>
                     ) : (

@@ -141,8 +141,6 @@ export const UserProfile = () => {
       
       if (selectedTipo === "CONTRAENTREGA") {
         proveedor = "Contraentrega";
-      } else if (selectedTipo === "MERCADOPAGO") {
-        proveedor = "MercadoPago";
       } else if (selectedTipo === "TARJETA") {
         proveedor = "Tarjeta de Crédito/Débito";
       }
@@ -566,7 +564,6 @@ export const UserProfile = () => {
                   required
                 >
                   <option value="CONTRAENTREGA">Contraentrega</option>
-                  <option value="MERCADOPAGO">MercadoPago</option>
                   <option value="TARJETA">Tarjeta de Crédito/Débito</option>
                 </select>
               </label>

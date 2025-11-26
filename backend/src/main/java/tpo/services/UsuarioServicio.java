@@ -173,6 +173,11 @@ public class UsuarioServicio implements IUsuarioServicio {
         MetodoPago nuevoMetodoPago = MetodoPago.builder()
                 .tipo(tipo)
                 .proveedor(proveedor)
+                .titular(request.titular())
+                .dni(request.dni())
+                .numero(request.numero())
+                .vencimiento(request.vencimiento())
+                .cvv(request.cvv())
                 .usuario(usuario)
                 .build();
 
