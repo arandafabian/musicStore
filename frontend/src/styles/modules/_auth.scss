@@ -48,7 +48,22 @@
     input {
         @include form-field;
         font-size: 1rem;
+        display: block;
     }
+}
+
+.btn-primary {
+    width: 100%;
+    text-align: center;
+    display: block;
+    margin: 0 auto;
+}
+
+.btn-link {
+    width: 100%;
+    text-align: center;
+    display: block;
+    margin: 1rem auto 0;
 }
 
 

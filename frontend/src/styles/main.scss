@@ -23,6 +23,13 @@
 @use 'modules/profile';
 @use 'modules/responsive';
 
+// Reset box-sizing
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
 body {
     font-family: $font-stack;
     background: $app-bg;
