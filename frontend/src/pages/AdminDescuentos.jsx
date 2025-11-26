@@ -68,8 +68,8 @@ export default function AdminDescuentos() {
       fechaFin: (d.fechaFin || '').slice(0, 16),
       activo: !!d.activo,
       esGlobal: !!d.esGlobal,
-      idMarca: d.marca?.id || '',
-      idCategoria: d.categoria?.id || '',
+      idMarca: d.idMarca || '',
+      idCategoria: d.idCategoria || '',
       minCompra: d.minCompra ?? '',
     });
   };
@@ -325,10 +325,10 @@ export default function AdminDescuentos() {
                         <td>
                           {d.esGlobal ? (
                             <Badge variant="neutral">Global</Badge>
-                          ) : d.marca ? (
-                            <>Marca: {d.marca.nombre}</>
-                          ) : d.categoria ? (
-                            <>Categoría: {d.categoria.nombre}</>
+                          ) : d.nombreMarca ? (
+                            <>Marca: {d.nombreMarca}</>
+                          ) : d.nombreCategoria ? (
+                            <>Categoría: {d.nombreCategoria}</>
                           ) : (
                             '—'
                           )}

@@ -21,14 +21,14 @@ public class CalcularPrecio {
     public PrecioConDescuento calcularPrecioProducto(Producto p) {
         var now = LocalDateTime.now();
         Long catId = (p.getCategoria() != null ? p.getCategoria().getId() : null);
-        Long prodId = p.getId();
+        Long marcaId = (p.getMarca() != null ? p.getMarca().getId() : null);
 
-        List<Descuento> candidatos = descuentoRepo.findVigentesFor(now, catId, prodId);
+        List<Descuento> candidatos = descuentoRepo.findVigentesFor(now, catId, marcaId);
 
-        // Prioridad: producto > categoría > global. Y dentro de cada grupo, el que más ahorro genere.
+        // Prioridad: marca > categoría > global. Y dentro de cada grupo, el que más ahorro genere.
         return candidatos.stream()
                 .sorted(Comparator.<Descuento>comparingInt(d ->
-                                d.getProducto()!=null ? 0 : (d.getCategoria()!=null ? 1 : (d.isEsGlobal()?2:3)))
+                                d.getMarca()!=null ? 0 : (d.getCategoria()!=null ? 1 : (d.isEsGlobal()?2:3)))
                         .thenComparing(d -> ahorro(p.getPrecio(), d)).reversed())
                 .findFirst()
                 .map(d -> {

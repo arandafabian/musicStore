@@ -6,7 +6,7 @@ import { formatPrice, formatDate } from "../utils";
 import { Link } from "react-router-dom";
 
 export const UserProfile = () => {
-  const { user, loading: authLoading, checkAuthStatus } = useAuth();
+  const { user, loading: authLoading, checkAuthStatus, isAdmin } = useAuth();
   
   // Modales
   const direccionModal = useModal();
@@ -71,21 +71,26 @@ export const UserProfile = () => {
         email: user.email || "",
       });
 
-      try {
-        const [direccionesData, metodosPagoData] = await Promise.all([
-          usuarioService.direcciones.getAll(),
-          usuarioService.MetodosDePago.getAll(),
-        ]).catch((err) => {
-          console.error("Err loading addr/pay:", err);
-          setError((prev) => (prev ? prev + " " : "") + "Err dir/pago.");
-          return [[], []];
-        });
-        setDirecciones(direccionesData || []);
-        setMetodosPago(metodosPagoData || []);
-      } catch (err) {
-        console.error("Err basic profile:", err);
-        setError((prev) => (prev ? prev + " " : "") + "Err datos básicos.");
-      } finally {
+      // No cargar direcciones ni métodos de pago si es admin
+      if (!isAdmin) {
+        try {
+          const [direccionesData, metodosPagoData] = await Promise.all([
+            usuarioService.direcciones.getAll(),
+            usuarioService.MetodosDePago.getAll(),
+          ]).catch((err) => {
+            console.error("Err loading addr/pay:", err);
+            setError((prev) => (prev ? prev + " " : "") + "Err dir/pago.");
+            return [[], []];
+          });
+          setDirecciones(direccionesData || []);
+          setMetodosPago(metodosPagoData || []);
+        } catch (err) {
+          console.error("Err basic profile:", err);
+          setError((prev) => (prev ? prev + " " : "") + "Err datos básicos.");
+        } finally {
+          setLoadingData(false);
+        }
+      } else {
         setLoadingData(false);
       }
 
@@ -466,74 +471,77 @@ export const UserProfile = () => {
         )}
       </div>
 
-      {/* Direcciones */}
-      <div className="profile-section">
-        <h3>Direcciones de Envío</h3>
-        {loadingData ? (
-          <p>Cargando...</p>
-        ) : direcciones.length === 0 ? (
-          <p>Sin direcciones.</p>
-        ) : (
-          <ul>
-            {direcciones.map((d) => (
-              <li key={d.id}>
-                {d.calle} {d.numero}, {d.ciudad} ({d.cp})
-              </li>
-            ))}
-          </ul>
-        )}
-        <button
-          onClick={() => {
-            direccionModal.toggle();
-            setError("");
-            setFormSuccess("");
-          }}
-          className="btn-add"
-        >
-          {direccionModal.isOpen ? "Cancelar" : "➕ Agregar"}
-        </button>
-        {direccionModal.isOpen && (
-          <form onSubmit={handleAddDireccion} className="add-form">
-            <h4>Nueva Dirección</h4>
-            <div className="form-grid">
-              <input
-                name="calle"
-                value={newDireccion.calle}
-                onChange={handleDireccionChange}
-                placeholder="Calle"
-                required
-              />
-              <input
-                name="numero"
-                value={newDireccion.numero}
-                onChange={handleDireccionChange}
-                placeholder="Número"
-                required
-              />
-              <input
-                name="ciudad"
-                value={newDireccion.ciudad}
-                onChange={handleDireccionChange}
-                placeholder="Ciudad"
-                required
-              />
-              <input
-                name="cp"
-                value={newDireccion.cp}
-                onChange={handleDireccionChange}
-                placeholder="C.P."
-                required
-              />
-            </div>
-            <button type="submit" disabled={formLoading} className="btn-primary">
-              {formLoading ? "Guardando..." : "Guardar"}
-            </button>
-          </form>
-        )}
-      </div>
+      {/* Direcciones - Solo para usuarios no admin */}
+      {!isAdmin && (
+        <div className="profile-section">
+          <h3>Direcciones de Envío</h3>
+          {loadingData ? (
+            <p>Cargando...</p>
+          ) : direcciones.length === 0 ? (
+            <p>Sin direcciones.</p>
+          ) : (
+            <ul>
+              {direcciones.map((d) => (
+                <li key={d.id}>
+                  {d.calle} {d.numero}, {d.ciudad} ({d.cp})
+                </li>
+              ))}
+            </ul>
+          )}
+          <button
+            onClick={() => {
+              direccionModal.toggle();
+              setError("");
+              setFormSuccess("");
+            }}
+            className="btn-add"
+          >
+            {direccionModal.isOpen ? "Cancelar" : "➕ Agregar"}
+          </button>
+          {direccionModal.isOpen && (
+            <form onSubmit={handleAddDireccion} className="add-form">
+              <h4>Nueva Dirección</h4>
+              <div className="form-grid">
+                <input
+                  name="calle"
+                  value={newDireccion.calle}
+                  onChange={handleDireccionChange}
+                  placeholder="Calle"
+                  required
+                />
+                <input
+                  name="numero"
+                  value={newDireccion.numero}
+                  onChange={handleDireccionChange}
+                  placeholder="Número"
+                  required
+                />
+                <input
+                  name="ciudad"
+                  value={newDireccion.ciudad}
+                  onChange={handleDireccionChange}
+                  placeholder="Ciudad"
+                  required
+                />
+                <input
+                  name="cp"
+                  value={newDireccion.cp}
+                  onChange={handleDireccionChange}
+                  placeholder="C.P."
+                  required
+                />
+              </div>
+              <button type="submit" disabled={formLoading} className="btn-primary">
+                {formLoading ? "Guardando..." : "Guardar"}
+              </button>
+            </form>
+          )}
+        </div>
+      )}
 
-      {/* Métodos de Pago */}
-      <div className="profile-section">
+      {/* Métodos de Pago - Solo para usuarios no admin */}
+      {!isAdmin && (
+        <div className="profile-section">
         <h3>Métodos de Pago</h3>
         {loadingData ? (
           <p>Cargando...</p>
@@ -641,7 +649,8 @@ export const UserProfile = () => {
             </button>
           </form>
         )}
-      </div>
+        </div>
+      )}
     </div>
   );
 };

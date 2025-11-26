@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { categoriaService, marcaService } from '../services';
 import { fetchCategorias, fetchMarcas } from '../store/slice/filtersSlice';
 import { useFilters } from '../hooks';
-import { Loader } from '../components/ui';
+import { Loader, ErrorAlert } from '../components/ui';
 import CategoryForm from '../components/admin/CategoryForm';
 import BrandForm from '../components/admin/BrandForm';
 import CategoryTable from '../components/admin/CategoryTable';
@@ -35,7 +35,8 @@ export default function AdminCatalogo() {
       await refreshFilters();
       setError('');
     } catch (e) {
-      setError(e.message || 'Error al guardar categoría');
+      const errorMsg = e.data?.message || e.message || 'Error al guardar categoría';
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -50,7 +51,8 @@ export default function AdminCatalogo() {
       await refreshFilters();
       setError('');
     } catch (e) {
-      setError(e.message || 'Error al guardar marca');
+      const errorMsg = e.data?.message || e.message || 'Error al guardar marca';
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -64,7 +66,8 @@ export default function AdminCatalogo() {
       await refreshFilters();
       setError('');
     } catch (e) {
-      setError(e.message || 'Error al eliminar categoría');
+      const errorMsg = e.data?.message || e.message || 'Error al eliminar categoría';
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -78,7 +81,8 @@ export default function AdminCatalogo() {
       await refreshFilters();
       setError('');
     } catch (e) {
-      setError(e.message || 'Error al eliminar marca');
+      const errorMsg = e.data?.message || e.message || 'Error al eliminar marca';
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -87,12 +91,6 @@ export default function AdminCatalogo() {
   if (filtersLoading && categorias.length === 0) {
     return <Loader variant="spinner" size="lg" text="Cargando catálogo..." fullScreen />;
   }
-  
-  if (error) return (
-    <div className="admin-wrapper">
-      <div className="alert error">{error}</div>
-    </div>
-  );
 
   return (
     <div className="admin-wrapper">
@@ -102,6 +100,12 @@ export default function AdminCatalogo() {
           <p className="muted">Crea, edita y elimina categorias y marcas del catálogo.</p>
         </div>
       </header>
+
+      {error && (
+        <div style={{ marginBottom: '1.5rem' }}>
+          <ErrorAlert message={error} onClose={() => setError('')} />
+        </div>
+      )}
 
       <div className="grid-2 gap-lg">
         <section className="panel">

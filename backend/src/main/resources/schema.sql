@@ -139,21 +139,21 @@ CREATE TABLE descuento (
                            fecha_inicio    TIMESTAMP     NOT NULL,
                            fecha_fin       TIMESTAMP     NOT NULL,
                            activo          BOOLEAN       NOT NULL DEFAULT TRUE,
-                           id_producto     BIGINT NULL,
                            id_categoria    BIGINT NULL,
+                           id_marca        BIGINT NULL,
                            es_global       BOOLEAN NOT NULL DEFAULT FALSE,
                            min_compra      NUMERIC(12,2) NULL CHECK (min_compra IS NULL OR min_compra >= 0), -- (opcional) aplica si total >= min_compra
 
     -- Llaves foráneas
-                           CONSTRAINT fk_descuento_producto
-                               FOREIGN KEY (id_producto) REFERENCES producto(id) ON DELETE SET NULL, -- O CASCADE si prefieres eliminar descuento al borrar producto
                            CONSTRAINT fk_descuento_categoria
                                FOREIGN KEY (id_categoria) REFERENCES categoria(id) ON DELETE SET NULL, -- O CASCADE
+                           CONSTRAINT fk_descuento_marca
+                               FOREIGN KEY (id_marca) REFERENCES marca(id) ON DELETE SET NULL, -- O CASCADE
 
     -- Restricción para asegurar que solo uno de los alcances esté definido
                            CONSTRAINT chk_descuento_alcance CHECK (
-                               (CASE WHEN id_producto IS NOT NULL THEN 1 ELSE 0 END +
-                                CASE WHEN id_categoria IS NOT NULL THEN 1 ELSE 0 END +
+                               (CASE WHEN id_categoria IS NOT NULL THEN 1 ELSE 0 END +
+                                CASE WHEN id_marca IS NOT NULL THEN 1 ELSE 0 END +
                                 CASE WHEN es_global THEN 1 ELSE 0 END) = 1
                                )
 );
@@ -215,14 +215,14 @@ INSERT INTO producto (id, nombre, descripcion, precio, stock, id_usuario, id_cat
                             id_marca = EXCLUDED.id_marca;
 
 -- 6. Descuentos
-INSERT INTO descuento (nombre, tipo, valor, fecha_inicio, fecha_fin, activo, es_global, id_categoria, id_producto)
+INSERT INTO descuento (nombre, tipo, valor, fecha_inicio, fecha_fin, activo, es_global, id_categoria, id_marca)
 VALUES ('Lanzamiento -20%', 'PERCENT', 20, now(), now() + interval '7 days', true, true, NULL, NULL)
     ON CONFLICT (nombre) DO NOTHING;
 
-INSERT INTO descuento (nombre, tipo, valor, fecha_inicio, fecha_fin, activo, id_categoria, es_global, id_producto)
+INSERT INTO descuento (nombre, tipo, valor, fecha_inicio, fecha_fin, activo, id_categoria, es_global, id_marca)
 VALUES ('Promo Cuerdas $100', 'FIXED', 100, now(), now() + interval '10 days', true, 1, false, NULL)
     ON CONFLICT (nombre) DO NOTHING;
 
-INSERT INTO descuento (nombre, tipo, valor, fecha_inicio, fecha_fin, activo, id_producto, es_global, id_categoria)
-VALUES ('Strato 15%', 'PERCENT', 15, now(), now() + interval '5 days', true, 101, false, NULL)
+INSERT INTO descuento (nombre, tipo, valor, fecha_inicio, fecha_fin, activo, id_marca, es_global, id_categoria)
+VALUES ('Descuento Fender 15%', 'PERCENT', 15, now(), now() + interval '5 days', true, 1, false, NULL)
     ON CONFLICT (nombre) DO NOTHING;

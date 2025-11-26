@@ -16,8 +16,8 @@ public record DescuentoResponse(
 
         // alcance
         boolean esGlobal,
-        Long idProducto,
-        String nombreProducto,
         Long idCategoria,
-        String nombreCategoria
+        String nombreCategoria,
+        Long idMarca,
+        String nombreMarca
 ) { }
