@@ -3,6 +3,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useModal } from "../hooks/useModal";
 import { usuarioService, pedidoService } from "../services";
 import { formatPrice, formatDate } from "../utils";
+import { Link } from "react-router-dom";
 
 export const UserProfile = () => {
   const { user, loading: authLoading, checkAuthStatus } = useAuth();
@@ -450,6 +451,14 @@ export const UserProfile = () => {
                   <span className={`order-status ${p.estado?.toLowerCase()}`}>{p.estado}</span>{" "}
                   <span className="order-items">{p.cantidadItems ?? "?"} items</span>{" "}
                   <span className="order-total">{formatPrice(p.total)}</span>
+                </div>
+                <div className="order-actions">
+                  <Link 
+                    to={`/pedido/${p.id}`} 
+                    className="btn-view-order"
+                  >
+                    👁️ Ver detalle completo
+                  </Link>
                 </div>
               </li>
             ))}

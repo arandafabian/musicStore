@@ -32,6 +32,9 @@ export default function PedidoConfirmacion() {
 
   const items = useMemo(() => Array.isArray(pedido?.detalles) ? pedido.detalles : [], [pedido]);
 
+  // Detectar si viene del checkout (state tiene pedido) o del historial (URL directa)
+  const esDesdeCheckout = Boolean(pedidoState);
+
   const handleDescargarPedido = () => {
     if (!pedido) return;
 
@@ -106,8 +109,13 @@ Si tenés dudas, escribinos con el N° de pedido #${pedido.id}
     <div className="page-container pedido-confirmacion">
       <div className="panel success-panel">
         <div className="panel-head">
-          <h2>🎉 ¡Gracias por tu compra!</h2>
-          <p className="subtitle">Tu pedido fue generado correctamente.</p>
+          <h2>{esDesdeCheckout ? '🎉 ¡Gracias por tu compra!' : '📦 Detalle del Pedido'}</h2>
+          <p className="subtitle">
+            {esDesdeCheckout 
+              ? 'Tu pedido fue generado correctamente.' 
+              : `Información completa del pedido #${pedido.id}`
+            }
+          </p>
         </div>
 
         <div className="panel-body grid-2">
@@ -151,7 +159,9 @@ Si tenés dudas, escribinos con el N° de pedido #${pedido.id}
             </div>
 
             <div className="actions mt-3">
-              <Link to="/catalogo" className="btn btn-primary">Seguir comprando</Link>
+              <Link to={esDesdeCheckout ? "/catalogo" : "/perfil"} className="btn btn-primary">
+                {esDesdeCheckout ? 'Seguir comprando' : '← Volver a mi perfil'}
+              </Link>
               <button className="btn btn-secondary" onClick={handleDescargarPedido}>
                 📥 Descargar pedido
               </button>
@@ -180,7 +190,10 @@ Si tenés dudas, escribinos con el N° de pedido #${pedido.id}
 
         <div className="panel-foot">
           <p className="hint">
-            Te enviamos la confirmación a tu correo. Si tenés dudas, escribinos con el N° de pedido <strong>#{pedido.id}</strong>.
+            {esDesdeCheckout 
+              ? `Te enviamos la confirmación a tu correo. Si tenés dudas, escribinos con el N° de pedido #${pedido.id}.`
+              : `Para consultas sobre este pedido, escribinos indicando el N° de pedido #${pedido.id}.`
+            }
           </p>
         </div>
       </div>
