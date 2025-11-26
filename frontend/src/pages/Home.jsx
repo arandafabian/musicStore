@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ROUTES } from '../constants';
 
 export const Home = () => {
   return (
@@ -7,7 +8,7 @@ export const Home = () => {
         <h2>Bienvenido a MusicStore</h2>
         <p>Descubre los mejores instrumentos musicales al mejor precio</p>
         <div className="hero-actions">
-          <Link to="/catalogo" className="btn-hero">Ver Catálogo</Link>
+          <Link to={ROUTES.CATALOGO} className="btn-hero">Ver Catálogo</Link>
         </div>
       </div>
       

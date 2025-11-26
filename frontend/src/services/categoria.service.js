@@ -1,19 +1,3 @@
-import { httpClient } from '../utils/http-client';
+import { createCRUDService } from './base.service';
 
-export const categoriaService = {
-  getAll() {
-    return httpClient.get('/api/categorias');
-  },
-
-  create(categoria) {
-    return httpClient.post('/api/admin/categorias', categoria);
-  },
-
-  update(id, categoria) {
-    return httpClient.put(`/api/admin/categorias/${id}`, categoria);
-  },
-
-  delete(id) {
-    return httpClient.delete(`/api/admin/categorias/${id}`);
-  },
-};
+export const categoriaService = createCRUDService('categorias');

@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { useAuth, useUI } from '../hooks';
+import { ROUTES } from '../constants';
 
 export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   const dispatch = useDispatch();
@@ -37,14 +38,14 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   return (
     <header className="header">
       <div className="header-container">
-        <Link to="/" className="logo">
+        <Link to={ROUTES.HOME} className="logo">
           MusicStore
           {isAdmin && isPreviewMode && <span className="preview-badge">Vista Cliente</span>}
         </Link>
 
         <nav className="nav">
-          <Link to="/" className="nav-link">Inicio</Link>
-          <Link to="/catalogo" className="nav-link">Catálogo</Link>
+          <Link to={ROUTES.HOME} className="nav-link">Inicio</Link>
+          <Link to={ROUTES.CATALOGO} className="nav-link">Catálogo</Link>
 
           {isAdmin && (
             <div className="dropdown" ref={adminMenuRef}>
@@ -57,28 +58,28 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
               {adminMenuOpen && (
                 <div className="dropdown-menu">
                   <Link 
-                    to="/admin/catalogo" 
+                    to={ROUTES.ADMIN.CATALOGO} 
                     className="dropdown-item"
                     onClick={() => setAdminMenuOpen(false)}
                   >
                     📂 Filtros
                   </Link>
                   <Link 
-                    to="/admin/productos" 
+                    to={ROUTES.ADMIN.PRODUCTOS} 
                     className="dropdown-item"
                     onClick={() => setAdminMenuOpen(false)}
                   >
                     📦 Productos
                   </Link>
                   <Link 
-                    to="/admin/pedidos" 
+                    to={ROUTES.ADMIN.PEDIDOS} 
                     className="dropdown-item"
                     onClick={() => setAdminMenuOpen(false)}
                   >
                     📋 Pedidos
                   </Link>
                   <Link 
-                    to="/admin/descuentos" 
+                    to={ROUTES.ADMIN.DESCUENTOS} 
                     className="dropdown-item"
                     onClick={() => setAdminMenuOpen(false)}
                   >
@@ -101,7 +102,7 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
 
           {user ? (
             <>
-              <Link to="/perfil" className="nav-link">Mi Perfil</Link>
+              <Link to={ROUTES.PERFIL} className="nav-link">Mi Perfil</Link>
 
               {/* Mostrar carrito solo si: no es admin O (es admin Y está en preview Y no está en ruta /admin) */}
               {(!isAdmin || (isAdmin && isPreviewMode && !inAdmin)) && (
@@ -118,7 +119,7 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
               </button>
             </>
           ) : (
-            <Link to="/login" className="btn-login">
+            <Link to={ROUTES.LOGIN} className="btn-login">
               Iniciar Sesión
             </Link>
           )}

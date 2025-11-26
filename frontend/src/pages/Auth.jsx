@@ -37,7 +37,7 @@ export const Auth = () => {
           setApellido("");
         } else {
           console.log("✅ Login exitoso");
-          navigate('/catalogo');
+          navigate(ROUTES.CATALOGO);
         }
       }
     } catch (err) {

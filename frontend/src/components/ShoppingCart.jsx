@@ -9,6 +9,7 @@ import {
   fetchCart, 
   updateCartItemQuantity
 } from '../store/slice/cartSlice';
+import { ROUTES, ASSETS } from '../constants';
 
 const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
   const imageSrc = useProductImage(item.imagenBase64 || item.imagen);
@@ -20,7 +21,7 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
           src={imageSrc}
           alt={item.nombreProducto || 'Producto'}
           className="cart-item-image"
-          onError={(e) => { e.target.src = '/placeholder-product.png'; }}
+          onError={(e) => { e.target.src = ASSETS.IMAGES.PLACEHOLDER_PRODUCT; }}
         />
       </div>
       <div className="cart-item-info">
@@ -137,7 +138,7 @@ export const ShoppingCart = ({ isOpen, onClose }) => {
                   disabled={cartItems.length === 0}
                   onClick={() => {
                     onClose();
-                    navigate('/checkout');
+                    navigate(ROUTES.CHECKOUT);
                   }}
                 >
                   💳 Comprar

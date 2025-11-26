@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import ProductsTableAdmin from '../components/admin/ProductsTableAdmin';
 import ProductFormAdmin from '../components/admin/ProductFormAdmin';
 import { LoadingCard, ErrorAlert, PageHeader, Modal, Loader } from '../components/ui';
+import { ROUTES } from '../constants';
 
 export default function AdminProductos() {
   const navigate = useNavigate();
@@ -107,7 +108,7 @@ export default function AdminProductos() {
         actions={
           <button
             className="btn btn-primary"
-            onClick={() => navigate('/admin/productos/nuevo')}
+            onClick={() => navigate(ROUTES.ADMIN.PRODUCTOS_NUEVO)}
           >
             + Nuevo producto
           </button>

@@ -1,39 +1,33 @@
 import { useMemo } from 'react';
+import { ASSETS } from '../constants';
 
 /**
  * Hook para procesar imágenes de productos
- * Maneja diferentes formatos: base64, URLs, data URIs
+ * El backend envía base64 puro, solo necesitamos agregar el prefijo data URI
  */
-export const useProductImage = (imagen) => {
+export const useProductImage = (imagenBase64) => {
   return useMemo(() => {
-    if (!imagen || typeof imagen !== 'string') return '/placeholder-product.png';
-
-    const trimmed = imagen.trim();
-
-    // Ya es una data URI o URL completa
-    if (trimmed.startsWith('data:')) return trimmed;
-    if (trimmed.startsWith('http') || trimmed.startsWith('/')) return trimmed;
-
-    // Detectar si es base64 puro
-    const base64Regex = /^[A-Za-z0-9+/=\s]+$/;
-    if (base64Regex.test(trimmed) && trimmed.length > 100) {
-      // Detectar tipo MIME por los primeros caracteres
-      let mime = 'image/png';
-      if (trimmed.startsWith('/9j')) mime = 'image/jpeg';
-      else if (trimmed.startsWith('iVBOR')) mime = 'image/png';
-      else if (trimmed.startsWith('R0lGOD')) mime = 'image/gif';
-      else if (trimmed.startsWith('UklGR')) mime = 'image/webp';
-
-      return `data:${mime};base64,${trimmed}`;
+    // Si no hay imagen, retornar placeholder
+    if (!imagenBase64 || typeof imagenBase64 !== 'string' || !imagenBase64.trim()) {
+      return ASSETS.IMAGES.PLACEHOLDER_PRODUCT;
     }
 
-    // Intentar decodificar URL encoding
-    try {
-      const decoded = decodeURIComponent(trimmed);
-      if (decoded.startsWith('data:')) return decoded;
-    } catch { }
+    const trimmed = imagenBase64.trim();
 
-    // Fallback a placeholder
-    return '/placeholder-product.png';
-  }, [imagen]);
+    // Si ya tiene el prefijo data URI, retornarla tal cual
+    if (trimmed.startsWith('data:')) {
+      return trimmed;
+    }
+
+    // El backend envía base64 puro, agregar prefijo data URI
+    // Detectar tipo MIME por magic bytes del base64
+    let mimeType = 'image/jpeg'; // Default a JPEG
+    
+    if (trimmed.startsWith('/9j/')) mimeType = 'image/jpeg';
+    else if (trimmed.startsWith('iVBORw')) mimeType = 'image/png';
+    else if (trimmed.startsWith('R0lGOD')) mimeType = 'image/gif';
+    else if (trimmed.startsWith('UklGR')) mimeType = 'image/webp';
+
+    return `data:${mimeType};base64,${trimmed}`;
+  }, [imagenBase64]);
 };
