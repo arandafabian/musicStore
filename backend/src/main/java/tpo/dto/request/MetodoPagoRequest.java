@@ -9,6 +9,7 @@ public record MetodoPagoRequest(
         String proveedor,
 
         String titular,
+        String dni,
         String numero,
         String vencimiento,
         String cvv

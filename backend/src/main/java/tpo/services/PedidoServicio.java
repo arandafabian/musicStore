@@ -60,8 +60,8 @@ public class PedidoServicio implements IPedidoServicio {
         // 7) Descontar stock + armar detalles
         List<DetallePedido> detalles = crearDetallesYDescontarStock(pedido, carrito, productosPorId);
 
-        // 8) Persistir stock y detalles
-        productoRepo.saveAll(productosPorId.values());
+        // 8) Persistir stock y detalles (forzar flush para asegurar que se guarde el stock)
+        productoRepo.saveAllAndFlush(new ArrayList<>(productosPorId.values()));
         detallePedidoRepo.saveAll(detalles);
         pedido.setDetalles(detalles);
 
@@ -196,9 +196,11 @@ public class PedidoServicio implements IPedidoServicio {
         if (cantPorProducto.isEmpty()) return Collections.emptyMap();
 
         List<Long> ids = new ArrayList<>(cantPorProducto.keySet());
-        List<Producto> bloqueados = productoRepo.findAllByIdForUpdate(ids); // lock PESSIMISTIC_WRITE
+        
+        // Usar findAllById que es el método estándar de JpaRepository
+        List<Producto> productos = productoRepo.findAllById(ids);
 
-        Map<Long, Producto> porId = bloqueados.stream()
+        Map<Long, Producto> porId = productos.stream()
                 .collect(Collectors.toMap(Producto::getId, p -> p));
 
         for (Map.Entry<Long, Integer> e : cantPorProducto.entrySet()) {
@@ -249,8 +251,14 @@ public class PedidoServicio implements IPedidoServicio {
         for (ItemCarrito item : carrito.getItems()) {
             Producto p = productosPorId.get(item.getProducto().getId());
 
-            // Descuento de inventario
-            p.setStock(p.getStock() - item.getCantidad());
+            // Descuento de inventario - CRÍTICO: restar antes de guardar
+            Integer stockActual = p.getStock();
+            Integer stockNuevo = stockActual - item.getCantidad();
+            p.setStock(stockNuevo);
+            
+            // Log para debug (opcional, comentar en producción)
+            System.out.println(String.format("Producto ID=%d: Stock %d -> %d (vendidos: %d)", 
+                p.getId(), stockActual, stockNuevo, item.getCantidad()));
 
             BigDecimal precioUnit = p.getPrecio();
             BigDecimal subtotal = precioUnit.multiply(BigDecimal.valueOf(item.getCantidad()));

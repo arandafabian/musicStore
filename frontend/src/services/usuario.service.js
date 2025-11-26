@@ -13,6 +13,10 @@ export const usuarioService = {
   },
 
   // Perfil
+  getPerfil() {
+    return httpClient.get('/api/usuarios/perfil');
+  },
+
   actualizarPerfil(datos) {
     return httpClient.put('/api/usuarios/perfil', datos);
   },

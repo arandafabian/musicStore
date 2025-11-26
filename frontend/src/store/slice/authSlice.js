@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { authService } from '../../services';
+import { authService, usuarioService } from '../../services';
 import { decodeJwt } from '../../utils/jwt';
 
 
@@ -26,11 +26,15 @@ export const checkAuth = createAsyncThunk(
         return null;
       }
 
-      const email = payload.sub;
+      // Cargar perfil completo
+      const perfil = await usuarioService.getPerfil();
       const rol = payload.role || null;
 
       return {
-        email,
+        id: perfil.id ?? null,
+        email: perfil.email ?? payload.sub,
+        nombre: perfil.nombre ?? null,
+        apellido: perfil.apellido ?? null,
         rol,
         roles: rol ? [rol] : [],
         token,
@@ -50,12 +54,16 @@ export const signUp = createAsyncThunk(
       const token = data.token;
 
       if (token) {
+        // Cargar perfil completo después del registro
+        const perfil = await usuarioService.getPerfil();
         const payload = decodeJwt(token);
         const rol = payload.role || null;
 
         return {
-          id: data.id ?? null,
-          email: data.email ?? payload.sub ?? email,
+          id: perfil.id ?? data.id ?? null,
+          email: perfil.email ?? data.email ?? payload.sub ?? email,
+          nombre: perfil.nombre ?? nombre,
+          apellido: perfil.apellido ?? apellido,
           rol,
           roles: rol ? [rol] : [],
           token,
@@ -77,12 +85,16 @@ export const signIn = createAsyncThunk(
       const token = data.token;
 
       if (token) {
+        // Cargar perfil completo después del login
+        const perfil = await usuarioService.getPerfil();
         const payload = decodeJwt(token);
         const rol = payload.role || null;
 
         return {
-          id: data.id ?? null,
-          email: data.email ?? payload.sub ?? email,
+          id: perfil.id ?? data.id ?? null,
+          email: perfil.email ?? data.email ?? payload.sub ?? email,
+          nombre: perfil.nombre ?? null,
+          apellido: perfil.apellido ?? null,
           rol,
           roles: rol ? [rol] : [],
           token,
@@ -110,17 +122,20 @@ export const signOut = createAsyncThunk(
 
 export const refreshUser = createAsyncThunk(
   'auth/refreshUser',
-  async (_, { rejectWithValue }) => {
+  async (_, { getState, rejectWithValue }) => {
     try {
-      const user = await authService.getCurrentUser();
-      if (!user) return rejectWithValue('No user found');
-
       const token = authService.getToken();
+      if (!token) return rejectWithValue('No token found');
+
+      const perfil = await usuarioService.getPerfil();
       const payload = decodeJwt(token);
       const rol = payload.role || null;
 
       return {
-        ...user,
+        id: perfil.id ?? null,
+        email: perfil.email ?? payload.sub,
+        nombre: perfil.nombre ?? null,
+        apellido: perfil.apellido ?? null,
         rol,
         roles: rol ? [rol] : [],
         token,

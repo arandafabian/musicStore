@@ -9,7 +9,8 @@
 
 
 .main-content {
-    @include container;
+    width: 100%;
+    margin: 0 auto;
     padding: 2rem;
     padding-top: 6rem; // compensar header fijo
 
