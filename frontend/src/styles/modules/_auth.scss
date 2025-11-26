@@ -53,10 +53,10 @@
 }
 
 .btn-primary {
-    width: 100%;
     text-align: center;
-    display: block;
+    display: flex !important;
     margin: 0 auto;
+    justify-content: center;
 }
 
 .btn-link {
