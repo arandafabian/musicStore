@@ -3,7 +3,6 @@ import { useAuth } from "../hooks/useAuth";
 import { useModal } from "../hooks/useModal";
 import { usuarioService, pedidoService } from "../services";
 import { formatPrice, formatDate } from "../utils";
-import "../styles/modules/_profile.scss";
 
 export const UserProfile = () => {
   const { user, loading: authLoading, checkAuthStatus } = useAuth();
