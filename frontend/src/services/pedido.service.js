@@ -13,8 +13,8 @@ export const pedidoService = {
 
   create({ idDireccionEnvio, idMetodoPago }) {
     return httpClient.post(API_ENDPOINTS.PEDIDOS.BASE, {
-      idDireccionEnvio: idDireccionEnvio,
-      idMetodoPago: idMetodoPago
+      id_direccion_envio: idDireccionEnvio,
+      id_metodo_pago: idMetodoPago
     });
   },
 
