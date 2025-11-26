@@ -290,8 +290,8 @@ export default function Checkout() {
             try {
                 setLoading(true);
 
-                // Si es admin, no cargar direcciones ni métodos de pago
-                if (!isAdmin) {
+                // Cargar direcciones y métodos de pago si NO es admin, o si es admin en modo preview
+                if (!isAdmin || (isAdmin && isPreviewMode)) {
                     const [dirs, pays] = await Promise.all([
                         usuarioService.direcciones.getAll(),
                         usuarioService.MetodosDePago.getAll(),
@@ -311,7 +311,7 @@ export default function Checkout() {
                 setLoading(false);
             }
         })();
-    }, [items, isAdmin]);
+    }, [items, isAdmin, isPreviewMode]);
 
     const onSubmit = async (e) => {
         e.preventDefault();
