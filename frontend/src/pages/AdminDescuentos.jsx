@@ -76,6 +76,12 @@ export default function AdminDescuentos() {
 
   const submit = async (e) => {
     e.preventDefault();
+    
+    // Si no hay marca ni categoría, debe ser global
+    const hasMarca = form.idMarca && form.idMarca !== '';
+    const hasCategoria = form.idCategoria && form.idCategoria !== '';
+    const esGlobal = !hasMarca && !hasCategoria;
+    
     const payload = {
       nombre: form.nombre,
       tipo: form.tipo,
@@ -83,10 +89,10 @@ export default function AdminDescuentos() {
       fechaInicio: new Date(form.fechaInicio),
       fechaFin: new Date(form.fechaFin),
       activo: !!form.activo,
-      esGlobal: !!form.esGlobal,
+      esGlobal: esGlobal,
       minCompra: form.minCompra ? toNumber(form.minCompra) : null,
-      marca: form.idMarca ? { id: Number(form.idMarca) } : null,
-      categoria: form.idCategoria ? { id: Number(form.idCategoria) } : null,
+      marca: hasMarca ? { id: Number(form.idMarca) } : null,
+      categoria: hasCategoria ? { id: Number(form.idCategoria) } : null,
     };
     try {
       if (edit) await descuentoService.update(edit, payload);
@@ -211,9 +217,14 @@ export default function AdminDescuentos() {
                   <select
                     className="select"
                     value={form.idMarca}
-                    onChange={(e) =>
-                      setForm({ ...form, idMarca: e.target.value, idCategoria: '', esGlobal: false })
-                    }
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value) {
+                        setForm({ ...form, idMarca: value, idCategoria: '', esGlobal: false });
+                      } else {
+                        setForm({ ...form, idMarca: '', esGlobal: !form.idCategoria });
+                      }
+                    }}
                   >
                     <option value="">—</option>
                     {marcas.map((m) => (
@@ -228,9 +239,14 @@ export default function AdminDescuentos() {
                   <select
                     className="select"
                     value={form.idCategoria}
-                    onChange={(e) =>
-                      setForm({ ...form, idCategoria: e.target.value, idMarca: '', esGlobal: false })
-                    }
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (value) {
+                        setForm({ ...form, idCategoria: value, idMarca: '', esGlobal: false });
+                      } else {
+                        setForm({ ...form, idCategoria: '', esGlobal: !form.idMarca });
+                      }
+                    }}
                   >
                     <option value="">—</option>
                     {categorias.map((c) => (
