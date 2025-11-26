@@ -120,7 +120,7 @@ export default function AdminDescuentos() {
       <section className="panel">
         <div className="panel-head"><h3>{edit ? 'Editar descuento' : 'Nuevo descuento'}</h3></div>
         <div className="panel-body">
-          <form className="form-grid" onSubmit={submit}>
+          <form className="form-col" onSubmit={submit}>
             <div>
               <label className="label">Nombre</label>
               <input
@@ -191,7 +191,7 @@ export default function AdminDescuentos() {
               />
             </div>
 
-            <div className="col-span-2">
+            <div>
               <label className="label">
                 <input
                   type="checkbox"
@@ -203,7 +203,7 @@ export default function AdminDescuentos() {
               </label>
             </div>
 
-            <div className="col-span-2">
+            <div>
               <label className="label">Alcance (elegí uno)</label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px', marginTop: '8px' }}>
                 <div>
@@ -255,7 +255,7 @@ export default function AdminDescuentos() {
               </div>
             </div>
 
-            <div className="col-span-2 form-actions">
+            <div className="form-actions">
               <button type="submit" className="btn btn-primary">
                 {edit ? 'Guardar' : 'Crear'}
               </button>
