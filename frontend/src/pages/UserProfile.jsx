@@ -1,45 +1,19 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../hooks/useAuth";
+import { useModal } from "../hooks/useModal";
 import { usuarioService, pedidoService } from "../services";
+import { formatPrice, formatDate } from "../utils";
 import "../styles/modules/_profile.scss";
-
-// --- Helpers ---
-const formatFecha = (fechaISO) => {
-  if (!fechaISO) return "Fecha inválida";
-  try {
-    const fecha = new Date(fechaISO);
-    if (isNaN(fecha.getTime())) {
-      return "Fecha inválida";
-    }
-    return fecha.toLocaleString("es-AR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    });
-  } catch (e) {
-    console.error("Error formatting date:", fechaISO, e);
-    return "Fecha inválida";
-  }
-};
-
-const formatPrice = (price) => {
-  const numericPrice = Number(price);
-  if (isNaN(numericPrice)) {
-    return "$ --.--";
-  }
-  return new Intl.NumberFormat("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(numericPrice);
-};
 
 export const UserProfile = () => {
   const { user, loading: authLoading, checkAuthStatus } = useAuth();
+  
+  // Modales
+  const direccionModal = useModal();
+  const metodoPagoModal = useModal();
+  const editProfileModal = useModal();
+  const changePasswordModal = useModal();
+  
   const [direcciones, setDirecciones] = useState([]);
   const [metodosPago, setMetodosPago] = useState([]);
   const [pedidos, setPedidos] = useState([]);
@@ -48,31 +22,31 @@ export const UserProfile = () => {
   const [error, setError] = useState("");
   const [formSuccess, setFormSuccess] = useState("");
 
-  // --- Estados Formularios Dirección/Pago ---
-  const [showDireccionForm, setShowDireccionForm] = useState(false);
+  // --- Estados Formularios ---
   const [newDireccion, setNewDireccion] = useState({
     calle: "",
     numero: "",
     ciudad: "",
     cp: "",
   });
-  const [showMetodoPagoForm, setShowMetodoPagoForm] = useState(false);
   const [newMetodoPago, setNewMetodoPago] = useState({
-    tipo: "",
-    proveedor: "",
+    tipo: "CONTRAENTREGA",
+    proveedor: "Contraentrega",
+    titular: "",
+    dni: "",
+    numero: "",
+    mes: "",
+    anio: "",
+    cvv: "",
   });
   const [formLoading, setFormLoading] = useState(false);
 
-  // --- Estados Formulario Editar Perfil ---
-  const [showEditProfileForm, setShowEditProfileForm] = useState(false);
   const [profileData, setProfileData] = useState({
     nombre: "",
     apellido: "",
     email: "",
   });
 
-  // --- Estados Formulario Cambiar Contraseña ---
-  const [showChangePasswordForm, setShowChangePasswordForm] = useState(false);
   const [passwordData, setPasswordData] = useState({
     contrasenaActual: "",
     contrasenaNueva: "",
@@ -148,7 +122,7 @@ export const UserProfile = () => {
       const direccionCreada = await usuarioService.direcciones.create(newDireccion);
       setDirecciones((prev) => [...prev, direccionCreada]);
       setNewDireccion({ calle: "", numero: "", ciudad: "", cp: "" });
-      setShowDireccionForm(false);
+      direccionModal.close();
       setFormSuccess("¡Dirección agregada!");
       setTimeout(() => setFormSuccess(""), 3000);
     } catch (err) {
@@ -158,8 +132,35 @@ export const UserProfile = () => {
     }
   };
 
-  const handleMetodoPagoChange = (e) =>
-    setNewMetodoPago({ ...newMetodoPago, [e.target.name]: e.target.value });
+  const handleMetodoPagoChange = (e) => {
+    const { name, value } = e.target;
+    
+    if (name === "tipo") {
+      const selectedTipo = value;
+      let proveedor = "";
+      
+      if (selectedTipo === "CONTRAENTREGA") {
+        proveedor = "Contraentrega";
+      } else if (selectedTipo === "MERCADOPAGO") {
+        proveedor = "MercadoPago";
+      } else if (selectedTipo === "TARJETA") {
+        proveedor = "Tarjeta de Crédito/Débito";
+      }
+      
+      setNewMetodoPago({ 
+        tipo: selectedTipo, 
+        proveedor,
+        titular: "",
+        dni: "",
+        numero: "",
+        mes: "",
+        anio: "",
+        cvv: "",
+      });
+    } else {
+      setNewMetodoPago({ ...newMetodoPago, [name]: value });
+    }
+  };
 
   const handleAddMetodoPago = async (e) => {
     e.preventDefault();
@@ -167,12 +168,42 @@ export const UserProfile = () => {
     setError("");
     setFormSuccess("");
     try {
-      if (!newMetodoPago.tipo || !newMetodoPago.proveedor)
-        throw new Error("Campos obligatorios.");
-      const metodoCreado = await usuarioService.MetodosDePago.create(newMetodoPago);
+      if (!newMetodoPago.tipo)
+        throw new Error("Debe seleccionar un método de pago.");
+      
+      let payload = {
+        tipo: newMetodoPago.tipo,
+        proveedor: newMetodoPago.proveedor,
+      };
+      
+      // Si es tarjeta, agregar datos adicionales
+      if (newMetodoPago.tipo === "TARJETA") {
+        if (!newMetodoPago.titular || !newMetodoPago.dni || !newMetodoPago.numero) {
+          throw new Error("Complete todos los campos de la tarjeta.");
+        }
+        payload = {
+          ...payload,
+          titular: newMetodoPago.titular.trim(),
+          dni: newMetodoPago.dni.trim(),
+          numero: newMetodoPago.numero.replace(/\s+/g, ''),
+          vencimiento: `${String(newMetodoPago.mes).padStart(2, '0')}/${newMetodoPago.anio}`,
+          cvv: newMetodoPago.cvv,
+        };
+      }
+      
+      const metodoCreado = await usuarioService.MetodosDePago.create(payload);
       setMetodosPago((prev) => [...prev, metodoCreado]);
-      setNewMetodoPago({ tipo: "", proveedor: "" });
-      setShowMetodoPagoForm(false);
+      setNewMetodoPago({ 
+        tipo: "CONTRAENTREGA", 
+        proveedor: "Contraentrega",
+        titular: "",
+        dni: "",
+        numero: "",
+        mes: "",
+        anio: "",
+        cvv: "",
+      });
+      metodoPagoModal.close();
       setFormSuccess("¡Método de pago agregado!");
       setTimeout(() => setFormSuccess(""), 3000);
     } catch (err) {
@@ -199,7 +230,7 @@ export const UserProfile = () => {
 
     if (Object.keys(changedData).length === 0) {
       setFormSuccess("No hay cambios para guardar.");
-      setShowEditProfileForm(false);
+      editProfileModal.close();
       setFormLoading(false);
       return;
     }
@@ -207,7 +238,7 @@ export const UserProfile = () => {
     try {
       await usuarioService.actualizarPerfil(changedData);
       if (checkAuthStatus) await checkAuthStatus();
-      setShowEditProfileForm(false);
+      editProfileModal.close();
       setFormSuccess("¡Perfil actualizado con éxito!");
       setTimeout(() => setFormSuccess(""), 3000);
     } catch (err) {
@@ -250,7 +281,7 @@ export const UserProfile = () => {
         contrasenaNueva: "",
         confirmarContrasena: "",
       });
-      setShowChangePasswordForm(false);
+      changePasswordModal.close();
       setFormSuccess("¡Contraseña cambiada con éxito!");
       setTimeout(() => setFormSuccess(""), 3000);
     } catch (err) {
@@ -293,7 +324,7 @@ export const UserProfile = () => {
           <h3>Información Personal</h3>
           <button
             onClick={() => {
-              setShowEditProfileForm(!showEditProfileForm);
+              editProfileModal.toggle();
               setError("");
               setFormSuccess("");
               setProfileData({
@@ -304,12 +335,12 @@ export const UserProfile = () => {
             }}
             className="btn-edit"
           >
-            {showEditProfileForm ? "Cancelar" : "✏️ Editar"}
+            {editProfileModal.isOpen ? "Cancelar" : "✏️ Editar"}
           </button>
         </div>
         {loadingData ? (
           <p>Cargando...</p>
-        ) : !showEditProfileForm ? (
+        ) : !editProfileModal.isOpen ? (
           <>
             <p><strong>Nombre:</strong> {user.nombre || "N/A"}</p>
             <p><strong>Apellido:</strong> {user.apellido || "N/A"}</p>
@@ -352,7 +383,7 @@ export const UserProfile = () => {
           <h3>Seguridad</h3>
           <button
             onClick={() => {
-              setShowChangePasswordForm(!showChangePasswordForm);
+              changePasswordModal.toggle();
               setError("");
               setFormSuccess("");
               setPasswordData({
@@ -363,10 +394,10 @@ export const UserProfile = () => {
             }}
             className="btn-edit"
           >
-            {showChangePasswordForm ? "Cancelar" : "🔑 Cambiar Contraseña"}
+            {changePasswordModal.isOpen ? "Cancelar" : "🔑 Cambiar Contraseña"}
           </button>
         </div>
-        {showChangePasswordForm && (
+        {changePasswordModal.isOpen && (
           <form onSubmit={handleChangePassword} className="edit-form">
             <h4>Cambiar Contraseña</h4>
             <div className="form-grid-condensed">
@@ -416,7 +447,7 @@ export const UserProfile = () => {
               <li key={p.id} className="order-summary-item">
                 <div className="order-summary-header">
                   <span className="order-id">#{p.id}</span>{" "}
-                  <span className="order-date">{formatFecha(p.fecha)}</span>
+                  <span className="order-date">{formatDate(p.fecha)}</span>
                 </div>
                 <div className="order-summary-body">
                   <span className={`order-status ${p.estado?.toLowerCase()}`}>{p.estado}</span>{" "}
@@ -447,15 +478,15 @@ export const UserProfile = () => {
         )}
         <button
           onClick={() => {
-            setShowDireccionForm(!showDireccionForm);
+            direccionModal.toggle();
             setError("");
             setFormSuccess("");
           }}
           className="btn-add"
         >
-          {showDireccionForm ? "Cancelar" : "➕ Agregar"}
+          {direccionModal.isOpen ? "Cancelar" : "➕ Agregar"}
         </button>
-        {showDireccionForm && (
+        {direccionModal.isOpen && (
           <form onSubmit={handleAddDireccion} className="add-form">
             <h4>Nueva Dirección</h4>
             <div className="form-grid">
@@ -513,33 +544,93 @@ export const UserProfile = () => {
         )}
         <button
           onClick={() => {
-            setShowMetodoPagoForm(!showMetodoPagoForm);
+            metodoPagoModal.toggle();
             setError("");
             setFormSuccess("");
           }}
           className="btn-add"
         >
-          {showMetodoPagoForm ? "Cancelar" : "💳 Agregar"}
+          {metodoPagoModal.isOpen ? "Cancelar" : "💳 Agregar"}
         </button>
-        {showMetodoPagoForm && (
+        {metodoPagoModal.isOpen && (
           <form onSubmit={handleAddMetodoPago} className="add-form">
             <h4>Nuevo Método</h4>
             <div className="form-grid-condensed">
-              <input
-                name="tipo"
-                value={newMetodoPago.tipo}
-                onChange={handleMetodoPagoChange}
-                placeholder="Tipo"
-                required
-              />
-              <input
-                name="proveedor"
-                value={newMetodoPago.proveedor}
-                onChange={handleMetodoPagoChange}
-                placeholder="Proveedor"
-                required
-              />
+              <label>
+                <span className="label">Método de Pago</span>
+                <select
+                  name="tipo"
+                  value={newMetodoPago.tipo}
+                  onChange={handleMetodoPagoChange}
+                  className="input"
+                  required
+                >
+                  <option value="CONTRAENTREGA">Contraentrega</option>
+                  <option value="MERCADOPAGO">MercadoPago</option>
+                  <option value="TARJETA">Tarjeta de Crédito/Débito</option>
+                </select>
+              </label>
             </div>
+            
+            {newMetodoPago.tipo === "TARJETA" && (
+              <div className="form-grid">
+                <input
+                  name="titular"
+                  value={newMetodoPago.titular}
+                  onChange={handleMetodoPagoChange}
+                  placeholder="Titular de la tarjeta"
+                  required
+                />
+                <input
+                  name="dni"
+                  value={newMetodoPago.dni}
+                  onChange={handleMetodoPagoChange}
+                  placeholder="DNI"
+                  required
+                />
+                <input
+                  name="numero"
+                  value={newMetodoPago.numero}
+                  onChange={handleMetodoPagoChange}
+                  placeholder="Número de tarjeta"
+                  inputMode="numeric"
+                  required
+                />
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <input
+                    name="mes"
+                    value={newMetodoPago.mes}
+                    onChange={handleMetodoPagoChange}
+                    placeholder="MM"
+                    inputMode="numeric"
+                    maxLength={2}
+                    style={{ flex: 1 }}
+                    required
+                  />
+                  <input
+                    name="anio"
+                    value={newMetodoPago.anio}
+                    onChange={handleMetodoPagoChange}
+                    placeholder="AAAA"
+                    inputMode="numeric"
+                    maxLength={4}
+                    style={{ flex: 1 }}
+                    required
+                  />
+                  <input
+                    name="cvv"
+                    value={newMetodoPago.cvv}
+                    onChange={handleMetodoPagoChange}
+                    placeholder="CVV"
+                    inputMode="numeric"
+                    maxLength={4}
+                    style={{ flex: 1 }}
+                    required
+                  />
+                </div>
+              </div>
+            )}
+            
             <button type="submit" disabled={formLoading} className="btn-primary">
               {formLoading ? "Guardando..." : "Guardar"}
             </button>

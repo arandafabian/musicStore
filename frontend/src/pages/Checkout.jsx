@@ -89,9 +89,9 @@ function AddressModal({ open, onClose, onSuccess }) {
 }
 
 function PaymentModal({ open, onClose, onSuccess }) {
-    const [tipo, setTipo] = useState('TRANSFERENCIA'); // 'TRANSFERENCIA' | 'TARJETA'
+    const [tipo, setTipo] = useState('CONTRAENTREGA');
     const [saving, setSaving] = useState(false);
-    const [card, setCard] = useState({ titular: '', numero: '', mes: '', anio: '', cvv: '' });
+    const [card, setCard] = useState({ titular: '', dni: '', numero: '', mes: '', anio: '', cvv: '' });
 
     if (!open) return null;
 
@@ -100,18 +100,29 @@ function PaymentModal({ open, onClose, onSuccess }) {
         try {
             setSaving(true);
             let payload;
-            if (tipo === 'TRANSFERENCIA') {
-                payload = { tipo: 'TRANSFERENCIA' };
-            } else {
+            
+            if (tipo === 'CONTRAENTREGA') {
+                payload = { 
+                    tipo: 'CONTRAENTREGA',
+                    proveedor: 'Contraentrega'
+                };
+            } else if (tipo === 'MERCADOPAGO') {
+                payload = { 
+                    tipo: 'MERCADOPAGO',
+                    proveedor: 'MercadoPago'
+                };
+            } else if (tipo === 'TARJETA') {
                 payload = {
                     tipo: 'TARJETA',
-                    proveedor: 'Tarjeta',
+                    proveedor: 'Tarjeta de Crédito/Débito',
                     titular: card.titular.trim(),
+                    dni: card.dni.trim(),
                     numero: card.numero.replace(/\s+/g, ''),
                     vencimiento: `${String(card.mes).padStart(2, '0')}/${card.anio}`,
                     cvv: card.cvv
                 };
             }
+            
             const created = await usuarioService.MetodosDePago.create(payload);
             onSuccess(created);
             onClose();
@@ -139,11 +150,21 @@ function PaymentModal({ open, onClose, onSuccess }) {
                                 <input
                                     type="radio"
                                     name="tipoPago"
-                                    value="TRANSFERENCIA"
-                                    checked={tipo === 'TRANSFERENCIA'}
-                                    onChange={() => setTipo('TRANSFERENCIA')}
+                                    value="CONTRAENTREGA"
+                                    checked={tipo === 'CONTRAENTREGA'}
+                                    onChange={() => setTipo('CONTRAENTREGA')}
                                 />
-                                <span>Transferencia bancaria</span>
+                                <span>Contraentrega</span>
+                            </label>
+                            <label className="radio">
+                                <input
+                                    type="radio"
+                                    name="tipoPago"
+                                    value="MERCADOPAGO"
+                                    checked={tipo === 'MERCADOPAGO'}
+                                    onChange={() => setTipo('MERCADOPAGO')}
+                                />
+                                <span>MercadoPago</span>
                             </label>
                             <label className="radio">
                                 <input
@@ -158,11 +179,16 @@ function PaymentModal({ open, onClose, onSuccess }) {
                         </div>
                     </div>
 
-                    {tipo === 'TRANSFERENCIA' ? (
+                    {tipo === 'CONTRAENTREGA' ? (
                         <div className="form-row">
                             <p className="hint">
-                                Al confirmar el pedido te mostraremos los datos de transferencia.
-                                No necesitás ingresar nada ahora.
+                                Pagarás en efectivo al momento de recibir tu pedido.
+                            </p>
+                        </div>
+                    ) : tipo === 'MERCADOPAGO' ? (
+                        <div className="form-row">
+                            <p className="hint">
+                                Serás redirigido a MercadoPago para completar el pago de forma segura.
                             </p>
                         </div>
                     ) : (
@@ -174,11 +200,24 @@ function PaymentModal({ open, onClose, onSuccess }) {
                                     value={card.titular}
                                     onChange={(e) => setCard({ ...card, titular: e.target.value })}
                                     required={tipo === 'TARJETA'}
+                                    placeholder="Nombre del titular"
                                 />
                             </div>
 
                             <div className="form-row">
-                                <label className="label">Número</label>
+                                <label className="label">DNI</label>
+                                <input
+                                    className="input"
+                                    inputMode="numeric"
+                                    value={card.dni}
+                                    onChange={(e) => setCard({ ...card, dni: e.target.value.replace(/\D/g, '') })}
+                                    required={tipo === 'TARJETA'}
+                                    placeholder="Número de DNI"
+                                />
+                            </div>
+
+                            <div className="form-row">
+                                <label className="label">Número de Tarjeta</label>
                                 <input
                                     className="input"
                                     inputMode="numeric"

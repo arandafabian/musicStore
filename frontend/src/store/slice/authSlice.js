@@ -26,11 +26,15 @@ export const checkAuth = createAsyncThunk(
         return null;
       }
 
-      const email = payload.sub;
+      // Cargar perfil completo
+      const perfil = await usuarioService.getPerfil();
       const rol = payload.role || null;
 
       return {
-        email,
+        id: perfil.id ?? null,
+        email: perfil.email ?? payload.sub,
+        nombre: perfil.nombre ?? null,
+        apellido: perfil.apellido ?? null,
         rol,
         roles: rol ? [rol] : [],
         token,
