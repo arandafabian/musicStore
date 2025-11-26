@@ -217,8 +217,8 @@
     }
 
     .cart-btn {
-        background: linear-gradient(135deg, $amber-500 0%, $orange-500 100%);
-        border: 2px solid $amber-400;
+        background: linear-gradient(135deg, $amber-500 0%, $amber-600 100%);
+        border: 2px solid $amber-500;
         color: white;
         font-weight: 700;
         box-shadow: 0 4px 15px rgba($amber-500, .4);
@@ -231,7 +231,7 @@
         }
 
         &:hover {
-            background: linear-gradient(135deg, $amber-400 0%, $orange-400 100%);
+            background: linear-gradient(135deg, $amber-600 0%, $amber-700 100%);
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba($amber-500, .5);
             color: white;
