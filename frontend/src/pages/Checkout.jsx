@@ -462,7 +462,7 @@ export default function Checkout() {
                         </div>
 
                         <div className="summary-actions">
-                            <button type="button" className="btn btn-secondary" onClick={() => navigate(-1)}>
+                            <button type="button" className="btn btn-secondary" onClick={() => navigate('/catalogo')}>
                                 Volver
                             </button>
                             <button
