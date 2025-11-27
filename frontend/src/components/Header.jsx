@@ -1,6 +1,5 @@
 import { useDispatch } from 'react-redux';
 import { togglePreviewMode } from '../store/slice/uiSlice';
-import { fetchCart } from '../store/slice/cartSlice';
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useRef, useEffect } from 'react';
 import PropTypes from 'prop-types';
@@ -33,13 +32,7 @@ export const Header = ({ onCartClick = () => {}, cartItemCount = 0 }) => {
   }, [adminMenuOpen]);
 
   const handleTogglePreview = () => {
-    const newPreviewMode = !isPreviewMode;
     dispatch(togglePreviewMode());
-    
-    // Si se activa preview mode y hay usuario, cargar el carrito
-    if (newPreviewMode && user) {
-      dispatch(fetchCart());
-    }
   };
 
   return (

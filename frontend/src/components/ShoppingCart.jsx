@@ -7,9 +7,11 @@ import { Loader } from './ui';
 import { useAuth, useCart, useProductImage } from '../hooks';
 import { 
   fetchCart, 
-  updateCartItemQuantity
+  updateCartItemQuantity,
+  updateItemQuantityLocal
 } from '../store/slice/cartSlice';
 import { ROUTES, ASSETS } from '../constants';
+import { useUI } from '../hooks';
 
 const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
   const imageSrc = useProductImage(item.imagenBase64 || item.imagen);
@@ -82,19 +84,27 @@ CartItem.propTypes = {
 
 export const ShoppingCart = ({ isOpen, onClose }) => {
   const dispatch = useDispatch();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
+  const { isPreviewMode } = useUI();
   const { items: cartItems, loading, total, removeProduct } = useCart();
   const navigate = useNavigate();
 
-  // Cargar carrito cuando se abra el sidebar
+  // Cargar carrito cuando se abra el sidebar (solo usuarios normales)
   useEffect(() => {
-    if (user && isOpen) {
+    if (user && isOpen && !(isAdmin && isPreviewMode)) {
       dispatch(fetchCart());
     }
-  }, [isOpen, user, dispatch]);
+  }, [isOpen, user, isAdmin, isPreviewMode, dispatch]);
 
   const updateQuantity = async (productoId, newQuantity) => {
     try {
+      // Admin en preview mode: actualización local
+      if (isAdmin && isPreviewMode) {
+        dispatch(updateItemQuantityLocal({ productId: productoId, newQuantity }));
+        return;
+      }
+      
+      // Usuario normal: actualización con backend
       await dispatch(updateCartItemQuantity({ productId: productoId, newQuantity })).unwrap();
     } catch (error) {
       console.error('Error actualizando cantidad:', error);

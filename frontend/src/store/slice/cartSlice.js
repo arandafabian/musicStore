@@ -141,6 +141,52 @@ const cartSlice = createSlice({
       state.total = 0;
       state.error = null;
     },
+    // Acciones locales para admin en preview mode (sin backend)
+    addItemLocal: (state, action) => {
+      const { product, quantity } = action.payload;
+      const existingItem = state.items.find(item => item.idProducto === product.id);
+      
+      if (existingItem) {
+        existingItem.cantidad += quantity;
+        existingItem.subtotal = (existingItem.precioFinal || existingItem.precio) * existingItem.cantidad;
+      } else {
+        state.items.push({
+          idProducto: product.id,
+          nombreProducto: product.nombre,
+          precio: product.precio,
+          precioFinal: product.precioFinal || product.precio,
+          cantidad: quantity,
+          subtotal: (product.precioFinal || product.precio) * quantity,
+          imagenBase64: product.imagenBase64,
+          descuentoNombre: product.descuentoNombre
+        });
+      }
+      
+      state.itemCount = state.items.reduce((sum, item) => sum + item.cantidad, 0);
+      state.total = state.items.reduce((sum, item) => sum + item.subtotal, 0);
+    },
+    removeItemLocal: (state, action) => {
+      const productId = action.payload;
+      state.items = state.items.filter(item => item.idProducto !== productId);
+      state.itemCount = state.items.reduce((sum, item) => sum + item.cantidad, 0);
+      state.total = state.items.reduce((sum, item) => sum + item.subtotal, 0);
+    },
+    updateItemQuantityLocal: (state, action) => {
+      const { productId, newQuantity } = action.payload;
+      
+      if (newQuantity <= 0) {
+        state.items = state.items.filter(item => item.idProducto !== productId);
+      } else {
+        const item = state.items.find(item => item.idProducto === productId);
+        if (item) {
+          item.cantidad = newQuantity;
+          item.subtotal = (item.precioFinal || item.precio) * newQuantity;
+        }
+      }
+      
+      state.itemCount = state.items.reduce((sum, item) => sum + item.cantidad, 0);
+      state.total = state.items.reduce((sum, item) => sum + item.subtotal, 0);
+    },
   },
   extraReducers: (builder) => {
     // Fetch Cart
@@ -224,5 +270,5 @@ const cartSlice = createSlice({
   },
 });
 
-export const { openCart, closeCart, toggleCart, clearError, resetCart } = cartSlice.actions;
+export const { openCart, closeCart, toggleCart, clearError, resetCart, addItemLocal, removeItemLocal, updateItemQuantityLocal } = cartSlice.actions;
 export default cartSlice.reducer;

@@ -1,8 +1,9 @@
 import { useSelector, useDispatch } from 'react-redux';
-import { addToCart, removeFromCart } from '../store/slice/cartSlice';
+import { addToCart, removeFromCart, addItemLocal, removeItemLocal } from '../store/slice/cartSlice';
 import { useAuth } from './useAuth';
 import { useNavigate } from 'react-router-dom';
 import { ROUTES } from '../constants';
+import { productoService } from '../services';
 
 /**
  * Hook personalizado para operaciones del carrito
@@ -40,6 +41,14 @@ export const useCart = () => {
     }
 
     try {
+      // Admin en preview mode: carrito local (sin backend)
+      if (isAdmin && isPreviewMode) {
+        const product = await productoService.getById(productId);
+        dispatch(addItemLocal({ product, quantity }));
+        return true;
+      }
+      
+      // Usuario normal: carrito con backend
       await dispatch(addToCart({ productId, quantity })).unwrap();
       return true;
     } catch (error) {
@@ -55,6 +64,14 @@ export const useCart = () => {
         (item) => item.id === productId || item.idProducto === productId
       );
       const productIdToRemove = cartItem?.idProducto || productId;
+      
+      // Admin en preview mode: carrito local
+      if (isAdmin && isPreviewMode) {
+        dispatch(removeItemLocal(productIdToRemove));
+        return true;
+      }
+      
+      // Usuario normal: carrito con backend
       await dispatch(removeFromCart(productIdToRemove)).unwrap();
       return true;
     } catch (error) {
