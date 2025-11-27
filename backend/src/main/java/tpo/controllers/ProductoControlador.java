@@ -56,7 +56,7 @@ public class ProductoControlador {
     public ResenaResponse crearResena(
             @PathVariable Long id,
             @RequestBody @Validated CrearResenaRequest request
-    ) {
+    ) throws Exception {
         String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
         return resenaServicio.crearResena(request, userEmail);
     }

@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface IResenaServicio {
     List<ResenaResponse> obtenerResenasPorProducto(Long productoId);
-    ResenaResponse crearResena(CrearResenaRequest request, String userEmail);
+    ResenaResponse crearResena(CrearResenaRequest request, String userEmail) throws Exception;
 }
