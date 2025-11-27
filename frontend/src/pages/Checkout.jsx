@@ -350,7 +350,10 @@ export default function Checkout() {
                 };
                 
                 // Limpiar carrito local (el admin no tiene carrito real en el backend)
-                dispatch(resetCart());
+                await new Promise(resolve => {
+                    dispatch(resetCart());
+                    resolve();
+                });
                 navigate(ROUTES.PEDIDO(dummyPedido.id), { state: { pedido: dummyPedido, isDummy: true } });
                 return;
             }
