@@ -15,6 +15,10 @@ export default function CategoryForm({ categoria, onSave, onCancel }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave({ nombre }, categoria?.id);
+    // Limpiar el input después de enviar (se limpiará cuando categoria se ponga en null)
+    if (!categoria) {
+      setNombre('');
+    }
   };
 
   return (

@@ -27,7 +27,19 @@ const CartItem = ({ item, onUpdateQuantity, onRemove }) => {
       <div className="cart-item-info">
         <div className="cart-item-details">
           <h4 className="cart-item-name">{item.nombreProducto || 'Producto'}</h4>
-          <p className="cart-item-price">{formatPrice(item.precio || 0)}</p>
+          <p className="cart-item-price">
+            {item.precioFinal && item.precioFinal < item.precio ? (
+              <>
+                <span style={{ color: '#10b981', fontWeight: 'bold' }}>{formatPrice(item.precioFinal)}</span>
+                {' '}
+                <span style={{ textDecoration: 'line-through', color: '#9ca3af', fontSize: '0.875rem' }}>
+                  {formatPrice(item.precio)}
+                </span>
+              </>
+            ) : (
+              formatPrice(item.precio || 0)
+            )}
+          </p>
           <p className="cart-item-subtotal">Subtotal: {formatPrice(item.subtotal || 0)}</p>
         </div>
         <div className="cart-item-controls">

@@ -15,6 +15,10 @@ export default function BrandForm({ marca, onSave, onCancel }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     onSave({ nombre }, marca?.id);
+    // Limpiar el input después de enviar (se limpiará cuando marca se ponga en null)
+    if (!marca) {
+      setNombre('');
+    }
   };
 
   return (
