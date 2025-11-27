@@ -194,7 +194,7 @@ export default function PedidoConfirmacion() {
         <h2>Pedido confirmado</h2>
         <div className="error-message">{error || 'No se encontró el pedido.'}</div>
         <div className="mt-2">
-          <Link to="/catalogo" className="btn btn-primary">Volver al catálogo</Link>
+          <Link to={ROUTES.CATALOGO} className="btn btn-primary">Volver al catálogo</Link>
         </div>
       </div>
     );
@@ -268,7 +268,7 @@ export default function PedidoConfirmacion() {
             </div>
 
             <div className="actions mt-3">
-              <Link to={esDesdeCheckout ? "/catalogo" : "/perfil"} className="btn btn-primary">
+              <Link to={esDesdeCheckout ? ROUTES.CATALOGO : ROUTES.PERFIL} className="btn btn-primary">
                 {esDesdeCheckout ? 'Seguir comprando' : '← Volver a mi perfil'}
               </Link>
               <button className="btn btn-secondary" onClick={handleDescargarPedido}>

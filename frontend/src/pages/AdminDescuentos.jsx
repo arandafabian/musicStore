@@ -117,8 +117,8 @@ export default function AdminDescuentos() {
         subtitle="Gestioná descuentos por producto, categoría o globales."
         actions={
           <>
-            <Link to="/admin/productos" className="btn btn-secondary btn-sm">Ir a Productos</Link>
-            <Link to="/admin/catalogo" className="btn btn-secondary btn-sm">Ir a Filtros</Link>
+            <Link to={ROUTES.ADMIN.PRODUCTOS} className="btn btn-secondary btn-sm">Ir a Productos</Link>
+            <Link to={ROUTES.ADMIN.CATALOGO} className="btn btn-secondary btn-sm">Ir a Filtros</Link>
           </>
         }
       />

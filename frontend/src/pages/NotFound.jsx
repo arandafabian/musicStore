@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { ROUTES } from '../constants';
 
 export const NotFound = () => {
   const navigate = useNavigate();
@@ -15,13 +16,13 @@ export const NotFound = () => {
         <div className="not-found-actions">
           <button 
             className="btn-primary" 
-            onClick={() => navigate('/')}
+            onClick={() => navigate(ROUTES.HOME)}
           >
             🏠 Ir al inicio
           </button>
           <button 
             className="btn-secondary" 
-            onClick={() => navigate('/catalogo')}
+            onClick={() => navigate(ROUTES.CATALOGO)}
           >
             🎵 Ver catálogo
           </button>

@@ -17,6 +17,7 @@ import {
   useFilters,
   useUI
 } from '../hooks';
+import { ASSETS } from '../constants';
 
 export const ProductCatalog = () => {
   const dispatch = useDispatch();
@@ -224,7 +225,7 @@ const ProductCard = ({ producto, isInCart, onToggleCart }) => {
           alt={producto.nombre}
           className="product-image"
           onError={(e) => {
-            e.target.src = '/placeholder-product.png';
+            e.target.src = ASSETS.IMAGES.PLACEHOLDER_PRODUCT;
           }}
         />
         {hasDiscount && (
