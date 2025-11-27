@@ -5,7 +5,7 @@ import { pedidoService, usuarioService } from '../services';
 import { formatPrice } from '../utils';
 import { Loader } from '../components/ui';
 import { useAuth, useCart, useUI } from '../hooks';
-import { fetchCart } from '../store/slice/cartSlice';
+import { fetchCart, resetCart } from '../store/slice/cartSlice';
 import { ROUTES } from '../constants';
 
 function AddressModal({ open, onClose, onSuccess }) {
@@ -341,16 +341,16 @@ export default function Checkout() {
                     detalles: items.map(item => ({
                         nombreProducto: item.nombreProducto,
                         cantidad: item.cantidad,
-                        precioUnitario: item.precio || item.precioUnitario,
-                        subtotal: item.subtotal || (item.precio * item.cantidad)
+                        precioUnitario: item.precioFinal || item.precio || item.precioUnitario,
+                        subtotal: item.subtotal || ((item.precioFinal || item.precio) * item.cantidad)
                     })),
                     direccionEnvio: direccionSeleccionada,
                     metodoPago: metodoPagoSeleccionado,
                     isDummy: true
                 };
                 
-                // Sincronizar carrito (el admin no tiene carrito real)
-                await dispatch(fetchCart()).unwrap();
+                // Limpiar carrito local (el admin no tiene carrito real en el backend)
+                dispatch(resetCart());
                 navigate(ROUTES.PEDIDO(dummyPedido.id), { state: { pedido: dummyPedido, isDummy: true } });
                 return;
             }

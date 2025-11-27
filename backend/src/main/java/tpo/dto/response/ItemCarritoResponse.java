@@ -9,6 +9,8 @@ public record ItemCarritoResponse(
     Long idProducto,
     String nombreProducto,
     BigDecimal precio,
+    BigDecimal precioFinal,
     Integer cantidad,
-    BigDecimal subtotal
+    BigDecimal subtotal,
+    String descuentoNombre
 ) {}

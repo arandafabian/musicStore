@@ -18,6 +18,7 @@ import tpo.repositories.interfaces.IItemCarritoRepositorio;
 import tpo.repositories.interfaces.IProductoRepositorio;
 import tpo.repositories.interfaces.IUsuarioRepositorio;
 import tpo.services.interfaces.ICarritoServicio;
+import tpo.helper.CalcularPrecio;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ public class CarritoServicio implements ICarritoServicio {
     private final IItemCarritoRepositorio itemCarritoRepo;
     private final IProductoRepositorio productoRepo;
     private final IUsuarioRepositorio usuarioRepo;
+    private final CalcularPrecio calcularPrecio;
 
     // --- Método auxiliar para obtener el usuario autenticado ---
     private Usuario getUsuarioAutenticado() {
@@ -139,20 +141,37 @@ public class CarritoServicio implements ICarritoServicio {
 
     private ItemCarritoResponse toItemResponse(ItemCarrito item) {
         // Asegurarse de que producto no sea nulo antes de acceder a sus propiedades
-        BigDecimal precioUnitario = (item.getProducto() != null && item.getProducto().getPrecio() != null)
-                ? item.getProducto().getPrecio()
-                : BigDecimal.ZERO;
-        BigDecimal subtotal = precioUnitario.multiply(BigDecimal.valueOf(item.getCantidad() != null ? item.getCantidad() : 0));
-        String nombreProducto = (item.getProducto() != null) ? item.getProducto().getNombre() : "Producto no disponible";
-        Long idProducto = (item.getProducto() != null) ? item.getProducto().getId() : null;
+        Producto producto = item.getProducto();
+        if (producto == null) {
+            return ItemCarritoResponse.builder()
+                    .idProducto(null)
+                    .nombreProducto("Producto no disponible")
+                    .precio(BigDecimal.ZERO)
+                    .precioFinal(BigDecimal.ZERO)
+                    .cantidad(item.getCantidad() != null ? item.getCantidad() : 0)
+                    .subtotal(BigDecimal.ZERO)
+                    .descuentoNombre(null)
+                    .build();
+        }
 
+        // Calcular precio con descuento
+        var precioCalc = calcularPrecio.calcularPrecioProducto(producto);
+        BigDecimal precioOriginal = producto.getPrecio() != null ? producto.getPrecio() : BigDecimal.ZERO;
+        BigDecimal precioFinal = precioCalc.final_();
+        String descuentoNombre = precioCalc.aplicado() != null ? precioCalc.aplicado().getNombre() : null;
+        
+        // Calcular subtotal con el precio final (con descuento)
+        Integer cantidad = item.getCantidad() != null ? item.getCantidad() : 0;
+        BigDecimal subtotal = precioFinal.multiply(BigDecimal.valueOf(cantidad));
 
         return ItemCarritoResponse.builder()
-                .idProducto(idProducto)
-                .nombreProducto(nombreProducto)
-                .precio(precioUnitario) // Usar el precio unitario calculado
-                .cantidad(item.getCantidad() != null ? item.getCantidad() : 0)
+                .idProducto(producto.getId())
+                .nombreProducto(producto.getNombre())
+                .precio(precioOriginal)
+                .precioFinal(precioFinal)
+                .cantidad(cantidad)
                 .subtotal(subtotal)
+                .descuentoNombre(descuentoNombre)
                 .build();
     }
 }
