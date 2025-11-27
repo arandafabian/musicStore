@@ -27,6 +27,10 @@ export const productoService = {
     return httpClient.get(API_ENDPOINTS.PRODUCTOS.RESENAS(id));
   },
 
+  crearResena(id, resenaData) {
+    return httpClient.post(API_ENDPOINTS.PRODUCTOS.RESENAS(id), resenaData);
+  },
+
   create(producto) {
     return httpClient.post(API_ENDPOINTS.PRODUCTOS.ADMIN_BASE, producto);
   },

@@ -3,11 +3,18 @@ package tpo.services;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tpo.dto.request.CrearResenaRequest;
 import tpo.dto.response.ResenaResponse;
+import tpo.entity.Producto;
 import tpo.entity.Resena;
+import tpo.entity.Usuario;
+import tpo.exceptions.ResourceNotFoundException;
+import tpo.repositories.interfaces.IProductoRepositorio;
 import tpo.repositories.interfaces.IResenaRepositorio;
+import tpo.repositories.interfaces.IUsuarioRepositorio;
 import tpo.services.interfaces.IResenaServicio;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,6 +24,8 @@ import java.util.stream.Collectors;
 public class ResenaServicio implements IResenaServicio {
 
     private final IResenaRepositorio resenaRepo;
+    private final IProductoRepositorio productoRepo;
+    private final IUsuarioRepositorio usuarioRepo;
 
     @Override
     public List<ResenaResponse> obtenerResenasPorProducto(Long productoId) {
@@ -26,6 +35,27 @@ public class ResenaServicio implements IResenaServicio {
         return resenas.stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());
+    }
+    
+    @Override
+    @Transactional
+    public ResenaResponse crearResena(CrearResenaRequest request, String userEmail) {
+        Usuario usuario = usuarioRepo.findByEmail(userEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+        
+        Producto producto = productoRepo.findById(request.idProducto())
+                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
+        
+        Resena resena = Resena.builder()
+                .calificacion(request.calificacion())
+                .comentario(request.comentario())
+                .fecha(LocalDateTime.now())
+                .producto(producto)
+                .usuario(usuario)
+                .build();
+        
+        Resena saved = resenaRepo.save(resena);
+        return toResponse(saved);
     }
     
     // Método auxiliar para convertir una entidad Resena a un DTO ResenaResponse

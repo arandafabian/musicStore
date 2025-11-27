@@ -4,9 +4,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import tpo.dto.request.CrearResenaRequest;
 import tpo.dto.request.ProductoFiltro;
 import tpo.dto.response.ProductoResponse;
 import tpo.dto.response.ResenaResponse;
@@ -46,6 +49,16 @@ public class ProductoControlador {
     @GetMapping("/{id}/resenas")
     public List<ResenaResponse> obtenerResenas(@PathVariable Long id) {
         return resenaServicio.obtenerResenasPorProducto(id);
+    }
+
+    @PostMapping("/{id}/resenas")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResenaResponse crearResena(
+            @PathVariable Long id,
+            @RequestBody @Validated CrearResenaRequest request
+    ) {
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        return resenaServicio.crearResena(request, userEmail);
     }
 
 }
