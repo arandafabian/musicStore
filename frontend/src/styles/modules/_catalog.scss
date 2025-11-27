@@ -460,40 +460,49 @@
 // Botón para ver reseñas
 .btn-view-reviews {
     @include button-base;
-    background: linear-gradient(135deg, $amber-500 0%, $amber-600 100%);
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
     color: white;
     padding: 0.65rem 1.25rem;
     font-size: 0.9rem;
     font-weight: 600;
     margin-top: 0.5rem;
     width: 100%;
-    box-shadow: 0 2px 8px rgba($amber-500, .3);
+    box-shadow: 0 2px 8px rgba(139, 92, 246, .3);
     transition: all 0.3s ease;
+    border: none;
 
     &:hover {
-        background: linear-gradient(135deg, $amber-600 0%, $amber-700 100%);
+        background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba($amber-500, .4);
+        box-shadow: 0 4px 12px rgba(139, 92, 246, .4);
     }
 
     &:active {
         transform: translateY(0);
+        box-shadow: 0 1px 4px rgba(139, 92, 246, .3);
     }
 }
 
 // Modal de reseñas
 .reviews-modal {
+    padding: 1rem;
+
     h2 {
         margin-top: 0;
-        color: $gray-800;
-        font-size: 1.75rem;
-        margin-bottom: 0.5rem;
+        color: $gray-900;
+        font-size: 1.85rem;
+        margin-bottom: 0.75rem;
+        font-weight: 800;
+        line-height: 1.2;
     }
 
     .modal-product-desc {
         color: $gray-600;
-        margin-bottom: 1.5rem;
-        font-size: 0.95rem;
+        margin-bottom: 2rem;
+        font-size: 1rem;
+        line-height: 1.6;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid $gray-100;
     }
 }
 
