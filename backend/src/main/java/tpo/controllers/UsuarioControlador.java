@@ -51,17 +51,6 @@ public class UsuarioControlador {
         return servicio.agregarDireccion(request);
     }
 
-    @PutMapping("/direcciones/{id}")
-    public DireccionEnvioResponse actualizarDireccion(@PathVariable Long id, @RequestBody @Valid DireccionEnvioRequest request) {
-        return servicio.actualizarDireccion(id, request);
-    }
-
-    @DeleteMapping("/direcciones/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminarDireccion(@PathVariable Long id) {
-        servicio.eliminarDireccion(id);
-    }
-
     @GetMapping("/metodos-pago")
     public List<MetodoPagoResponse> obtenerMetodosPago() {
         return servicio.obtenerMetodosPago();
@@ -71,16 +60,5 @@ public class UsuarioControlador {
     @ResponseStatus(HttpStatus.CREATED)
     public MetodoPagoResponse agregarMetodoPago(@RequestBody @Valid MetodoPagoRequest request) {
         return servicio.agregarMetodoPago(request);
-    }
-
-    @PutMapping("/metodos-pago/{id}")
-    public MetodoPagoResponse actualizarMetodoPago(@PathVariable Long id, @RequestBody @Valid MetodoPagoRequest request) {
-        return servicio.actualizarMetodoPago(id, request);
-    }
-
-    @DeleteMapping("/metodos-pago/{id}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void eliminarMetodoPago(@PathVariable Long id) {
-        servicio.eliminarMetodoPago(id);
     }
 }

@@ -11,14 +11,6 @@ export const usuarioService = {
     create(direccion) {
       return httpClient.post(API_ENDPOINTS.USUARIO.DIRECCIONES, direccion);
     },
-
-    update(id, direccion) {
-      return httpClient.put(API_ENDPOINTS.USUARIO.DIRECCION_BY_ID(id), direccion);
-    },
-
-    delete(id) {
-      return httpClient.delete(API_ENDPOINTS.USUARIO.DIRECCION_BY_ID(id));
-    },
   },
 
   // Perfil
@@ -42,14 +34,6 @@ export const usuarioService = {
 
     create(metodo) {
       return httpClient.post(API_ENDPOINTS.USUARIO.METODOS_PAGO, metodo);
-    },
-
-    update(id, metodo) {
-      return httpClient.put(API_ENDPOINTS.USUARIO.METODO_PAGO_BY_ID(id), metodo);
-    },
-
-    delete(id) {
-      return httpClient.delete(API_ENDPOINTS.USUARIO.METODO_PAGO_BY_ID(id));
     },
   },
 };

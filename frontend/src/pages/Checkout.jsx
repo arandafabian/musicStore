@@ -289,38 +289,6 @@ export default function Checkout() {
     const items = cartItems;
     const total = cartTotal;
 
-    const handleEliminarDireccion = async (id) => {
-        if (!window.confirm('¿Estás seguro de eliminar esta dirección?')) return;
-        
-        try {
-            await usuarioService.direcciones.delete(id);
-            setDirecciones(prev => prev.filter(d => d.id !== id));
-            if (String(id) === idDireccionEnvio && direcciones.length > 1) {
-                const siguiente = direcciones.find(d => d.id !== id);
-                if (siguiente) setIdDireccionEnvio(String(siguiente.id));
-            }
-        } catch (err) {
-            console.error(err);
-            alert(err?.message || 'Error al eliminar la dirección');
-        }
-    };
-
-    const handleEliminarMetodoPago = async (id) => {
-        if (!window.confirm('¿Estás seguro de eliminar este método de pago?')) return;
-        
-        try {
-            await usuarioService.MetodosDePago.delete(id);
-            setMetodos(prev => prev.filter(m => m.id !== id));
-            if (String(id) === idMetodoPago && metodos.length > 1) {
-                const siguiente = metodos.find(m => m.id !== id);
-                if (siguiente) setIdMetodoPago(String(siguiente.id));
-            }
-        } catch (err) {
-            console.error(err);
-            alert(err?.message || 'Error al eliminar el método de pago');
-        }
-    };
-
     useEffect(() => {
         (async () => {
             try {
@@ -462,15 +430,6 @@ export default function Checkout() {
                                     <button type="button" className="btn btn-secondary" onClick={() => setShowAddress(true)}>
                                         Nueva dirección
                                     </button>
-                                    {idDireccionEnvio && (
-                                        <button 
-                                            type="button" 
-                                            className="btn btn-danger" 
-                                            onClick={() => handleEliminarDireccion(Number(idDireccionEnvio))}
-                                        >
-                                            Eliminar seleccionada
-                                        </button>
-                                    )}
                                 </div>
                             </div>
                         )}
@@ -528,15 +487,6 @@ export default function Checkout() {
                                     <button type="button" className="btn btn-secondary" onClick={() => setShowPayment(true)}>
                                         Nuevo método
                                     </button>
-                                    {idMetodoPago && (
-                                        <button 
-                                            type="button" 
-                                            className="btn btn-danger" 
-                                            onClick={() => handleEliminarMetodoPago(Number(idMetodoPago))}
-                                        >
-                                            Eliminar seleccionado
-                                        </button>
-                                    )}
                                 </div>
                             </div>
                         )}

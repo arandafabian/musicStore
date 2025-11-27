@@ -154,44 +154,6 @@ public class UsuarioServicio implements IUsuarioServicio {
     }
 
     @Override
-    @Transactional
-    public DireccionEnvioResponse actualizarDireccion(Long id, DireccionEnvioRequest request) {
-        Usuario usuario = getUsuarioAutenticado();
-        
-        DireccionEnvio direccion = direccionRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Dirección no encontrada."));
-        
-        // Verificar que la dirección pertenece al usuario autenticado
-        if (!direccion.getUsuario().getId().equals(usuario.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para modificar esta dirección.");
-        }
-        
-        direccion.setCalle(request.calle());
-        direccion.setNumero(request.numero());
-        direccion.setCiudad(request.ciudad());
-        direccion.setCp(request.cp());
-        
-        DireccionEnvio actualizada = direccionRepo.save(direccion);
-        return toDireccionResponse(actualizada);
-    }
-
-    @Override
-    @Transactional
-    public void eliminarDireccion(Long id) {
-        Usuario usuario = getUsuarioAutenticado();
-        
-        DireccionEnvio direccion = direccionRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Dirección no encontrada."));
-        
-        // Verificar que la dirección pertenece al usuario autenticado
-        if (!direccion.getUsuario().getId().equals(usuario.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para eliminar esta dirección.");
-        }
-        
-        direccionRepo.delete(direccion);
-    }
-
-    @Override
     public List<MetodoPagoResponse> obtenerMetodosPago() {
         Usuario usuario = getUsuarioAutenticado();
         return metodoPagoRepo.findByUsuarioId(usuario.getId())
@@ -225,53 +187,6 @@ public class UsuarioServicio implements IUsuarioServicio {
 
         MetodoPago guardado = metodoPagoRepo.save(nuevoMetodoPago);
         return toMetodoPagoResponse(guardado);
-    }
-
-    @Override
-    @Transactional
-    public MetodoPagoResponse actualizarMetodoPago(Long id, MetodoPagoRequest request) {
-        Usuario usuario = getUsuarioAutenticado();
-        
-        MetodoPago metodoPago = metodoPagoRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Método de pago no encontrado."));
-        
-        // Verificar que el método de pago pertenece al usuario autenticado
-        if (!metodoPago.getUsuario().getId().equals(usuario.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para modificar este método de pago.");
-        }
-        
-        String tipo = request.tipo() == null ? metodoPago.getTipo() : request.tipo().trim().toUpperCase();
-        String proveedor = request.proveedor();
-        if ("TRANSFERENCIA".equals(tipo) && (proveedor == null || proveedor.isBlank())) {
-            proveedor = "Transferencia bancaria";
-        }
-        
-        metodoPago.setTipo(tipo);
-        metodoPago.setProveedor(proveedor);
-        metodoPago.setTitular(request.titular());
-        metodoPago.setDni(request.dni());
-        metodoPago.setNumero(request.numero());
-        metodoPago.setVencimiento(request.vencimiento());
-        metodoPago.setCvv(request.cvv());
-        
-        MetodoPago actualizado = metodoPagoRepo.save(metodoPago);
-        return toMetodoPagoResponse(actualizado);
-    }
-
-    @Override
-    @Transactional
-    public void eliminarMetodoPago(Long id) {
-        Usuario usuario = getUsuarioAutenticado();
-        
-        MetodoPago metodoPago = metodoPagoRepo.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Método de pago no encontrado."));
-        
-        // Verificar que el método de pago pertenece al usuario autenticado
-        if (!metodoPago.getUsuario().getId().equals(usuario.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No tienes permiso para eliminar este método de pago.");
-        }
-        
-        metodoPagoRepo.delete(metodoPago);
     }
 
 
