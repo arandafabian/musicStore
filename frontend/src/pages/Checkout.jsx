@@ -4,6 +4,7 @@ import { pedidoService, usuarioService } from '../services';
 import { formatPrice } from '../utils';
 import { Loader } from '../components/ui';
 import { useAuth, useCart, useUI } from '../hooks';
+import { ROUTES } from '../constants';
 
 function AddressModal({ open, onClose, onSuccess }) {
     const [form, setForm] = useState({

@@ -4,6 +4,7 @@ import { pedidoService } from '../services';
 import { formatPrice, formatDate } from '../utils';
 import { Loader } from '../components/ui';
 import { jsPDF } from 'jspdf';
+import { ROUTES } from '../constants';
 
 export default function PedidoConfirmacion() {
   const { id } = useParams();

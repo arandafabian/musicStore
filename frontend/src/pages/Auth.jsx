@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { signIn, signUp, clearError } from "../store/slice/authSlice";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks";
+import { ROUTES } from "../constants";
 
 export const Auth = () => {
   const [isLogin, setIsLogin] = useState(true);

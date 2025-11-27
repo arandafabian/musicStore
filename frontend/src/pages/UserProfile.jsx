@@ -5,6 +5,7 @@ import { useModal } from "../hooks/useModal";
 import { usuarioService, pedidoService } from "../services";
 import { formatPrice, formatDate } from "../utils";
 import { Link } from "react-router-dom";
+import { ROUTES } from "../constants";
 
 export const UserProfile = () => {
   const { user, loading: authLoading, checkAuthStatus, isAdmin } = useAuth();

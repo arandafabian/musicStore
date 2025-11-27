@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { pedidoService } from '../services';
 import { formatPrice, formatDate } from '../utils';
 import { Loader } from '../components/ui';
+import { ROUTES } from '../constants';
 
 export default function AdminPedidoDetalle() {
     const { id } = useParams();
