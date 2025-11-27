@@ -41,7 +41,7 @@ export default function AdminPedidoDetalle() {
         return (
             <div className="admin-wrapper">
                 <div className="alert error">{error || 'Pedido no encontrado'}</div>
-                <Link className="btn btn-secondary mt-2" to={ROUTES.ADMIN.PEDIDOS}>Volver</Link>
+                <Link className="btn btn-secondary mt-2" to="/admin/pedidos">Volver</Link>
             </div>
         );
     }
@@ -60,7 +60,7 @@ export default function AdminPedidoDetalle() {
                         </p>
                     </div>
                     <div className="actions">
-                        <Link className="btn btn-secondary" to={ROUTES.ADMIN.PEDIDOS}>Volver</Link>
+                        <Link className="btn btn-secondary" to="/admin/pedidos">Volver</Link>
                         <button className="btn btn-primary" onClick={() => window.print()}>
                             Imprimir
                         </button>

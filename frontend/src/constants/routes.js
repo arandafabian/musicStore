@@ -4,7 +4,6 @@ export const ROUTES = {
   CATALOGO: '/catalogo',
   LOGIN: '/login',
   CHECKOUT: '/checkout',
-  PERFIL: '/perfil',
   PEDIDO: (id) => `/pedido/${id}`,
   
   // Admin

@@ -461,7 +461,7 @@ export const UserProfile = () => {
                 </div>
                 <div className="order-actions">
                   <Link 
-                    to={ROUTES.PEDIDO(p.id)} 
+                    to={`/pedido/${p.id}`} 
                     className="btn-view-order"
                   >
                     👁️ Ver detalle completo

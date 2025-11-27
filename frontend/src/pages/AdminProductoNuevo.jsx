@@ -3,7 +3,6 @@ import ProductFormAdmin from '../components/admin/ProductFormAdmin';
 import { categoriaService, marcaService } from '../services';
 import { useEffect, useState } from 'react';
 import { Loader } from '../components/ui';
-import { ROUTES } from '../constants';
 
 export default function AdminProductoNuevo() {
   const navigate = useNavigate();
@@ -26,7 +25,7 @@ export default function AdminProductoNuevo() {
     })();
   }, []);
 
-  const handleSaved = () => navigate(ROUTES.ADMIN.PRODUCTOS);
+  const handleSaved = () => navigate('/admin/productos');
 
   if (loading) return <Loader variant="pulse" size="lg" text="Cargando formulario..." fullScreen />;
 

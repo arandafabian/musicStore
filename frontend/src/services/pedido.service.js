@@ -4,7 +4,7 @@ import { API_ENDPOINTS } from '../constants';
 export const pedidoService = {
   // Pedidos de usuario
   getMine() {
-    return httpClient.get(API_ENDPOINTS.PEDIDOS.BASE);
+    return httpClient.get('/api/pedidos');
   },
 
   getById(id) {
@@ -22,11 +22,11 @@ export const pedidoService = {
   admin: {
     getAll(params) {
       const queryString = params ? '?' + new URLSearchParams(params).toString() : '';
-      return httpClient.get(`${API_ENDPOINTS.PEDIDOS.ADMIN_BASE}${queryString}`);
+      return httpClient.get(`/api/admin/pedidos${queryString}`);
     },
 
     getById(id) {
-      return httpClient.get(API_ENDPOINTS.PEDIDOS.ADMIN_BY_ID(id));
+      return httpClient.get(`/api/admin/pedidos/${id}`);
     },
   },
 };

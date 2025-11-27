@@ -29,7 +29,11 @@ const initialState = {
   // Filtros seleccionados
   selectedCategory: '',
   selectedBrand: '',
+  minPrice: '',
+  maxPrice: '',
   searchTerm: '',
+  sortBy: 'nombre',
+  sortOrder: 'asc',
 };
 
 // Slice de filtros
@@ -43,13 +47,36 @@ const filtersSlice = createSlice({
     setBrand: (state, action) => {
       state.selectedBrand = action.payload;
     },
+    setMinPrice: (state, action) => {
+      state.minPrice = action.payload;
+    },
+    setMaxPrice: (state, action) => {
+      state.maxPrice = action.payload;
+    },
     setSearchTerm: (state, action) => {
       state.searchTerm = action.payload;
+    },
+    setSortBy: (state, action) => {
+      state.sortBy = action.payload;
+    },
+    setSortOrder: (state, action) => {
+      state.sortOrder = action.payload;
     },
     clearFilters: (state) => {
       state.selectedCategory = '';
       state.selectedBrand = '';
+      state.minPrice = '';
+      state.maxPrice = '';
       state.searchTerm = '';
+    },
+    clearAllFilters: (state) => {
+      state.selectedCategory = '';
+      state.selectedBrand = '';
+      state.minPrice = '';
+      state.maxPrice = '';
+      state.searchTerm = '';
+      state.sortBy = 'nombre';
+      state.sortOrder = 'asc';
     },
   },
   extraReducers: (builder) => {
@@ -86,8 +113,13 @@ const filtersSlice = createSlice({
 export const {
   setCategory,
   setBrand,
+  setMinPrice,
+  setMaxPrice,
   setSearchTerm,
+  setSortBy,
+  setSortOrder,
   clearFilters,
+  clearAllFilters,
 } = filtersSlice.actions;
 
 export default filtersSlice.reducer;

@@ -53,8 +53,6 @@ export const API_ENDPOINTS = {
 
   // Usuario
   USUARIO: {
-    PERFIL: '/api/usuarios/perfil',
-    PASSWORD: '/api/usuarios/password',
     DIRECCIONES: '/api/usuarios/direcciones',
     METODOS_PAGO: '/api/usuarios/metodos-pago',
   },

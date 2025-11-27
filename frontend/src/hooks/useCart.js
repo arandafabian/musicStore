@@ -2,7 +2,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import { addToCart, removeFromCart } from '../store/slice/cartSlice';
 import { useAuth } from './useAuth';
 import { useNavigate } from 'react-router-dom';
-import { ROUTES } from '../constants';
 
 /**
  * Hook personalizado para operaciones del carrito
@@ -35,7 +34,7 @@ export const useCart = () => {
       const shouldLogin = window.confirm(
         '¡Necesitas iniciar sesión para agregar productos al carrito!\n\n¿Quieres ir a la página de login?'
       );
-      if (shouldLogin) navigate(ROUTES.LOGIN);
+      if (shouldLogin) navigate('/login');
       return false;
     }
 

@@ -1,6 +1,5 @@
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
-import { ROUTES } from '../../constants';
 
 function formatMoney(v) {
   if (v == null || isNaN(Number(v))) return '—';
@@ -59,7 +58,7 @@ export default function OrdersTableAdmin({ items = [], className = '' }) {
                 <td>
                   <div className="row-actions">
                     <Link
-                      to={ROUTES.ADMIN.PEDIDO_DETALLE(id)}
+                      to={`/admin/pedidos/${id}`}
                       className="btn btn-secondary btn-sm"
                     >
                       Ver

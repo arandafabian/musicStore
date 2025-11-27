@@ -6,7 +6,7 @@ import { PublicLayout } from './components/layouts/PublicLayout';
 import { MainLayout } from './components/layouts/MainLayout';
 import { AdminLayout } from './components/layouts/AdminLayout';
 import { ProtectedRoute } from './components/ProtectedRoute';
-import { ROLES, ROUTES } from './constants';
+import { ROLES } from './constants';
 import { Auth } from './pages/Auth';
 import { Home } from './pages/Home';
 import { ProductCatalog } from './pages/ProductCatalog';
@@ -38,8 +38,8 @@ function AppContent() {
       // Hacer logout usando el hook
       logout();
       // Redirigir al login si no está en página pública
-      if (window.location.pathname !== ROUTES.LOGIN && window.location.pathname !== ROUTES.HOME && window.location.pathname !== ROUTES.CATALOGO) {
-        window.location.href = ROUTES.LOGIN;
+      if (window.location.pathname !== '/login' && window.location.pathname !== '/' && window.location.pathname !== '/catalogo') {
+        window.location.href = '/login';
       }
     };
 
@@ -58,33 +58,33 @@ function AppContent() {
     <Routes>
       {/* Rutas públicas */}
       <Route element={user ? <MainLayout /> : <PublicLayout />}>
-        <Route path={ROUTES.HOME} element={<Home />} />
-        <Route path={ROUTES.CATALOGO} element={<ProductCatalog />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/catalogo" element={<ProductCatalog />} />
       </Route>
 
       {/* Rutas protegidas para compradores */}
       <Route element={<ProtectedRoute roles={ROLES.COMPRADOR_O_ADMIN} />}>
         <Route element={<MainLayout />}>
-          <Route path={ROUTES.CHECKOUT} element={<Checkout />} />
+          <Route path="/checkout" element={<Checkout />} />
           <Route path="/pedido/:id" element={<PedidoConfirmacion />} />
-          <Route path={ROUTES.PERFIL} element={<UserProfile />} />
+          <Route path="/perfil" element={<UserProfile />} />
         </Route>
       </Route>
 
       {/* Rutas protegidas para administradores */}
       <Route element={<ProtectedRoute roles={ROLES.SOLO_ADMIN} />}>
         <Route element={<AdminLayout />}>
-          <Route path={ROUTES.ADMIN.CATALOGO} element={<AdminCatalogo />} />
-          <Route path={ROUTES.ADMIN.PRODUCTOS} element={<AdminProductos />} />
-          <Route path={ROUTES.ADMIN.PRODUCTOS_NUEVO} element={<AdminProductoNuevo />} />
-          <Route path={ROUTES.ADMIN.PEDIDOS} element={<AdminPedidos />} />
+          <Route path="/admin/catalogo" element={<AdminCatalogo />} />
+          <Route path="/admin/productos" element={<AdminProductos />} />
+          <Route path="/admin/productos/nuevo" element={<AdminProductoNuevo />} />
+          <Route path="/admin/pedidos" element={<AdminPedidos />} />
           <Route path="/admin/pedidos/:id" element={<AdminPedidoDetalle />} />
-          <Route path={ROUTES.ADMIN.DESCUENTOS} element={<AdminDescuentos />} />
+          <Route path="/admin/descuentos" element={<AdminDescuentos />} />
         </Route>
       </Route>
 
       {/* Ruta de autenticación */}
-      <Route path={ROUTES.LOGIN} element={user ? <Navigate to={ROUTES.HOME} replace /> : <Auth />} />
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Auth />} />
 
       {/* Página 404 para rutas no encontradas */}
       <Route path="*" element={<NotFound />} />

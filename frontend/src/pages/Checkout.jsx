@@ -345,7 +345,7 @@ export default function Checkout() {
                     isDummy: true
                 };
                 
-                navigate(ROUTES.PEDIDO(dummyPedido.id), { state: { pedido: dummyPedido, isDummy: true } });
+                navigate(`/pedido/${dummyPedido.id}`, { state: { pedido: dummyPedido, isDummy: true } });
                 return;
             }
             
@@ -355,7 +355,7 @@ export default function Checkout() {
                 idMetodoPago: Number(idMetodoPago),
             };
             const pedido = await pedidoService.create(payload);
-            navigate(ROUTES.PEDIDO(pedido?.id ?? 'ok'), { state: { pedido } });
+            navigate(`/pedido/${pedido?.id ?? 'ok'}`, { state: { pedido } });
         } catch (e) {
             console.error(e);
             alert(e?.message || 'Error al generar el pedido.');
@@ -493,7 +493,7 @@ export default function Checkout() {
                         </div>
 
                         <div className="summary-actions">
-                            <button type="button" className="btn btn-secondary" onClick={() => navigate(ROUTES.CATALOGO)}>
+                            <button type="button" className="btn btn-secondary" onClick={() => navigate('/catalogo')}>
                                 Volver
                             </button>
                             <button
