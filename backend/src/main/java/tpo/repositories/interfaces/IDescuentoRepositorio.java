@@ -10,12 +10,17 @@ import java.util.List;
 public interface IDescuentoRepositorio extends JpaRepository<Descuento, Long> {
 
     @Query("""
-        select d from Descuento d
-        where d.activo = true
-          and :now between d.fechaInicio and d.fechaFin
-          and (d.esGlobal = true
-               or (d.categoria.id = :idCategoria)
-               or (d.marca.id = :idMarca))
-    """)
+    select d from Descuento d
+    where d.activo = true
+      and d.fechaInicio <= :now
+      and d.fechaFin >= :now
+      and (
+            d.esGlobal = true
+         or (:idCategoria is not null and d.categoria.id = :idCategoria)
+         or (:idMarca is not null and d.marca.id = :idMarca)
+      )
+""")
     List<Descuento> findVigentesFor(LocalDateTime now, Long idCategoria, Long idMarca);
+
+
 }
