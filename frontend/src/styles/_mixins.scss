@@ -1,4 +1,5 @@
 @use 'variables' as *;
+@use "sass:color";
 
 
 @mixin container {
@@ -138,7 +139,7 @@
     border: 1px solid transparent;
 
     &:hover {
-        background: darken($bg, 10%);
+        background: color.scale($bg, $lightness: -10%);
         color: $color;
     }
 }

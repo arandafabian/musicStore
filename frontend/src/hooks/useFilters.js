@@ -13,7 +13,7 @@ export const useFilters = () => {
 
   useEffect(() => {
     // Solo cargar una vez, evitar re-renderizados múltiples
-    if (!hasLoadedRef.current) {
+    if (!hasLoadedRef.current && !filters.loading) {
       hasLoadedRef.current = true;
       
       // Cargar categorías y marcas en paralelo solo si están vacías
