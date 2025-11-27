@@ -11,6 +11,7 @@ export const API_ENDPOINTS = {
   PRODUCTOS: {
     BASE: '/api/productos',
     BY_ID: (id) => `/api/productos/${id}`,
+    RESENAS: (id) => `/api/productos/${id}/resenas`,
     ADMIN_BASE: '/api/admin/productos',
     ADMIN_BY_ID: (id) => `/api/admin/productos/${id}`,
   },

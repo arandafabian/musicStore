@@ -282,10 +282,12 @@
 
     .product-actions {
         display: flex;
+        flex-direction: column;
         justify-content: center;
-        align-items: center;
+        align-items: stretch;
         margin-top: 1.5rem;
         width: 100%;
+        gap: 0;
     }
 
     .product-price {
@@ -452,6 +454,46 @@
     
     span {
         display: block;
+    }
+}
+
+// Botón para ver reseñas
+.btn-view-reviews {
+    @include button-base;
+    background: linear-gradient(135deg, $amber-500 0%, $amber-600 100%);
+    color: white;
+    padding: 0.65rem 1.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+    width: 100%;
+    box-shadow: 0 2px 8px rgba($amber-500, .3);
+    transition: all 0.3s ease;
+
+    &:hover {
+        background: linear-gradient(135deg, $amber-600 0%, $amber-700 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba($amber-500, .4);
+    }
+
+    &:active {
+        transform: translateY(0);
+    }
+}
+
+// Modal de reseñas
+.reviews-modal {
+    h2 {
+        margin-top: 0;
+        color: $gray-800;
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .modal-product-desc {
+        color: $gray-600;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
     }
 }
 

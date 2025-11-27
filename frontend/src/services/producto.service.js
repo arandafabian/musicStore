@@ -23,6 +23,10 @@ export const productoService = {
     return httpClient.get(API_ENDPOINTS.PRODUCTOS.BY_ID(id));
   },
 
+  getResenas(id) {
+    return httpClient.get(API_ENDPOINTS.PRODUCTOS.RESENAS(id));
+  },
+
   create(producto) {
     return httpClient.post(API_ENDPOINTS.PRODUCTOS.ADMIN_BASE, producto);
   },

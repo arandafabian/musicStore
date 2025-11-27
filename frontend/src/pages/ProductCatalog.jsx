@@ -8,7 +8,8 @@ import {
   setSearchTerm, 
   clearFilters 
 } from '../store/slice/filtersSlice';
-import { Loader } from '../components/ui';
+import { Loader, Modal } from '../components/ui';
+import { ProductReviews } from '../components/ProductReviews';
 import { 
   useAuth, 
   useCart, 
@@ -32,6 +33,7 @@ export const ProductCatalog = () => {
   } = useFilters();
 
   const [productos, setProductos] = useState([]);
+  const [selectedProductForReviews, setSelectedProductForReviews] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   
@@ -185,7 +187,8 @@ export const ProductCatalog = () => {
               key={producto.id} 
               producto={producto}
               isInCart={isInCart(producto.id)}
-              onToggleCart={() => toggleProduct(producto.id)}
+              onToggleCart={() => toggleProduct(producto)}
+              onViewReviews={() => setSelectedProductForReviews(producto)}
             />
           ))}
         </div>
@@ -200,12 +203,26 @@ export const ProductCatalog = () => {
           </div>
         )}
       </main>
+
+      {/* Modal de Reseñas */}
+      {selectedProductForReviews && (
+        <Modal 
+          open={true} 
+          onClose={() => setSelectedProductForReviews(null)}
+        >
+          <div className="reviews-modal">
+            <h2>{selectedProductForReviews.nombre}</h2>
+            <p className="modal-product-desc">{selectedProductForReviews.descripcion}</p>
+            <ProductReviews productoId={selectedProductForReviews.id} />
+          </div>
+        </Modal>
+      )}
     </div>
   );
 };
 
 // Componente separado para tarjeta de producto
-const ProductCard = ({ producto, isInCart, onToggleCart }) => {
+const ProductCard = ({ producto, isInCart, onToggleCart, onViewReviews }) => {
   const imageSrc = useProductImage(producto.imagenBase64);
   const { isPreviewMode } = useUI();
   const { isAdmin, isAuthenticated } = useAuth();
@@ -314,6 +331,13 @@ const ProductCard = ({ producto, isInCart, onToggleCart }) => {
               <span>🔒 Inicia sesión para comprar</span>
             </div>
           )}
+          
+          <button 
+            className="btn-view-reviews"
+            onClick={onViewReviews}
+          >
+            ⭐ Ver Reseñas
+          </button>
         </div>
       </div>
     </div>

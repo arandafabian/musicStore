@@ -1,20 +1,11 @@
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../constants';
+import { formatDate } from '../../utils';
 
 function formatMoney(v) {
   if (v == null || isNaN(Number(v))) return '—';
   return `US$ ${Number(v).toLocaleString('es-AR', { minimumFractionDigits: 0 })}`;
-}
-
-function formatDate(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (isNaN(d.getTime())) return iso;
-  return d.toLocaleString('es-AR', {
-    year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit'
-  });
 }
 
 export default function OrdersTableAdmin({ items = [], className = '' }) {
