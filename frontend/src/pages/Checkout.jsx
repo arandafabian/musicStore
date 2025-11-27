@@ -5,7 +5,7 @@ import { pedidoService, usuarioService } from '../services';
 import { formatPrice } from '../utils';
 import { Loader } from '../components/ui';
 import { useAuth, useCart, useUI } from '../hooks';
-import { clearCart } from '../store/slice/cartSlice';
+import { fetchCart } from '../store/slice/cartSlice';
 import { ROUTES } from '../constants';
 
 function AddressModal({ open, onClose, onSuccess }) {
@@ -349,8 +349,8 @@ export default function Checkout() {
                     isDummy: true
                 };
                 
-                // Limpiar carrito antes de navegar
-                await dispatch(clearCart()).unwrap();
+                // Sincronizar carrito (el admin no tiene carrito real)
+                await dispatch(fetchCart()).unwrap();
                 navigate(ROUTES.PEDIDO(dummyPedido.id), { state: { pedido: dummyPedido, isDummy: true } });
                 return;
             }
@@ -362,8 +362,8 @@ export default function Checkout() {
             };
             const pedido = await pedidoService.create(payload);
             
-            // Limpiar carrito después de confirmar pedido
-            await dispatch(clearCart()).unwrap();
+            // Sincronizar carrito (el backend lo limpia automáticamente al crear el pedido)
+            await dispatch(fetchCart()).unwrap();
             
             navigate(ROUTES.PEDIDO(pedido?.id ?? 'ok'), { state: { pedido } });
         } catch (e) {
