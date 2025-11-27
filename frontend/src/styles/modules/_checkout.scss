@@ -388,3 +388,68 @@
         color: $green-600;
     }
 }
+
+/* ===========================
+   MÉTODOS DE PAGO - INFO
+   =========================== */
+.metodo-info {
+    background: $gray-50;
+    border: 1px solid $gray-200;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+
+    p {
+        margin: 0.5rem 0;
+        font-size: 0.9rem;
+        color: $gray-700;
+
+        &:first-child {
+            margin-top: 0;
+        }
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+
+        strong {
+            color: $gray-900;
+            font-weight: 600;
+        }
+    }
+}
+
+/* ===========================
+   INLINE ACTIONS
+   =========================== */
+.inline-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    align-items: center;
+
+    .btn {
+        flex: 0 1 auto;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        color: white;
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+
+        &:active {
+            transform: translateY(0);
+        }
+    }
+}

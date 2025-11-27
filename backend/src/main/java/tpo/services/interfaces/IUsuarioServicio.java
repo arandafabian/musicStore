@@ -20,8 +20,12 @@ public interface IUsuarioServicio {
     void cambiarContrasena(CambiarContrasenaRequest request);
     List<DireccionEnvioResponse> obtenerDirecciones();
     DireccionEnvioResponse agregarDireccion(DireccionEnvioRequest request);
+    DireccionEnvioResponse actualizarDireccion(Long id, DireccionEnvioRequest request);
+    void eliminarDireccion(Long id);
     List<MetodoPagoResponse> obtenerMetodosPago();
     MetodoPagoResponse agregarMetodoPago(MetodoPagoRequest request);
+    MetodoPagoResponse actualizarMetodoPago(Long id, MetodoPagoRequest request);
+    void eliminarMetodoPago(Long id);
     Page<UsuarioResponse> listarUsuarios(Pageable pageable);
     void cambiarRol(Long usuarioId, CambiarRolRequest request);
     List<String> obtenerRolesDisponibles();

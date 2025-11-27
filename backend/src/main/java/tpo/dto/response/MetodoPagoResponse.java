@@ -6,5 +6,9 @@ import lombok.Builder;
 public record MetodoPagoResponse(
     Long id,
     String tipo,
-    String proveedor
+    String proveedor,
+    String titular,
+    String dni,
+    String numero,
+    String vencimiento
 ) {}

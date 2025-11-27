@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { pedidoService, usuarioService } from '../services';
 import { formatPrice } from '../utils';
 import { Loader } from '../components/ui';
 import { useAuth, useCart, useUI } from '../hooks';
+import { clearCart } from '../store/slice/cartSlice';
 import { ROUTES } from '../constants';
 
 function AddressModal({ open, onClose, onSuccess }) {
@@ -267,6 +269,7 @@ function PaymentModal({ open, onClose, onSuccess }) {
 }
 
 export default function Checkout() {
+    const dispatch = useDispatch();
     const { user, isAdmin } = useAuth();
     const { isPreviewMode } = useUI();
     const navigate = useNavigate();
@@ -285,6 +288,38 @@ export default function Checkout() {
 
     const items = cartItems;
     const total = cartTotal;
+
+    const handleEliminarDireccion = async (id) => {
+        if (!window.confirm('¿Estás seguro de eliminar esta dirección?')) return;
+        
+        try {
+            await usuarioService.direcciones.delete(id);
+            setDirecciones(prev => prev.filter(d => d.id !== id));
+            if (String(id) === idDireccionEnvio && direcciones.length > 1) {
+                const siguiente = direcciones.find(d => d.id !== id);
+                if (siguiente) setIdDireccionEnvio(String(siguiente.id));
+            }
+        } catch (err) {
+            console.error(err);
+            alert(err?.message || 'Error al eliminar la dirección');
+        }
+    };
+
+    const handleEliminarMetodoPago = async (id) => {
+        if (!window.confirm('¿Estás seguro de eliminar este método de pago?')) return;
+        
+        try {
+            await usuarioService.MetodosDePago.delete(id);
+            setMetodos(prev => prev.filter(m => m.id !== id));
+            if (String(id) === idMetodoPago && metodos.length > 1) {
+                const siguiente = metodos.find(m => m.id !== id);
+                if (siguiente) setIdMetodoPago(String(siguiente.id));
+            }
+        } catch (err) {
+            console.error(err);
+            alert(err?.message || 'Error al eliminar el método de pago');
+        }
+    };
 
     useEffect(() => {
         (async () => {
@@ -336,16 +371,18 @@ export default function Checkout() {
                     total: total,
                     estado: 'PENDIENTE',
                     detalles: items.map(item => ({
-                        productoNombre: item.nombre,
+                        nombreProducto: item.nombreProducto,
                         cantidad: item.cantidad,
-                        precioUnitario: item.precio,
-                        subtotal: item.precio * item.cantidad
+                        precioUnitario: item.precio || item.precioUnitario,
+                        subtotal: item.subtotal || (item.precio * item.cantidad)
                     })),
                     direccionEnvio: direccionSeleccionada,
                     metodoPago: metodoPagoSeleccionado,
                     isDummy: true
                 };
                 
+                // Limpiar carrito antes de navegar
+                await dispatch(clearCart()).unwrap();
                 navigate(ROUTES.PEDIDO(dummyPedido.id), { state: { pedido: dummyPedido, isDummy: true } });
                 return;
             }
@@ -356,6 +393,10 @@ export default function Checkout() {
                 idMetodoPago: Number(idMetodoPago),
             };
             const pedido = await pedidoService.create(payload);
+            
+            // Limpiar carrito después de confirmar pedido
+            await dispatch(clearCart()).unwrap();
+            
             navigate(ROUTES.PEDIDO(pedido?.id ?? 'ok'), { state: { pedido } });
         } catch (e) {
             console.error(e);
@@ -421,6 +462,15 @@ export default function Checkout() {
                                     <button type="button" className="btn btn-secondary" onClick={() => setShowAddress(true)}>
                                         Nueva dirección
                                     </button>
+                                    {idDireccionEnvio && (
+                                        <button 
+                                            type="button" 
+                                            className="btn btn-danger" 
+                                            onClick={() => handleEliminarDireccion(Number(idDireccionEnvio))}
+                                        >
+                                            Eliminar seleccionada
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         )}
@@ -459,10 +509,34 @@ export default function Checkout() {
                                     ))}
                                 </select>
 
+                                {/* Mostrar detalles del método seleccionado */}
+                                {idMetodoPago && (() => {
+                                    const metodoSeleccionado = metodos.find(m => m.id === Number(idMetodoPago));
+                                    if (metodoSeleccionado && metodoSeleccionado.tipo === 'TARJETA') {
+                                        return (
+                                            <div className="metodo-info mt-2">
+                                                <p><strong>Titular:</strong> {metodoSeleccionado.titular || 'N/A'}</p>
+                                                <p><strong>Número:</strong> **** **** **** {metodoSeleccionado.numero?.slice(-4) || 'N/A'}</p>
+                                                <p><strong>Vencimiento:</strong> {metodoSeleccionado.vencimiento || 'N/A'}</p>
+                                            </div>
+                                        );
+                                    }
+                                    return null;
+                                })()}
+
                                 <div className="inline-actions mt-2">
                                     <button type="button" className="btn btn-secondary" onClick={() => setShowPayment(true)}>
                                         Nuevo método
                                     </button>
+                                    {idMetodoPago && (
+                                        <button 
+                                            type="button" 
+                                            className="btn btn-danger" 
+                                            onClick={() => handleEliminarMetodoPago(Number(idMetodoPago))}
+                                        >
+                                            Eliminar seleccionado
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         )}

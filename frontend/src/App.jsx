@@ -84,7 +84,9 @@ function AppContent() {
       </Route>
 
       {/* Ruta de autenticación */}
-      <Route path={ROUTES.LOGIN} element={user ? <Navigate to={ROUTES.HOME} replace /> : <Auth />} />
+      <Route element={<PublicLayout />}>
+        <Route path={ROUTES.LOGIN} element={user ? <Navigate to={ROUTES.HOME} replace /> : <Auth />} />
+      </Route>
 
       {/* Página 404 para rutas no encontradas */}
       <Route path="*" element={<NotFound />} />

@@ -57,6 +57,8 @@ export const API_ENDPOINTS = {
     PERFIL: '/api/usuarios/perfil',
     PASSWORD: '/api/usuarios/password',
     DIRECCIONES: '/api/usuarios/direcciones',
+    DIRECCION_BY_ID: (id) => `/api/usuarios/direcciones/${id}`,
     METODOS_PAGO: '/api/usuarios/metodos-pago',
+    METODO_PAGO_BY_ID: (id) => `/api/usuarios/metodos-pago/${id}`,
   },
 };
