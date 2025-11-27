@@ -5,7 +5,11 @@ export default function CategoryForm({ categoria, onSave, onCancel }) {
   const [nombre, setNombre] = useState('');
 
   useEffect(() => {
-    setNombre(categoria?.nombre || '');
+    if (categoria) {
+      setNombre(categoria.nombre || '');
+    } else {
+      setNombre('');
+    }
   }, [categoria]);
 
   const handleSubmit = (e) => {

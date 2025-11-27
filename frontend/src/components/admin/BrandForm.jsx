@@ -5,7 +5,11 @@ export default function BrandForm({ marca, onSave, onCancel }) {
   const [nombre, setNombre] = useState('');
 
   useEffect(() => {
-    setNombre(marca?.nombre || '');
+    if (marca) {
+      setNombre(marca.nombre || '');
+    } else {
+      setNombre('');
+    }
   }, [marca]);
 
   const handleSubmit = (e) => {
