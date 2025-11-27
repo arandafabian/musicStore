@@ -441,6 +441,40 @@
     }
 }
 
+.btn-login-prompt {
+    width: 100%;
+    background: $grad-login;
+    color: white;
+    padding: .75rem 1.5rem;
+    border-radius: $radius-10;
+    border: none;
+    text-align: center;
+    font-weight: 600;
+    font-size: .9rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    box-shadow: 0 4px 15px rgba($amber-500, .3);
+    cursor: pointer;
+    transition: all .3s ease;
+
+    &:hover {
+        background: $grad-login-hover;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba($amber-500, .4);
+    }
+
+    &:active {
+        transform: translateY(0);
+    }
+
+    span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+}
+
 .admin-notice {
     background: linear-gradient(135deg, $indigo-50 0%, $blue-50 100%);
     color: $indigo-700;

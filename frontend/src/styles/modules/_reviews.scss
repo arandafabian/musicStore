@@ -310,6 +310,34 @@
   }
 }
 
+// Empty State Component
+.empty-state {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 3rem 2rem;
+  text-align: center;
+
+  .empty-icon {
+    font-size: 2.5rem;
+    line-height: 1;
+  }
+
+  .empty-message {
+    margin: 0;
+    color: $gray-600;
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .empty-action {
+    margin-top: 1rem;
+  }
+}
+
 // Responsive
 @media (max-width: 768px) {
   .product-reviews {

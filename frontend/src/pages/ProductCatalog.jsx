@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { productoService } from '../services';
 import { formatPrice } from '../utils';
 import { 
@@ -18,10 +19,11 @@ import {
   useFilters,
   useUI
 } from '../hooks';
-import { ASSETS } from '../constants';
+import { ASSETS, ROUTES } from '../constants';
 
 export const ProductCatalog = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const { isInCart, toggleProduct } = useCart();
   const { 
@@ -187,8 +189,9 @@ export const ProductCatalog = () => {
               key={producto.id} 
               producto={producto}
               isInCart={isInCart(producto.id)}
-              onToggleCart={() => toggleProduct(producto)}
+              onToggleCart={() => toggleProduct(producto.id)}
               onViewReviews={() => setSelectedProductForReviews(producto)}
+              navigate={navigate}
             />
           ))}
         </div>
@@ -222,7 +225,7 @@ export const ProductCatalog = () => {
 };
 
 // Componente separado para tarjeta de producto
-const ProductCard = ({ producto, isInCart, onToggleCart, onViewReviews }) => {
+const ProductCard = ({ producto, isInCart, onToggleCart, onViewReviews, navigate }) => {
   const imageSrc = useProductImage(producto.imagenBase64);
   const { isPreviewMode } = useUI();
   const { isAdmin, isAuthenticated } = useAuth();
@@ -327,9 +330,12 @@ const ProductCard = ({ producto, isInCart, onToggleCart, onViewReviews }) => {
                 : '🛒 Agregar al Carrito'}
             </button>
           ) : (
-            <div className="login-prompt">
+            <button 
+              className="btn-login-prompt"
+              onClick={() => navigate(ROUTES.LOGIN)}
+            >
               <span>🔒 Inicia sesión para comprar</span>
-            </div>
+            </button>
           )}
           
           <button 

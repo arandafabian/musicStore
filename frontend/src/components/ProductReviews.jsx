@@ -146,7 +146,15 @@ export const ProductReviews = ({ productoId }) => {
       )}
 
       {resenas.length === 0 ? (
-        <EmptyState message="Sé el primero en dejar una reseña" />
+        <EmptyState 
+          message={
+            !isAuthenticated 
+              ? "Inicia sesión para ser el primero en agregar una reseña" 
+              : canReview 
+                ? "Sé el primero en agregar una reseña" 
+                : "No hay reseñas aún"
+          } 
+        />
       ) : (
         <>
           <div className="reviews-header">
