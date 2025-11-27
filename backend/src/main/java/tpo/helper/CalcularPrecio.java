@@ -14,42 +14,60 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class CalcularPrecio {
+
     private final IDescuentoRepositorio descuentoRepo;
 
-    public record PrecioConDescuento(BigDecimal original, BigDecimal final_, Descuento aplicado){}
+    public record PrecioConDescuento(BigDecimal original,
+                                     BigDecimal final_,
+                                     Descuento aplicado){}
 
     public PrecioConDescuento calcularPrecioProducto(Producto p) {
-        var now = LocalDateTime.now();
-        Long catId = (p.getCategoria() != null ? p.getCategoria().getId() : null);
-        Long marcaId = (p.getMarca() != null ? p.getMarca().getId() : null);
 
-        List<Descuento> candidatos = descuentoRepo.findVigentesFor(now, catId, marcaId);
+        LocalDateTime now = LocalDateTime.now();
 
-        // Prioridad: marca > categoría > global. Y dentro de cada grupo, el que más ahorro genere.
-        return candidatos.stream()
-                .sorted(Comparator.<Descuento>comparingInt(d ->
-                                d.getMarca()!=null ? 0 : (d.getCategoria()!=null ? 1 : (d.isEsGlobal()?2:3)))
-                        .thenComparing(d -> ahorro(p.getPrecio(), d)).reversed())
-                .findFirst()
-                .map(d -> {
-                    BigDecimal finalPrice = aplicar(p.getPrecio(), d);
-                    return new PrecioConDescuento(p.getPrecio(), finalPrice, d);
-                })
-                .orElseGet(() -> new PrecioConDescuento(p.getPrecio(), p.getPrecio(), null));
+        Long catId   = p.getCategoria() != null ? p.getCategoria().getId() : null;
+        Long marcaId = p.getMarca() != null ? p.getMarca().getId() : null;
+
+        List<Descuento> candidatos =
+                descuentoRepo.findVigentesFor(now, catId, marcaId);
+
+        if (candidatos.isEmpty()) {
+            return new PrecioConDescuento(p.getPrecio(), p.getPrecio(), null);
+        }
+
+        Descuento mejor = seleccionarMejorDescuento(candidatos, p.getPrecio());
+
+        BigDecimal precioFinal = aplicarDescuento(p.getPrecio(), mejor);
+
+        return new PrecioConDescuento(p.getPrecio(), precioFinal, mejor);
     }
 
-    private BigDecimal aplicar(BigDecimal precio, Descuento d) {
+
+    private Descuento seleccionarMejorDescuento(List<Descuento> lista, BigDecimal precio) {
+
+        return lista.stream()
+                .max(Comparator.comparingInt(this::prioridad)
+                        .thenComparing(d -> ahorro(precio, d)))
+                .orElse(null);
+    }
+
+    private int prioridad(Descuento d) {
+        if (d.getMarca() != null) return 3;      // primero marca
+        if (d.getCategoria() != null) return 2;  // después categoría
+        if (d.isEsGlobal()) return 1;            // luego global
+        return 0;                                // otros (por si acaso)
+    }
+
+    private BigDecimal aplicarDescuento(BigDecimal precio, Descuento d) {
         if (d.getTipo() == Descuento.Tipo.PERCENT) {
-            var off = precio.multiply(d.getValor()).movePointLeft(2); // valor=10 => 10%
-            var r = precio.subtract(off);
-            return r.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : r;
-        } else { // FIXED
-            var r = precio.subtract(d.getValor());
-            return r.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : r;
+            BigDecimal off = precio.multiply(d.getValor()).divide(BigDecimal.valueOf(100));
+            return precio.subtract(off).max(BigDecimal.ZERO);
+        } else {
+            return precio.subtract(d.getValor()).max(BigDecimal.ZERO);
         }
     }
 
     private BigDecimal ahorro(BigDecimal precio, Descuento d) {
-        return precio.subtract(aplicar(precio, d));
+        return precio.subtract(aplicarDescuento(precio, d));
     }
 }
