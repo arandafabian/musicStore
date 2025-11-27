@@ -1,14 +1,16 @@
 package tpo.services;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import tpo.dto.request.CrearResenaRequest;
 import tpo.dto.response.ResenaResponse;
 import tpo.entity.Producto;
 import tpo.entity.Resena;
 import tpo.entity.Usuario;
-import tpo.exceptions.ResourceNotFoundException;
 import tpo.repositories.interfaces.IProductoRepositorio;
 import tpo.repositories.interfaces.IResenaRepositorio;
 import tpo.repositories.interfaces.IUsuarioRepositorio;
@@ -39,12 +41,11 @@ public class ResenaServicio implements IResenaServicio {
     
     @Override
     @Transactional
-    public ResenaResponse crearResena(CrearResenaRequest request, String userEmail) {
-        Usuario usuario = usuarioRepo.findByEmail(userEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado"));
+    public ResenaResponse crearResena(CrearResenaRequest request, String userEmail) throws Exception {
+        Usuario usuario = getUsuarioAutenticado();
         
         Producto producto = productoRepo.findById(request.idProducto())
-                .orElseThrow(() -> new ResourceNotFoundException("Producto no encontrado"));
+                .orElseThrow(() -> new Exception("Producto no encontrado"));
         
         Resena resena = Resena.builder()
                 .calificacion(request.calificacion())
@@ -56,6 +57,12 @@ public class ResenaServicio implements IResenaServicio {
         
         Resena saved = resenaRepo.save(resena);
         return toResponse(saved);
+    }
+
+    private Usuario getUsuarioAutenticado() {
+        String userEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+        return usuarioRepo.findByEmail(userEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario autenticado no encontrado."));
     }
     
     // Método auxiliar para convertir una entidad Resena a un DTO ResenaResponse
