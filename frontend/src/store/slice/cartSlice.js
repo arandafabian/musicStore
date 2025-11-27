@@ -36,19 +36,15 @@ export const fetchCart = createAsyncThunk(
       }));
 
       const itemsFinal = itemsWithImages;
-      console.log('DEBUG: itemsFinal', JSON.stringify(itemsFinal, null, 2));
-
       const itemCount = itemsFinal.reduce((sum, item) => sum + (item.cantidad || 0), 0);
       const total = itemsFinal.reduce((sum, item) => {
         const price = Number(item.precio || 0);
         const qty = Number(item.cantidad || 0);
         const sub = Number(item.subtotal) || (price * qty);
 
-        console.log(`DEBUG: item ${item.idProducto} sub: ${item.subtotal} calculated: ${price * qty} used: ${sub}`);
         return sum + sub;
       }, 0);
-      console.log('DEBUG: calculated total', total);
-
+      
       return { items: itemsFinal, itemCount, total };
     } catch (error) {
       return rejectWithValue(error.message);
